@@ -1,5 +1,6 @@
 package org.piepmeyer.gauguin.ui.main
 
+import androidx.lifecycle.lifecycleScope
 import android.content.Intent
 import android.view.View
 import android.widget.Button
@@ -155,7 +156,7 @@ class MainNavigationViewService(
         binding.mainNavigationView.onDrawerItemClickListener = createDrawerClickListener()
 
         binding.mainBottomAppBar.setOnMenuItemClickListener(
-            BottomAppBarItemClickListener(binding.mainBottomAppBar.context, viewModel),
+            BottomAppBarItemClickListener(binding.mainBottomAppBar.context, mainActivity.lifecycleScope),
         )
         binding.mainBottomAppBar.setNavigationOnClickListener { binding.container.open() }
 

@@ -172,8 +172,4 @@
     <string name="setting_theme_switch_use_plain_black_as_background">Использовать полностью чёрный фон</string>
     <string name="statistics_button_close">Закрыть</string>
     <string name="game_setting_switch_multi_selection_of_difficulties">Множественный выбор сложности</string>
-    <string name="game_nishio_check_button">Проверить решение Нисио</string>
-    <string name="game_nishio_check_popup_wrong_solution">Это решение Нисио не корректно.</string>
-    <string name="game_check_possible_solution_button">Проверить решение</string>
-    <string name="game_check_possible_solution_popup_wrong_solution">Это решение неверно.</string>
 </resources>

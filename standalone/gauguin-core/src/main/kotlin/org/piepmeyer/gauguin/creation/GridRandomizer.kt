@@ -1,81 +1,81 @@
 package org.piepmeyer.gauguin.creation
 
-import org.piepmeyer.gauguin.grid.Grid
-import org.piepmeyer.gauguin.grid.GridCell
+import org.piepmeyer.gauguin.options.GameVariant
 
 class GridRandomizer(
     private val shuffler: PossibleDigitsShuffler,
-    private val grid: Grid,
+    private val variant: GameVariant,
 ) {
     private enum class FillMode {
         HORIZONTAL,
         VERTICAL,
     }
 
-    private var fillMode =
-        if (grid.gridSize.height > grid.gridSize.width) {
+    private val fillMode =
+        if (variant.gridSize.height > variant.gridSize.width) {
             FillMode.VERTICAL
         } else {
             FillMode.HORIZONTAL
         }
 
-    fun createGridValues() {
-        createCells(0, 0)
+    fun createGridValues(): IntArray {
+        val values = IntArray(variant.surfaceArea) { Int.MAX_VALUE }
+        check(createCells(0, 0, values)) { "Could not construct a Latin grid" }
+        return values
     }
 
     private fun createCells(
         column: Int,
         row: Int,
+        values: IntArray,
     ): Boolean {
-        if (column == grid.gridSize.width ||
-            row == grid.gridSize.height
+        if (column == variant.gridSize.width ||
+            row == variant.gridSize.height
         ) {
             return true
         }
-        val cell = grid.getValidCellAt(row, column)
-        val possibleDigits =
-            getShuffledPossibleDigits(
-                grid,
-                column + row * grid.gridSize.width,
-            )
+        val cellNumber = column + row * variant.width
+        val possibleDigits = getShuffledPossibleDigits(cellNumber, values)
 
         for (digit in possibleDigits) {
-            cell.value = digit
+            values[cellNumber] = digit
             var nextRow = row
             var nextColumn = column
             if (fillMode == FillMode.HORIZONTAL) {
                 nextColumn++
-                if (nextColumn == grid.gridSize.width) {
+                if (nextColumn == variant.gridSize.width) {
                     nextColumn = 0
                     nextRow++
                 }
             } else {
                 nextRow++
-                if (nextRow == grid.gridSize.height) {
+                if (nextRow == variant.gridSize.height) {
                     nextRow = 0
                     nextColumn++
                 }
             }
-            if (createCells(nextColumn, nextRow)) {
+            if (createCells(nextColumn, nextRow, values)) {
                 return true
             }
         }
-        cell.value = GridCell.NO_VALUE_SET
+        values[cellNumber] = Int.MAX_VALUE
         return false
     }
 
     private fun getShuffledPossibleDigits(
-        grid: Grid,
         cellNumber: Int,
+        values: IntArray,
     ): List<Int> {
         val possibleDigits =
             if (cellNumber == 0) {
-                grid.variant.possibleDigits
+                variant.possibleDigits
             } else {
-                grid.variant.possibleDigits
-                    .filter {
-                        !grid.isValueUsedInSameRow(cellNumber, it) &&
-                            !grid.isValueUsedInSameColumn(cellNumber, it)
+                variant.possibleDigits
+                    .filter { digit ->
+                        val rowStart = cellNumber - cellNumber % variant.width
+                        val columnStart = cellNumber % variant.width
+                        (rowStart until rowStart + variant.width).none { it != cellNumber && values[it] == digit } &&
+                            (columnStart until values.size step variant.width).none { it != cellNumber && values[it] == digit }
                     }.toSet()
             }
 

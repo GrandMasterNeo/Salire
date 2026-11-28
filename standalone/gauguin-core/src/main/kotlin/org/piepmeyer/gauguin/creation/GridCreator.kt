@@ -18,20 +18,10 @@ class GridCreator(
         val grid = Grid(variant)
 
         logger.debug { "Randomizing grid..." }
-        randomiseGrid(grid)
+        val witness = GridRandomizer(shuffler, variant).createGridValues()
         logger.debug { "Creating cages..." }
-        createCages(grid)
+        GridCageCreator(randomizer, grid, witness).createCages()
 
         return grid
-    }
-
-    private fun createCages(grid: Grid) {
-        val creator = GridCageCreator(randomizer, grid)
-        creator.createCages()
-    }
-
-    private fun randomiseGrid(grid: Grid) {
-        val randomizer = GridRandomizer(shuffler, grid)
-        randomizer.createGridValues()
     }
 }

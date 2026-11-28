@@ -73,7 +73,6 @@ class GameTest :
 
                 cellToReveal.addPossible(1)
                 cellToReveal.addPossible(2)
-                cellToReveal.value = 2
                 cellToReveal.userValue = 1
                 smallGrid.selectedCell = cellToReveal
 
@@ -112,9 +111,6 @@ class GameTest :
                         .addCageMultiply(1, GridCageType.TRIPLE_HORIZONTAL)
                         .createGrid()
 
-                grid.getCell(3).value = 2
-                grid.getCell(4).value = 3
-                grid.getCell(5).value = 4
 
                 val game =
                     Game(
@@ -154,9 +150,6 @@ class GameTest :
 
                 grid.addPossiblesAtNewGame()
 
-                grid.getCell(3).value = 3
-                grid.getCell(4).value = 3
-                grid.getCell(5).value = 3
 
                 val game =
                     Game(

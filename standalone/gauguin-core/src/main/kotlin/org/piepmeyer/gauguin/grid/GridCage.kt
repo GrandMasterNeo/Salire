@@ -78,9 +78,10 @@ class GridCage(
             id: Int,
             grid: Grid,
             gridCell: GridCell,
+            clue: Int,
         ): GridCage {
             val cage = GridCage(id, grid.options.showOperators, GridCageAction.ACTION_NONE, GridCageType.SINGLE)
-            cage.result = gridCell.value
+            cage.result = clue
             cage.addCell(gridCell)
 
             return cage

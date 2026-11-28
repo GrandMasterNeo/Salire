@@ -38,9 +38,9 @@ class MergingCageGridCalculator(
 
         val grid = Grid(variant)
 
-        randomiseGrid(grid)
+        val witness = GridRandomizer(shuffler, variant).createGridValues()
 
-        createSingleCages(grid)
+        createSingleCages(grid, witness)
 
         var runsWithoutSuccess = 0
         var newGrid = grid
@@ -52,7 +52,7 @@ class MergingCageGridCalculator(
         val mergeWithSingles =
             measureTime {
                 while (runsWithoutSuccess < 3 && newGrid.cages.size > minimumCageSize) {
-                    val (lastSuccess, lastGrid) = mergeSingleCageWithCage(newGrid)
+                    val (lastSuccess, lastGrid) = mergeSingleCageWithCage(newGrid, witness)
 
                     if (lastSuccess) {
                         newGrid = lastGrid
@@ -69,7 +69,7 @@ class MergingCageGridCalculator(
         if (newGrid.cages.size == minimumCageSize) {
             logger.info { "Start merging single cages only..." }
             while (runsWithoutSuccess < 3) {
-                val (lastSuccess, lastGrid) = mergeSingleCages(newGrid)
+                val (lastSuccess, lastGrid) = mergeSingleCages(newGrid, witness)
 
                 if (lastSuccess) {
                     newGrid = lastGrid
@@ -90,7 +90,7 @@ class MergingCageGridCalculator(
         val mergeNonSingles =
             measureTime {
                 while (runsWithoutSuccess < 3 && newGrid.cages.size > minimumCageSize) {
-                    val (lastSuccess, lastGrid) = mergeCages(newGrid)
+                    val (lastSuccess, lastGrid) = mergeCages(newGrid, witness)
 
                     if (lastSuccess) {
                         newGrid = lastGrid
@@ -114,8 +114,7 @@ class MergingCageGridCalculator(
 
         val certified = PuzzleVerifier().verify(PublicPuzzle.fromGrid(newGrid))
         currentCoroutineContext().ensureActive()
-        check(certified is PuzzleVerification.Unique) { "Final merged puzzle could not be certified: $certified" }
-        newGrid.cells.forEachIndexed { index, cell -> cell.value = certified.solution[index] }
+        check(certified == PuzzleVerification.Unique) { "Final merged puzzle could not be certified: $certified" }
         return newGrid
     }
 
@@ -132,13 +131,13 @@ class MergingCageGridCalculator(
         return round(variant.surfaceArea.toDouble() / maximumAverageCageCells).toInt()
     }
 
-    private suspend fun mergeCages(grid: Grid): Pair<Boolean, Grid> {
+    private suspend fun mergeCages(grid: Grid, witness: IntArray): Pair<Boolean, Grid> {
         val cages = grid.cages
 
         cages.shuffled(randomizer.random()).forEach { cage ->
             cages.shuffled(randomizer.random()).forEach { otherCage ->
                 if (cage != otherCage && grid.areAdjacent(cage, otherCage) && cage.cells.size + otherCage.cells.size <= 4) {
-                    val newGrid = tryMergingCages(grid, cage, otherCage, "Merge non-single cages")
+                    val newGrid = tryMergingCages(grid, witness, cage, otherCage, "Merge non-single cages")
 
                     if (newGrid != null) {
                         return Pair(true, newGrid)
@@ -150,13 +149,13 @@ class MergingCageGridCalculator(
         return Pair(false, grid)
     }
 
-    private suspend fun mergeSingleCages(grid: Grid): Pair<Boolean, Grid> {
+    private suspend fun mergeSingleCages(grid: Grid, witness: IntArray): Pair<Boolean, Grid> {
         val singleCages = grid.cages.filter { it.cells.size == 1 }
 
         singleCages.shuffled(randomizer.random()).forEach { cage ->
             singleCages.shuffled(randomizer.random()).forEach { otherCage ->
                 if (cage != otherCage && grid.areAdjacent(cage, otherCage) && cage.cells.size + otherCage.cells.size <= 4) {
-                    val newGrid = tryMergingCages(grid, cage, otherCage, "Merge non-single cages")
+                    val newGrid = tryMergingCages(grid, witness, cage, otherCage, "Merge non-single cages")
 
                     if (newGrid != null) {
                         return Pair(true, newGrid)
@@ -168,7 +167,7 @@ class MergingCageGridCalculator(
         return Pair(false, grid)
     }
 
-    private suspend fun mergeSingleCageWithCage(grid: Grid): Pair<Boolean, Grid> {
+    private suspend fun mergeSingleCageWithCage(grid: Grid, witness: IntArray): Pair<Boolean, Grid> {
         val singleCages = grid.cages.filter { it.cells.size == 1 }
         val cages = grid.cages
 
@@ -196,7 +195,7 @@ class MergingCageGridCalculator(
             .forEach { cage ->
                 cages.shuffled(randomizer.random()).forEach { otherCage ->
                     if (cage != otherCage && grid.areAdjacent(cage, otherCage) && cage.cells.size + otherCage.cells.size <= 4) {
-                        val newGrid = tryMergingCages(grid, cage, otherCage, "Merge with single cage")
+                        val newGrid = tryMergingCages(grid, witness, cage, otherCage, "Merge with single cage")
 
                         if (newGrid != null) {
                             return Pair(true, newGrid)
@@ -210,6 +209,7 @@ class MergingCageGridCalculator(
 
     private suspend fun tryMergingCages(
         grid: Grid,
+        witness: IntArray,
         cage: GridCage,
         otherCage: GridCage,
         description: String,
@@ -225,7 +225,7 @@ class MergingCageGridCalculator(
         val (result, duration) =
             measureTimedValue {
                 val newGrid = try {
-                    createNewGridByMergingTwoCages(grid, cage, otherCage, cellsToBeMerged, gridCageType)
+                    createNewGridByMergingTwoCages(grid, witness, cage, otherCage, cellsToBeMerged, gridCageType)
                 } catch (_: ArithmeticException) {
                     return null
                 }
@@ -239,7 +239,7 @@ class MergingCageGridCalculator(
 
         logger.trace { "$description took $duration" }
 
-        if (result.second is PuzzleVerification.Unique) {
+        if (result.second == PuzzleVerification.Unique) {
             logger.trace { "$description was sucessful" }
             return result.first
         }
@@ -252,6 +252,7 @@ class MergingCageGridCalculator(
 
     private fun createNewGridByMergingTwoCages(
         grid: Grid,
+        witness: IntArray,
         cage: GridCage,
         otherCage: GridCage,
         cageCells: List<GridCell>,
@@ -281,16 +282,13 @@ class MergingCageGridCalculator(
             newGrid.addCage(newCage)
         }
 
-        grid.cells.forEachIndexed { index, gridCell ->
-            newGrid.cells[index].value = gridCell.value
-        }
-
         val newCageCells = cageCells.map { oldCell -> newGrid.cells.first { it.cellNumber == oldCell.cellNumber } }
 
+        val values = newCageCells.map { witness[it.cellNumber] }
         val operationDecider =
             GridCageOperationDecider(
                 randomizer,
-                newCageCells,
+                values,
                 variant.options.cageOperation,
             )
 
@@ -316,24 +314,19 @@ class MergingCageGridCalculator(
 
         newGrid.addCage(newCage)
 
-        newCage.result = GridCageResultCalculator(newCage).calculateResultFromAction()
+        newCage.result = GridCageResultCalculator(newCage.action, values).calculateResultFromAction()
 
         return newGrid
     }
 
-    private fun createSingleCages(grid: Grid) {
+    private fun createSingleCages(grid: Grid, witness: IntArray) {
         var cageId = 0
 
         grid.cells.forEach {
-            val cage = GridCage.createWithSingleCellArithmetic(cageId, grid, it)
+            val cage = GridCage.createWithSingleCellArithmetic(cageId, grid, it, witness[it.cellNumber])
             cageId++
 
             grid.addCage(cage)
         }
-    }
-
-    private fun randomiseGrid(grid: Grid) {
-        val randomizer = GridRandomizer(shuffler, grid)
-        randomizer.createGridValues()
     }
 }

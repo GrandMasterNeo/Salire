@@ -16,10 +16,9 @@ import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import org.piepmeyer.gauguin.R
 import org.piepmeyer.gauguin.calculation.GridPreviewState
-import org.piepmeyer.gauguin.creation.GridCalculatorFactory
 import org.piepmeyer.gauguin.databinding.FragmentNewGameGridShapeOptionsBinding
 import org.piepmeyer.gauguin.preferences.ApplicationPreferences
-import org.piepmeyer.gauguin.ui.grid.GridUI
+import org.piepmeyer.gauguin.grid.Grid
 import kotlin.math.min
 import kotlin.math.roundToInt
 
@@ -69,7 +68,6 @@ class GridShapeOptionsFragment :
             binding.newGameNewAlgorithmSwitch.isChecked = applicationPreferences.mergingCageAlgorithm
             binding.newGameNewAlgorithmSwitch.setOnCheckedChangeListener { _, isChecked ->
                 applicationPreferences.mergingCageAlgorithm = isChecked
-                GridCalculatorFactory.alwaysUseNewAlgorithm = isChecked
                 viewModel.clearGrids()
             }
         }
@@ -162,6 +160,7 @@ class GridShapeOptionsFragment :
             }
 
         binding.newGridPreview.let {
+            if (!it.isPreviewMode) return
             it.visibility =
                 if (gridToPreview != null) {
                     View.VISIBLE
@@ -172,9 +171,23 @@ class GridShapeOptionsFragment :
                 it.grid = gridToPreview
                 it.setPreviewStillCalculating(gridPreview.isStillCalculating)
                 it.invalidate()
+            } else {
+                it.clearPreviewGrid()
             }
         }
     }
 
-    fun gridPreview(): GridUI = binding.newGridPreview
+    fun showStartedGrid(grid: Grid) {
+        binding.newGridPreview.apply {
+            isPreviewMode = false
+            this.grid = grid
+            visibility = View.VISIBLE
+            invalidate()
+        }
+    }
+
+    override fun onDestroyView() {
+        binding.newGridPreview.clearPreviewGrid()
+        super.onDestroyView()
+    }
 }

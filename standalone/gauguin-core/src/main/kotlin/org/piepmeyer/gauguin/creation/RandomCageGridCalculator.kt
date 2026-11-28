@@ -99,10 +99,7 @@ class RandomCageGridCalculator(
                 .verify(PublicPuzzle.fromGrid(grid))
             currentCoroutineContext().ensureActive()
             dlxNumber = when (verification) {
-                is PuzzleVerification.Unique -> {
-                    grid.cells.forEachIndexed { index, cell -> cell.value = verification.solution[index] }
-                    1
-                }
+                PuzzleVerification.Unique -> 1
                 PuzzleVerification.Unsatisfiable -> 0
                 PuzzleVerification.Nonunique -> 2
                 else -> -1

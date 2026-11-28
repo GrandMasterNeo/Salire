@@ -4,7 +4,6 @@ class GridCell(
     val cellNumber: Int,
     val row: Int,
     val column: Int,
-    var value: Int = NO_VALUE_SET,
     var userValue: Int? = null,
 ) {
     var cage: GridCage? = null
@@ -17,8 +16,6 @@ class GridCell(
 
     fun cage(): GridCage = cage!!
 
-    val isUserValueCorrect: Boolean
-        get() = userValue == value
     val isUserValueSet: Boolean
         get() = userValue != null
 
@@ -70,7 +67,4 @@ class GridCell(
 
     override fun toString(): String = "GridCell cellNumber=$cellNumber"
 
-    companion object {
-        const val NO_VALUE_SET = Int.MAX_VALUE
-    }
 }

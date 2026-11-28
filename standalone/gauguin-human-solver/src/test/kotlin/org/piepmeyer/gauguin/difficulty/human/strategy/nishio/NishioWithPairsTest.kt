@@ -103,7 +103,6 @@ private fun createGridToBeSolvedViaNishio(): Grid {
     grid.cells[4].possibles = setOf(2, 4)
     grid.cells[5].userValue = 1
     // A filled single cage is validated against its stored solution value by the production core.
-    grid.cells[6].value = 3
     grid.cells[6].userValue = 3
     grid.cells[7].possibles = setOf(2, 4)
     grid.cells[8].userValue = 3

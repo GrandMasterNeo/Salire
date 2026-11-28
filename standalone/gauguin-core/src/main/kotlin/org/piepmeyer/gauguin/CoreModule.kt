@@ -1,6 +1,8 @@
 package org.piepmeyer.gauguin
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.plus
 import org.koin.core.module.Module
 import org.koin.dsl.module
 import org.piepmeyer.gauguin.calculation.GridCalculationService
@@ -15,23 +17,26 @@ import java.io.File
 
 class CoreModule(
     private val filesDir: File,
-    private val initialGrid: Grid,
+    initialGrid: Grid,
     private val applicationScope: CoroutineScope,
 ) {
+    private var startupGrid: Grid? = initialGrid
+
     fun module(): Module =
         module {
             single {
+                val grid = checkNotNull(startupGrid)
                 Game(
-                    initialGrid,
-                    InitialGridView(initialGrid),
+                    grid,
+                    InitialGridView(grid),
                     get(),
                     get(),
-                )
+                ).also { startupGrid = null }
             }
             single {
                 GameLifecycle(
                     filesDir,
-                    applicationScope,
+                    applicationScope + Dispatchers.Main.immediate,
                     get(),
                     get(),
                     get(),
@@ -39,16 +44,7 @@ class CoreModule(
                     get(),
                 )
             }
-            single {
-                val calculationService =
-                    GridCalculationService(
-                        initialGrid.variant,
-                        get(),
-                        get(),
-                    )
-
-                calculationService
-            }
+            single { GridCalculationService(get(), get()) }
             single {
                 SavedGamesService(filesDir)
             }

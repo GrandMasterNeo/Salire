@@ -12,6 +12,7 @@
     <string name="main_menu_item_open_github_issues">Bugs and Features</string>
     <string name="main_activity_application_bar_item_show_mistakes">Show mistakes</string>
     <string name="main_activity_application_bar_item_reveal_cell">Reveal Cell</string>
+    <string name="main_activity_reveal_cell_unavailable">Salīre could not verify a unique solution for this puzzle.</string>
     <string name="main_activity_reveal_cell_confirm">Reveal the value of the selected cell?</string>
     <string name="main_activity_application_bar_item_erase_selected_cell">Erase Cell</string>
     <string name="main_activity_application_bar_item_undo_one_step">Undo</string>
@@ -26,10 +27,6 @@
         <item quantity="one">1 entry conflicts with a puzzle rule</item>
         <item quantity="other">%d entries conflict with puzzle rules</item>
     </plurals>
-    <string name="game_nishio_check_button">Check Nishio</string>
-    <string name="game_nishio_check_popup_wrong_solution">This nishio solution is not correct.</string>
-    <string name="game_check_possible_solution_button">Check Solution</string>
-    <string name="game_check_possible_solution_popup_wrong_solution">This solution is not correct.</string>
     <string name="fast_finishing_mode_fast_finishing_mode_active_label">Fast Finishing Mode</string>
     <string name="fast_finishing_mode_deactivate_fast_finishing_mode_button">Close</string>
     <string name="statistics_title">Statistics</string>

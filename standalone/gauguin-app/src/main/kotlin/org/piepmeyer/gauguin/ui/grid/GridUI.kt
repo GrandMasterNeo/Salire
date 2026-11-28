@@ -50,9 +50,14 @@ class GridUI :
         )
         set(value) {
             field = value
+            cellLastTouched = null
             rebuildCellsFromGrid()
             updateSizing()
         }
+
+    fun clearPreviewGrid() {
+        if (grid.cages.isNotEmpty()) grid = Grid(grid.variant)
+    }
 
     private var paintHolder = GridPaintHolder(this, context)
     private lateinit var layoutDetails: GridLayoutDetails

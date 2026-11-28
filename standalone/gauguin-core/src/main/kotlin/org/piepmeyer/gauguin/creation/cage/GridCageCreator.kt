@@ -15,6 +15,7 @@ private val logger = KotlinLogging.logger {}
 class GridCageCreator(
     private val randomizer: Randomizer,
     private val grid: Grid,
+    private val witness: IntArray,
 ) {
     fun createCages() {
         var restart: Boolean
@@ -102,7 +103,7 @@ class GridCageCreator(
             // Select from eligible cells rather than retrying indefinitely when
             // a randomizer repeatedly chooses an occupied row/column/value.
             val eligible = grid.cells.filter { cell ->
-                val digitIndex = grid.options.digitSetting.indexOf(cell.value)
+                val digitIndex = grid.options.digitSetting.indexOf(witness[cell.cellNumber])
                 digitIndex >= 0 &&
                     !rowUsed[cell.row] &&
                     !colUsed[cell.column] &&
@@ -113,12 +114,12 @@ class GridCageCreator(
                 "No eligible cell for fixed single cage $cageId of $singles"
             }
             val cell = eligible[randomizer.nextInt(eligible.size)]
-            val cellIndex = grid.options.digitSetting.indexOf(cell.value)
+            val cellIndex = grid.options.digitSetting.indexOf(witness[cell.cellNumber])
 
             colUsed[cell.column] = true
             rowUsed[cell.row] = true
             valUsed[cellIndex] = true
-            val cage = GridCage.createWithSingleCellArithmetic(cageId, grid, cell)
+            val cage = GridCage.createWithSingleCellArithmetic(cageId, grid, cell, witness[cell.cellNumber])
             grid.addCage(cage)
         }
         return singles
@@ -154,17 +155,17 @@ class GridCageCreator(
         cageType: GridCageType,
         operationSet: GridCageOperation,
     ): GridCage {
-        val cells = cellsFromCoordinates(origin, cageType)
+        val values = cellsFromCoordinates(origin, cageType).map { witness[it.cellNumber] }
 
-        val decider = GridCageOperationDecider(randomizer, cells, operationSet)
+        val decider = GridCageOperationDecider(randomizer, values, operationSet)
         val operation = decider.decideOperation()
 
         return if (operation == GridCageAction.ACTION_NONE) {
-            GridCage.createWithSingleCellArithmetic(id, grid, origin)
+            GridCage.createWithSingleCellArithmetic(id, grid, origin, witness[origin.cellNumber])
         } else {
             val cage = GridCage.createWithCells(id, grid, operation, origin, cageType)
 
-            cage.result = GridCageResultCalculator(cage).calculateResultFromAction()
+            cage.result = GridCageResultCalculator(operation, values).calculateResultFromAction()
 
             cage
         }

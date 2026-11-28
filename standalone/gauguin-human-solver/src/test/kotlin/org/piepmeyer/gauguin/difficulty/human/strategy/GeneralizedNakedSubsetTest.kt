@@ -56,9 +56,9 @@ class GeneralizedNakedSubsetTest : FunSpec({
                 val board = grid(size)
                 val random = Random(size * 1000 + variation)
                 board.cells.forEach { cell ->
-                    cell.value = ((cell.row + cell.column + variation) % size) + 1
+                    val witness = ((cell.row + cell.column + variation) % size) + 1
                     cell.possibles = (1..size).filter { digit ->
-                        digit == cell.value || random.nextBoolean()
+                        digit == witness || random.nextBoolean()
                     }.toSet()
                 }
                 val cache = HumanSolverCacheImpl(board)

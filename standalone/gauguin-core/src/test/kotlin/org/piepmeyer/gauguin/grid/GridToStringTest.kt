@@ -18,7 +18,6 @@ class GridToStringTest :
                     .createGrid()
 
             grid.getValidCellAt(0, 1).userValue = 3
-            grid.getValidCellAt(0, 1).value = 1
             grid.getValidCellAt(2, 2).addPossible(1)
             grid.getValidCellAt(2, 2).addPossible(2)
 

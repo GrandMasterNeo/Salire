@@ -228,33 +228,6 @@ class Grid(
         return false
     }
 
-    fun isValueUsedInSameRow(
-        cellIndex: Int,
-        value: Int,
-    ): Boolean {
-        val startIndex = cellIndex - cellIndex % variant.width
-        for (index in startIndex until startIndex + variant.width) {
-            if (index != cellIndex && cells[index].value == value) {
-                return true
-            }
-        }
-        return false
-    }
-
-    fun isValueUsedInSameColumn(
-        cellIndex: Int,
-        value: Int,
-    ): Boolean {
-        var index = cellIndex % variant.width
-        while (index < variant.surfaceArea) {
-            if (index != cellIndex && cells[index].value == value) {
-                return true
-            }
-            index += variant.width
-        }
-        return false
-    }
-
     fun addPossiblesAtNewGame() {
         cells.forEach { it.possibles = variant.possibleDigits }
     }
@@ -305,7 +278,7 @@ class Grid(
                 getCage(cell.row, cell.column - 1) == secondCage
         }
 
-    fun copyWithEmptyUserValues(includeSolution: Boolean = true): Grid {
+    fun copyWithEmptyUserValues(): Grid {
         val newGrid = Grid(variant, puzzleId)
 
         cages.forEach {
@@ -317,8 +290,6 @@ class Grid(
 
             newGrid.addCage(newCage)
         }
-
-        if (includeSolution) cells.forEach { newGrid.getCell(it.cellNumber).value = it.value }
 
         return newGrid
     }

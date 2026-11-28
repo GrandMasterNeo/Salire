@@ -2,6 +2,7 @@ package org.piepmeyer.gauguin.calculation
 
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
@@ -10,8 +11,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import org.piepmeyer.gauguin.creation.GridCalculatorFactory
+import org.piepmeyer.gauguin.creation.GridGenerationRequest
 import org.piepmeyer.gauguin.grid.Grid
-import org.piepmeyer.gauguin.options.GameVariant
 
 sealed class GridPreviewState(
     val isStillCalculating: Boolean,
@@ -29,55 +30,68 @@ class GridPreviewCalculationService(
     private val calculationService: GridCalculationService,
     private val scope: CoroutineScope,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
-    private val calculate: suspend (GameVariant) -> Grid = { GridCalculatorFactory().createCalculator(it).calculate() },
+    private val calculate: suspend (GridGenerationRequest) -> Grid = { GridCalculatorFactory().createCalculator(it).calculate() },
 ) {
     private val lock = Any()
     private var generation: Job? = null
-    private var request = 0L
+    private var generationId = 0L
+    private var activeRequest: GridGenerationRequest? = null
 
     private val mutablePreviewGridState = MutableStateFlow<GridPreviewState>(GridPreviewState.GridPreviewNoGridAvailableYet())
     val previewGridState: StateFlow<GridPreviewState> = mutablePreviewGridState.asStateFlow()
 
-    fun getGrid(variant: GameVariant): Grid? = synchronized(lock) {
-        (mutablePreviewGridState.value as? GridPreviewState.GridPreviewCalculated)?.grid?.takeIf { it.variant == variant }
+    fun consumeGrid(request: GridGenerationRequest): Grid? = synchronized(lock) {
+        val grid = (mutablePreviewGridState.value as? GridPreviewState.GridPreviewCalculated)?.grid
+            ?.takeIf { activeRequest == request }
+        clearGrids()
+        grid
     }
 
-    fun calculateGrid(variant: GameVariant) {
-        // Take the prefetch snapshot outside the preview lock.
-        val prefetched = calculationService.peekNextGrid(variant)
-        synchronized(lock) {
-            if (getGrid(variant) != null) return
+    fun calculateGrid(request: GridGenerationRequest) {
+        val id = synchronized(lock) {
+            if (activeRequest == request) return
             clearGrids()
+            activeRequest = request
+            mutablePreviewGridState.value = GridPreviewState.GridPreviewStillCalculatingWithoutPreview()
+            generationId
+        }
+
+        // A completed prefetch changes owner once. The two services never retain the same grid.
+        val prefetched = calculationService.consumeNextGrid(request)
+        val job = synchronized(lock) {
+            if (id != generationId) return
             if (prefetched != null) {
                 mutablePreviewGridState.value = GridPreviewState.GridPreviewCalculated(prefetched)
                 return
             }
 
-            val current = request
-            mutablePreviewGridState.value = GridPreviewState.GridPreviewStillCalculatingWithoutPreview()
-            generation = scope.launch(dispatcher) {
-                try {
-                    val grid = calculate(variant)
+            scope.launch(dispatcher, start = CoroutineStart.LAZY) {
+                val grid = calculate(request)
+                synchronized(lock) {
+                    ensureActive()
+                    if (id == generationId) mutablePreviewGridState.value = GridPreviewState.GridPreviewCalculated(grid)
+                }
+            }.also {
+                generation = it
+                it.invokeOnCompletion {
                     synchronized(lock) {
-                        ensureActive()
-                        if (request == current) mutablePreviewGridState.value = GridPreviewState.GridPreviewCalculated(grid)
-                    }
-                } finally {
-                    synchronized(lock) {
-                        if (request == current && mutablePreviewGridState.value.isStillCalculating) {
-                            mutablePreviewGridState.value = GridPreviewState.GridPreviewNoGridAvailableYet()
+                        if (id == generationId) {
+                            generation = null
+                            if (mutablePreviewGridState.value.isStillCalculating) clearGrids()
                         }
                     }
                 }
             }
         }
+        job.start()
     }
 
     fun clearGrids() {
         synchronized(lock) {
-            request++
+            generationId++
             generation?.cancel()
             generation = null
+            activeRequest = null
             mutablePreviewGridState.value = GridPreviewState.GridPreviewNoGridAvailableYet()
         }
     }

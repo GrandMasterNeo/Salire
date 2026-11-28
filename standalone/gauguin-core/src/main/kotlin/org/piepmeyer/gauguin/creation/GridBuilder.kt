@@ -16,7 +16,6 @@ class GridBuilder(
 ) {
     private val grid = Grid(GameVariant(GridSize(width, heigth), variant))
     private var cageId = 0
-    private val values = mutableListOf<Int>()
     private val cageToPossibles = mutableMapOf<GridCage, Set<IntArray>>()
 
     constructor(size: Int) : this(size, size)
@@ -84,21 +83,7 @@ class GridBuilder(
         return this
     }
 
-    fun addValueRow(vararg values: Int): GridBuilder {
-        this.values += values.toList()
-
-        return this
-    }
-
     fun createGrid(): Grid {
-        if (values.isNotEmpty()) {
-            var cellId = 0
-            values.forEach {
-                grid.getCell(cellId).value = it
-                cellId++
-            }
-        }
-
         if (cageToPossibles.isNotEmpty()) {
             cageToPossibles.forEach { (cage, possibleCombinations) ->
                 possibleCombinations.forEach { combination ->

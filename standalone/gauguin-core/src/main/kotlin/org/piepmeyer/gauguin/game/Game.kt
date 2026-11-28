@@ -1,18 +1,22 @@
 package org.piepmeyer.gauguin.game
 
 import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.withContext
 import org.koin.core.annotation.InjectedParam
 import org.piepmeyer.gauguin.creation.cage.GridCageType
 import org.piepmeyer.gauguin.grid.Grid
 import org.piepmeyer.gauguin.grid.GridCageAction
 import org.piepmeyer.gauguin.grid.GridCell
-import org.piepmeyer.gauguin.grid.GridNishioLogic
-import org.piepmeyer.gauguin.grid.GridPossibleSolutionLogic
-import org.piepmeyer.gauguin.grid.GridSolutionLogic
 import org.piepmeyer.gauguin.grid.GridView
+import org.piepmeyer.gauguin.math.PublicPuzzle
+import org.piepmeyer.gauguin.math.PuzzleVerifier
 import org.piepmeyer.gauguin.preferences.ApplicationPreferences
 import org.piepmeyer.gauguin.preferences.StatisticsManagerWriting
 import org.piepmeyer.gauguin.undo.UndoManager
@@ -25,14 +29,14 @@ enum class FastFinishingModeState {
     Regular,
 }
 
-enum class PossibleSolutionCheckState {
-    NishioMayBeChecked,
-    SolutionMayBeChecked,
-    NotApplicable,
+enum class RevealCellResult {
+    Revealed,
+    Unchanged,
+    Unavailable,
 }
 
-data class Game(
-    val initalGrid: Grid,
+class Game(
+    initalGrid: Grid,
     var gridUI: GridView,
     @InjectedParam private val statisticsManager: StatisticsManagerWriting,
     @InjectedParam private val applicationPreferences: ApplicationPreferences,
@@ -42,11 +46,9 @@ data class Game(
 
     private val mutableGridState = MutableStateFlow(initalGrid)
     private val mutableFastFinishingModeState = MutableStateFlow(FastFinishingModeState.Regular)
-    private val mutablePossibleSolutionCheckState = MutableStateFlow(possibleSolutionCheckState(initalGrid))
 
     val gridState: StateFlow<Grid> = mutableGridState.asStateFlow()
     val fastFinishingModeState: StateFlow<FastFinishingModeState> = mutableFastFinishingModeState.asStateFlow()
-    val possibleSolutionCheckState: StateFlow<PossibleSolutionCheckState> = mutablePossibleSolutionCheckState.asStateFlow()
 
     private var gameMode: GameMode = RegularGameMode(this, applicationPreferences)
 
@@ -56,6 +58,7 @@ data class Game(
     val undoManager: UndoManager = UndoManagerImpl { grid }
 
     var lastPossibles = emptySet<Int>()
+    private var pendingReveal: Job? = null
 
     fun enterFastFinishingMode() {
         gameMode = FastFinishingGameMode(this)
@@ -73,7 +76,10 @@ data class Game(
         gridUI.invalidate()
     }
 
+    @Synchronized
     fun useGrid(newGrid: Grid) {
+        pendingReveal?.cancel()
+        pendingReveal = null
         logger.info { "Updating grid, old grid: ${grid.detailedToString()}" }
         logger.info { "Updating grid, new grid: ${newGrid.detailedToString()}" }
         grid = newGrid
@@ -82,7 +88,6 @@ data class Game(
         ensureNotInFastFinishingMode()
 
         lastPossibles = emptySet()
-        clearUndoList()
         grid.updateDuplicatedNumbersInRowOrColumn()
 
         mutableGridState.value = grid
@@ -93,6 +98,13 @@ data class Game(
         number: Int,
         cell: GridCell? = null,
         updatePeerPencils: Boolean = true,
+    ) = enterNumber(number, cell, updatePeerPencils, revealed = false)
+
+    private fun enterNumber(
+        number: Int,
+        cell: GridCell?,
+        updatePeerPencils: Boolean,
+        revealed: Boolean,
     ) {
         val cellToEnterNumber = cell ?: grid.selectedCell ?: return
 
@@ -104,6 +116,7 @@ data class Game(
 
         clearLastModified()
         undoManager.saveUndo(cellToEnterNumber, false)
+        if (revealed) cellToEnterNumber.isRevealed = true
         cellToEnterNumber.setUserValueExtern(number)
 
         if (updatePeerPencils && applicationPreferences.removePencils()) {
@@ -130,42 +143,57 @@ data class Game(
 
         statisticsManager.gridSolvedByEnteringNumber(grid)
 
-        updatePossibleSolutionState()
 
         vipSolvedListeners.forEach { it.puzzleSolved() }
         solvedListeners.forEach { it.puzzleSolved() }
     }
 
-    private fun userValueChanged() {
-        grid.userValueChanged()
+    private fun userValueChanged() = grid.userValueChanged()
 
-        updatePossibleSolutionState()
-    }
+    suspend fun revealCell(cell: GridCell): RevealCellResult =
+        revealCell(cell) { puzzle, cellNumber ->
+            withContext(Dispatchers.Default) { PuzzleVerifier().revealValue(puzzle, cellNumber) }
+        }
 
-    private fun updatePossibleSolutionState() {
-        mutablePossibleSolutionCheckState.value = possibleSolutionCheckState(grid)
-    }
+    internal suspend fun revealCell(
+        cell: GridCell,
+        verify: suspend (PublicPuzzle, Int) -> Int?,
+    ): RevealCellResult = coroutineScope {
+        val request = coroutineContext[Job]!!
+        val activeGrid: Grid
+        val puzzle: PublicPuzzle
+        val entry: Int?
+        val notes: Set<Int>
+        synchronized(this@Game) {
+            activeGrid = grid
+            if (!activeGrid.isActive || activeGrid.selectedCell !== cell ||
+                activeGrid.cells.getOrNull(cell.cellNumber) !== cell
+            ) return@coroutineScope RevealCellResult.Unchanged
+            puzzle = PublicPuzzle.fromGrid(activeGrid) ?: return@coroutineScope RevealCellResult.Unavailable
+            entry = cell.userValue
+            notes = cell.possibles
+            pendingReveal?.cancel()
+            pendingReveal = request
+        }
 
-    private fun possibleSolutionCheckState(grid: Grid): PossibleSolutionCheckState {
-        val state =
-            if (GridNishioLogic(grid).isSolutionCheckable()) {
-                PossibleSolutionCheckState.NishioMayBeChecked
-            } else if (GridPossibleSolutionLogic(grid).isSolutionCheckable()) {
-                PossibleSolutionCheckState.SolutionMayBeChecked
-            } else {
-                PossibleSolutionCheckState.NotApplicable
+        try {
+            val value = verify(puzzle, cell.cellNumber)
+            synchronized(this@Game) {
+                ensureActive()
+                if (pendingReveal !== request || grid !== activeGrid || !grid.isActive ||
+                    grid.selectedCell !== cell || cell.userValue != entry || cell.possibles != notes
+                ) return@synchronized RevealCellResult.Unchanged
+                if (value == null) return@synchronized RevealCellResult.Unavailable
+                if (value == entry) return@synchronized RevealCellResult.Unchanged
+
+                enterNumber(value, cell, updatePeerPencils = false, revealed = true)
+                RevealCellResult.Revealed
             }
-
-        logger.info { "Possible solution state: $state" }
-
-        return state
-    }
-
-    fun revealCell(cell: GridCell) {
-        if (!grid.isActive || cell.isUserValueCorrect) return
-
-        cell.isRevealed = true
-        enterNumber(cell.value, cell, updatePeerPencils = false)
+        } finally {
+            synchronized(this@Game) {
+                if (pendingReveal === request) pendingReveal = null
+            }
+        }
     }
 
     private fun ensureNotInFastFinishingMode() {
@@ -192,7 +220,6 @@ data class Game(
 
         gameMode.enterPossibleNumber(selectedCell, number)
 
-        updatePossibleSolutionState()
         gridUI.requestFocus()
         gridUI.invalidate()
     }
@@ -319,7 +346,11 @@ data class Game(
         gridUI.invalidate()
     }
 
+    @Synchronized
     fun restartGame() {
+        pendingReveal?.cancel()
+        pendingReveal = null
+        clearUndoList()
         clearUserValues()
 
         grid.markInvalidChoices()
@@ -339,33 +370,18 @@ data class Game(
     fun isInFastFinishingMode(): Boolean = gameMode.isFastFinishingMode()
 
     fun fillSingleCagesInNewGrid() {
-        grid.cages
+        val singletons = grid.cages
             .filter { it.cageType == GridCageType.SINGLE && it.action == GridCageAction.ACTION_NONE }
-            .forEach {
-                val onlyCell = it.getCell(0)
+            .associate { it.getCell(0) to it.result }
+        if (grid.isCompleteAssignment(grid.cells.map { singletons[it] ?: it.userValue })) return
 
-                onlyCell.setUserValueIntern(it.result)
-                onlyCell.clearPossibles()
+        for ((cell, value) in singletons) {
+            cell.setUserValueIntern(value)
+            cell.clearPossibles()
 
-                if (applicationPreferences.removePencils()) {
-                    removePossibles(onlyCell, false)
-                }
+            if (applicationPreferences.removePencils()) {
+                removePossibles(cell, false)
             }
-    }
-
-    fun solveViaPossibleSolution(gridSolutionLogic: GridSolutionLogic) {
-        if (!gridSolutionLogic.isValidSolution()) {
-            return
         }
-
-        gridSolutionLogic.solveViaSolution()
-        if (!grid.isSolved()) return
-
-        grid.clearLastModified()
-
-        gridHasJustBeenSolved()
-
-        gridUI.requestFocus()
-        gridUI.invalidate()
     }
 }

@@ -11,7 +11,6 @@ import androidx.fragment.app.commit
 import androidx.lifecycle.viewModelScope
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.sidesheet.SideSheetBehavior
-import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
@@ -121,15 +120,9 @@ class NewGameActivity : AppCompatActivity() {
     private fun hasVerticalBaseLayout(): Boolean = binding.bottomSheet != null
 
     private suspend fun startNewGame() {
-        val gridAlreadyCalculated =
-            viewModel.viewModelScope
-                .async {
-                    viewModel.startNewGame()
-                }.await()
-
-        if (gridAlreadyCalculated) {
-            shapeOptionsFragment.gridPreview().isPreviewMode = false
-            shapeOptionsFragment.gridPreview().invalidate()
+        val grid = viewModel.startNewGame()
+        if (grid != null) {
+            shapeOptionsFragment.showStartedGrid(grid)
 
             finishAfterTransition()
         } else {

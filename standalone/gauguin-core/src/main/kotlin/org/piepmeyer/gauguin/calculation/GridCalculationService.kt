@@ -2,6 +2,7 @@ package org.piepmeyer.gauguin.calculation
 
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
@@ -9,12 +10,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.piepmeyer.gauguin.DebugVariantService
 import org.piepmeyer.gauguin.creation.GridCalculatorFactory
+import org.piepmeyer.gauguin.creation.GridGenerationRequest
 import org.piepmeyer.gauguin.difficulty.ensureDifficultyCalculated
 import org.piepmeyer.gauguin.difficulty.human.HumanDifficultyCalculatorFactory
 import org.piepmeyer.gauguin.grid.Grid
-import org.piepmeyer.gauguin.options.GameVariant
 
 enum class GridCalculationState {
     CALCULATED,
@@ -22,96 +24,84 @@ enum class GridCalculationState {
 }
 
 class GridCalculationService(
-    variant: GameVariant,
     private val humanDifficultyFactory: HumanDifficultyCalculatorFactory,
     private val debugService: DebugVariantService,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
-    private val calculate: suspend (GameVariant) -> Grid = { GridCalculatorFactory().createCalculator(it).calculate() },
+    private val calculate: suspend (GridGenerationRequest) -> Grid = { GridCalculatorFactory().createCalculator(it).calculate() },
 ) {
     private val lock = Any()
-    private var activeVariant = variant
     private var currentGridJob: Job? = null
     private var nextGridJob: Job? = null
     private var currentRequest = 0L
     private var nextRequest = 0L
-    private var nextGrid: Grid? = null
-
-    var variant: GameVariant
-        get() = synchronized(lock) { activeVariant }
-        set(value) = synchronized(lock) {
-            if (activeVariant != value) {
-                stopCalculations()
-                activeVariant = value
-            }
-        }
+    private var nextGrid: Pair<GridGenerationRequest, Grid>? = null
 
     private val mutableCurrentGridState = MutableStateFlow(GridCalculationState.CALCULATED)
     private val mutableNextGridState = MutableStateFlow(GridCalculationState.CALCULATED)
     val currentGridState: StateFlow<GridCalculationState> = mutableCurrentGridState.asStateFlow()
     val nextGridState: StateFlow<GridCalculationState> = mutableNextGridState.asStateFlow()
 
-    fun simulateNextGridCalculating() {
-        mutableNextGridState.value = GridCalculationState.CURRENTLY_CALCULATING
-    }
-
-    fun calculateCurrentGrid(variant: GameVariant, scope: CoroutineScope, onCreated: (Grid) -> Unit) {
-        synchronized(lock) {
+    fun calculateCurrentGrid(request: GridGenerationRequest, scope: CoroutineScope, onCreated: (Grid) -> Unit) {
+        val job = synchronized(lock) {
             stopCalculations()
-            activeVariant = variant
-            val request = ++currentRequest
+            val id = ++currentRequest
             mutableCurrentGridState.value = GridCalculationState.CURRENTLY_CALCULATING
-            currentGridJob = scope.launch(dispatcher) {
-                try {
-                    val grid = calculate(variant)
+            scope.launch(start = CoroutineStart.LAZY) {
+                val grid = withContext(dispatcher) { calculate(request) }
+                synchronized(lock) {
+                    ensureActive()
+                    if (id == currentRequest) onCreated(grid)
+                }
+            }.also {
+                currentGridJob = it
+                it.invokeOnCompletion {
                     synchronized(lock) {
-                        ensureActive()
-                        if (request == currentRequest) onCreated(grid)
-                    }
-                } finally {
-                    synchronized(lock) {
-                        if (request == currentRequest) mutableCurrentGridState.value = GridCalculationState.CALCULATED
+                        if (id == currentRequest) {
+                            currentGridJob = null
+                            mutableCurrentGridState.value = GridCalculationState.CALCULATED
+                        }
                     }
                 }
             }
         }
+        job.start()
     }
 
-    fun calculateNextGrid(scope: CoroutineScope) {
-        synchronized(lock) {
-            val request = ++nextRequest
+    fun calculateNextGrid(request: GridGenerationRequest, scope: CoroutineScope) {
+        val job = synchronized(lock) {
+            val id = ++nextRequest
             nextGridJob?.cancel()
             nextGrid = null
-            val requestedVariant = activeVariant
             mutableNextGridState.value = GridCalculationState.CURRENTLY_CALCULATING
-            nextGridJob = scope.launch(dispatcher) {
-                try {
-                    val grid = calculate(requestedVariant)
+            scope.launch(dispatcher, start = CoroutineStart.LAZY) {
+                val grid = calculate(request)
+                ensureActive()
+                grid.ensureDifficultyCalculated()
+                if (debugService.isDebuggable()) humanDifficultyFactory.createCalculator(grid).ensureDifficultyCalculated()
+                synchronized(lock) {
                     ensureActive()
-                    grid.ensureDifficultyCalculated()
-                    if (debugService.isDebuggable()) humanDifficultyFactory.createCalculator(grid).ensureDifficultyCalculated()
+                    if (id == nextRequest) nextGrid = request to grid
+                }
+            }.also {
+                nextGridJob = it
+                it.invokeOnCompletion {
                     synchronized(lock) {
-                        ensureActive()
-                        if (request == nextRequest) nextGrid = grid
-                    }
-                } finally {
-                    synchronized(lock) {
-                        if (request == nextRequest) mutableNextGridState.value = GridCalculationState.CALCULATED
+                        if (id == nextRequest) {
+                            nextGridJob = null
+                            mutableNextGridState.value = GridCalculationState.CALCULATED
+                        }
                     }
                 }
             }
         }
+        job.start()
     }
 
-    fun peekNextGrid(variant: GameVariant): Grid? = synchronized(lock) { nextGrid?.takeIf { it.variant == variant } }
-
-    fun consumeNextGrid(variant: GameVariant): Grid? = synchronized(lock) {
-        peekNextGrid(variant)?.also { nextGrid = null }
-    }
-
-    fun consumeNextGridIfMatching(gridToBeConsumed: Grid) {
-        synchronized(lock) {
-            if (nextGrid?.puzzleId == gridToBeConsumed.puzzleId) nextGrid = null
-        }
+    fun consumeNextGrid(request: GridGenerationRequest): Grid? = synchronized(lock) {
+        val (cachedRequest, grid) = nextGrid ?: return@synchronized null
+        if (cachedRequest != request) return@synchronized null
+        nextGrid = null
+        grid
     }
 
     fun stopCalculations() {

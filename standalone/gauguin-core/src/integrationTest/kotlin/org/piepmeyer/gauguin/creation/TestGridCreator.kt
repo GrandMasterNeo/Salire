@@ -34,15 +34,7 @@ class TestGridCreator :
 
             val grid = creator.createRandomizedGridWithCages()
 
-            grid.getValidCellAt(0, 0).value shouldBe 1
-            grid.getValidCellAt(0, 1).value shouldBe 2
-            grid.getValidCellAt(0, 2).value shouldBe 3
-            grid.getValidCellAt(1, 0).value shouldBe 2
-            grid.getValidCellAt(1, 1).value shouldBe 3
-            grid.getValidCellAt(1, 2).value shouldBe 1
-            grid.getValidCellAt(2, 0).value shouldBe 3
-            grid.getValidCellAt(2, 1).value shouldBe 1
-            grid.getValidCellAt(2, 2).value shouldBe 2
+            grid.isCompleteAssignment(listOf(1, 2, 3, 2, 3, 1, 3, 1, 2)) shouldBe true
         }
 
         test("seeded generator defaults share deterministic random stream") {

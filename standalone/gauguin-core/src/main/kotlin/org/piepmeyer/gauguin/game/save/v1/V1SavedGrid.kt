@@ -8,7 +8,7 @@ import org.piepmeyer.gauguin.game.save.SavedGrid
 import org.piepmeyer.gauguin.game.save.SavedGridDifficulty
 import org.piepmeyer.gauguin.game.save.SavedUndoStep
 import org.piepmeyer.gauguin.grid.Grid
-import org.piepmeyer.gauguin.grid.GridCell
+import org.piepmeyer.gauguin.game.save.LEGACY_UNSET_VALUE
 
 @Serializable
 data class V1SavedGrid(
@@ -48,13 +48,13 @@ data class V1SavedGrid(
         val updatedCells = mutableListOf<SavedCell>()
 
         updatedSavedGrid.cells.forEach {
-            updatedCells.add(it.copy(userValue = if (it.userValue == GridCell.NO_VALUE_SET) null else it.userValue))
+            updatedCells.add(it.copy(userValue = if (it.userValue == LEGACY_UNSET_VALUE) null else it.userValue))
         }
 
         val updatedUndoSteps = mutableListOf<SavedUndoStep>()
 
         updatedSavedGrid.undoSteps.forEach {
-            updatedUndoSteps.add(it.copy(userValue = if (it.userValue == GridCell.NO_VALUE_SET) null else it.userValue))
+            updatedUndoSteps.add(it.copy(userValue = if (it.userValue == LEGACY_UNSET_VALUE) null else it.userValue))
         }
 
         return updatedSavedGrid.copy(cells = updatedCells, undoSteps = updatedUndoSteps).toGrid()

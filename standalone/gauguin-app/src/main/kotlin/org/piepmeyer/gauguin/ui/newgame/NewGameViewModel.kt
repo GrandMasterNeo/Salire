@@ -5,14 +5,16 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.InjectedParam
 import org.koin.core.component.KoinComponent
 import org.piepmeyer.gauguin.calculation.GridCalculationService
 import org.piepmeyer.gauguin.calculation.GridPreviewCalculationService
 import org.piepmeyer.gauguin.calculation.GridPreviewState
-import org.piepmeyer.gauguin.creation.GridCalculatorFactory
+import org.piepmeyer.gauguin.creation.GridGenerationRequest
 import org.piepmeyer.gauguin.game.GameLifecycle
+import org.piepmeyer.gauguin.grid.Grid
 import org.piepmeyer.gauguin.grid.GridSize
 import org.piepmeyer.gauguin.options.DifficultySetting
 import org.piepmeyer.gauguin.options.GameVariant
@@ -55,9 +57,17 @@ class NewGameViewModel(
     val previewGridState: StateFlow<GridPreviewState> = previewService.previewGridState
 
     init {
-        GridCalculatorFactory.alwaysUseNewAlgorithm = applicationPreferences.mergingCageAlgorithm
+        viewModelScope.launch {
+            gameLifecycle.gridState.drop(1).collect { previewService.clearGrids() }
+        }
+        previewService.calculateGrid(mutableGameVariantState.value.generationRequest())
+    }
 
-        previewService.calculateGrid(mutableGameVariantState.value.variant)
+    private fun GridVariantState.generationRequest() =
+        GridGenerationRequest(variant, calculationAlgorithm == GridCalculationAlgorithm.MergingCages)
+
+    override fun onCleared() {
+        previewService.clearGrids()
     }
 
     private fun gridVariantState(): GridVariantState {
@@ -89,33 +99,24 @@ class NewGameViewModel(
 
         if (oldState != newState) {
             mutableGameVariantState.value = newState
-            previewService.calculateGrid(newState.variant)
+            previewService.calculateGrid(newState.generationRequest())
         }
     }
 
-    suspend fun startNewGame(): Boolean {
-        val variant = gameVariant()
-        val previewGrid = previewService.getGrid(variant)
+    suspend fun startNewGame(): Grid? {
+        val request = gridVariantState().generationRequest()
+        val grid = previewService.consumeGrid(request)
 
-        previewGrid?.let {
-            viewModelScope
-                .launch {
-                    calculationService.consumeNextGridIfMatching(it)
-                }.join()
-        }
+        gameLifecycle.startNewCalculatedGame(grid, request)
 
-        previewService.clearGrids()
-        val grid = previewGrid?.copyWithEmptyUserValues()
-
-        gameLifecycle.startNewCalculatedGame(grid, variant)
-
-        return grid != null
+        return grid
     }
 
     fun clearGrids() {
         previewService.clearGrids()
-        previewService.calculateGrid(gameVariant())
-        mutableGameVariantState.value = gridVariantState()
+        val state = gridVariantState()
+        mutableGameVariantState.value = state
+        previewService.calculateGrid(state.generationRequest())
     }
 
     fun singleCellOptionsAvailable(): Boolean = mutableGameVariantState.value.calculationAlgorithm == GridCalculationAlgorithm.RandomGrid

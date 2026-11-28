@@ -5,25 +5,34 @@ import android.view.MenuItem
 import android.widget.Toast
 import androidx.appcompat.widget.Toolbar
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import org.piepmeyer.gauguin.R
 import org.piepmeyer.gauguin.creation.GridCalculatorFactory
+import org.piepmeyer.gauguin.creation.GridGenerationRequest
 import org.piepmeyer.gauguin.difficulty.human.HumanDifficultyCalculatorImpl
 import org.piepmeyer.gauguin.game.Game
 import org.piepmeyer.gauguin.game.GameLifecycle
+import org.piepmeyer.gauguin.game.RevealCellResult
 import org.piepmeyer.gauguin.grid.Grid
+import org.piepmeyer.gauguin.preferences.ApplicationPreferences
 import java.lang.ref.WeakReference
 
 class BottomAppBarItemClickListener(
     context: Context,
-    private val viewModel: MainViewModel,
+    private val lifecycleScope: CoroutineScope,
 ) : Toolbar.OnMenuItemClickListener,
     KoinComponent {
     private val game: Game by inject()
     private val gameLifecycle: GameLifecycle by inject()
+    private val preferences: ApplicationPreferences by inject()
+
+    private var diagnosticGeneration: Job? = null
 
     private val contextWeakReference: WeakReference<Context> = WeakReference(context)
 
@@ -72,8 +81,10 @@ class BottomAppBarItemClickListener(
             .setMessage(R.string.main_activity_reveal_cell_confirm)
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(R.string.main_activity_application_bar_item_reveal_cell) { _, _ ->
-                if (game.grid === currentGrid && currentGrid.selectedCell === cell) {
-                    game.revealCell(cell)
+                lifecycleScope.launch {
+                    if (game.grid === currentGrid && game.revealCell(cell) == RevealCellResult.Unavailable) {
+                        Toast.makeText(context, R.string.main_activity_reveal_cell_unavailable, Toast.LENGTH_LONG).show()
+                    }
                 }
             }.show()
     }
@@ -96,50 +107,33 @@ class BottomAppBarItemClickListener(
     }
 
     private fun createUnsolvedGrid(context: Context) {
-        viewModel.applicationScope.launch(Dispatchers.Default) {
-            var grid: Grid?
-            var tries = 0
-
-            do {
-                grid = GridCalculatorFactory().createCalculator(game.grid.variant).calculate()
-                HumanDifficultyCalculatorImpl(grid).ensureDifficultyCalculated()
-                tries++
-            } while (grid.difficulty.solvedViaHumanDifficulty == true)
-
-            gameLifecycle.startNewGame(grid)
-
-            launch(Dispatchers.Main) {
-                Toast
-                    .makeText(
-                        context,
-                        "Calculated unsolved grid after $tries grid(s) at all.",
-                        Toast.LENGTH_LONG,
-                    ).show()
-            }
-        }
+        generateDiagnosticGrid(context, "unsolved") { it.difficulty.solvedViaHumanDifficulty == true }
     }
 
     private fun createNishioGrid(context: Context) {
-        viewModel.applicationScope.launch(Dispatchers.Default) {
-            var grid: Grid?
+        generateDiagnosticGrid(context, "Nishio") {
+            it.difficulty.solvedViaHumanDifficulty == false || it.difficulty.solvedViaHumanDifficultyIncludingNishio == false
+        }
+    }
+
+    private fun generateDiagnosticGrid(context: Context, description: String, keepTrying: (Grid) -> Boolean) {
+        val source = game.grid
+        val request = GridGenerationRequest(source.variant, preferences.mergingCageAlgorithm)
+        diagnosticGeneration?.cancel()
+        diagnosticGeneration = lifecycleScope.launch {
             var tries = 0
-
-            do {
-                grid = GridCalculatorFactory().createCalculator(game.grid.variant).calculate()
-                HumanDifficultyCalculatorImpl(grid).ensureDifficultyCalculated()
-                tries++
-            } while (grid.difficulty.solvedViaHumanDifficulty == false || grid.difficulty.solvedViaHumanDifficultyIncludingNishio == false)
-
-            gameLifecycle.startNewGame(grid)
-
-            launch(Dispatchers.Main) {
-                Toast
-                    .makeText(
-                        context,
-                        "Calculated nishio grid after $tries grid(s) at all.",
-                        Toast.LENGTH_LONG,
-                    ).show()
+            val diagnostic = withContext(Dispatchers.Default) {
+                var candidate: Grid
+                do {
+                    candidate = GridCalculatorFactory().createCalculator(request).calculate()
+                    HumanDifficultyCalculatorImpl(candidate).ensureDifficultyCalculated()
+                    tries++
+                } while (keepTrying(candidate))
+                candidate
             }
+            if (game.grid !== source) return@launch
+            gameLifecycle.startNewGame(diagnostic)
+            Toast.makeText(context, "Calculated $description grid after $tries grid(s).", Toast.LENGTH_LONG).show()
         }
     }
 }

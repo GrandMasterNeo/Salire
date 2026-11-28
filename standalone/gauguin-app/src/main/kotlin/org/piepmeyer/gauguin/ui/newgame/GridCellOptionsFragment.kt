@@ -331,9 +331,8 @@ class GridCellOptionsFragment :
             state.variant.possibleDigits.map {
                 val cell = grid.cells[cellIndex]
 
-                cell.value = it
                 cell.userValue = it
-                GridCage.createWithSingleCellArithmetic(cellIndex++, grid, cell)
+                GridCage.createWithSingleCellArithmetic(cellIndex++, grid, cell, it)
             }
 
         binding.digitsExampleGridView.hideCageText = true

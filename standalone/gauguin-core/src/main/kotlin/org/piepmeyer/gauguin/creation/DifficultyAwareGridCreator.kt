@@ -45,14 +45,18 @@ class DifficultyAwareGridCreator(
         }
     }
 
-    internal fun isWantedDifficulty(grid: Grid): Boolean {
+    internal fun isWantedDifficulty(
+        grid: Grid,
+        ratingService: () -> GameDifficultyRatingService = { difficultyService },
+    ): Boolean {
         if (variant.options.difficultiesSetting == DifficultySetting.all()) {
             return true
         }
-        return if (!difficultyService.isSupported(grid.variant)) {
+        val service = ratingService()
+        return if (!service.isSupported(grid.variant)) {
             true
         } else {
-            difficultyService.difficultyOfGrid(grid) in variant.options.difficultiesSetting
+            service.difficultyOfGrid(grid) in variant.options.difficultiesSetting
         }
     }
 }

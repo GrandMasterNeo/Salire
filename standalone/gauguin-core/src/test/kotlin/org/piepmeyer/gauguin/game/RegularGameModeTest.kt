@@ -25,10 +25,6 @@ class RegularGameModeTest :
                     .addCageSingle(4)
                     .createGrid()
 
-            grid.getCell(0).value = 1
-            grid.getCell(1).value = 2
-            grid.getCell(2).value = 3
-            grid.getCell(3).value = 4
             // cell 3 has one possible so hasCellsWithSinglePossibles() returns true
             grid.getCell(3).addPossible(4)
             grid.isActive = true

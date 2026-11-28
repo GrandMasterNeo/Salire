@@ -42,7 +42,6 @@ data class SavedGrid(
         cells.forEach {
             val cell = grid.getCell(it.cellNumber)
 
-            cell.value = it.value
             cell.userValue = it.userValue
             cell.possibles = it.possibles
         }

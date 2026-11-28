@@ -1,13 +1,15 @@
 package org.piepmeyer.gauguin.game
 
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Deferred
-import kotlinx.coroutines.asCoroutineDispatcher
-import kotlinx.coroutines.async
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import org.koin.core.annotation.InjectedParam
 import org.piepmeyer.gauguin.calculation.GridCalculationService
+import org.piepmeyer.gauguin.creation.GridGenerationRequest
 import org.piepmeyer.gauguin.game.save.SaveGame
 import org.piepmeyer.gauguin.game.save.SavedGamesService
 import org.piepmeyer.gauguin.grid.Grid
@@ -16,12 +18,10 @@ import org.piepmeyer.gauguin.options.GameVariant
 import org.piepmeyer.gauguin.preferences.ApplicationPreferences
 import org.piepmeyer.gauguin.preferences.StatisticsManagerWriting
 import java.io.File
-import java.util.concurrent.Executors
-import kotlin.coroutines.CoroutineContext
 import kotlin.time.Duration.Companion.milliseconds
 
 class GameLifecycle(
-    private var saveGameDirectory: File,
+    saveGameDirectory: File,
     private val scope: CoroutineScope,
     @InjectedParam private val game: Game,
     @InjectedParam private val applicationPreferences: ApplicationPreferences,
@@ -29,11 +29,12 @@ class GameLifecycle(
     @InjectedParam private val statisticsManager: StatisticsManagerWriting,
     private val savedGamesService: SavedGamesService = SavedGamesService(saveGameDirectory),
 ) {
-    private var playTimerThreadContext: CoroutineContext = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
-
     private var starttime: Long = 0
     private var playTimeListeners = mutableListOf<PlayTimeListener>()
-    private var deferredTimer: Deferred<Unit>? = null
+    private var playTimer: Job? = null
+    private var pendingLoad: Job? = null
+
+    val gridState get() = game.gridState
 
     init {
         game.addGameVipSolvedHandler {
@@ -57,7 +58,8 @@ class GameLifecycle(
     }
 
     private fun gameWasLoaded() {
-        if (!game.grid.isSolved()) {
+        stopGameTimer()
+        if (game.grid.isActive && !game.grid.isSolved()) {
             starttime = System.currentTimeMillis() - game.grid.playTime.inWholeMilliseconds
             startGameTimer()
         }
@@ -72,8 +74,7 @@ class GameLifecycle(
     }
 
     fun saveCurrentGame() {
-        val saver = SaveGame.autosaveByDirectory(this.saveGameDirectory)
-        saver.save(game.grid)
+        savedGamesService.saveGrid(game.grid, SaveGame.SAVEGAME_AUTO_NAME)
     }
 
     fun resumeGame() {
@@ -81,8 +82,6 @@ class GameLifecycle(
     }
 
     private fun startNewGrid() {
-        calculationService.stopCalculations()
-
         game.grid.isActive = true
         prepareNewGrid()
 
@@ -103,12 +102,15 @@ class GameLifecycle(
     private fun startGameTimer() {
         stopGameTimer()
 
-        deferredTimer =
-            scope.launchGameTimer {
-                game.grid.playTime = (System.currentTimeMillis() - starttime).milliseconds
-
+        val timedGrid = game.grid
+        val startedAt = starttime
+        playTimer = scope.launch {
+            while (isActive && game.grid === timedGrid && timedGrid.isActive) {
+                timedGrid.playTime = (System.currentTimeMillis() - startedAt).milliseconds
                 informPlayTimeListeners()
+                delay(500.milliseconds)
             }
+        }
     }
 
     fun stoppGameTimerAndResetGameTime() {
@@ -124,29 +126,34 @@ class GameLifecycle(
     }
 
     private fun stopGameTimer() {
-        deferredTimer?.cancel()
-        deferredTimer = null
+        playTimer?.cancel()
+        playTimer = null
     }
 
-    private fun CoroutineScope.launchGameTimer(action: () -> Unit) =
-        this.async(playTimerThreadContext) {
-            while (isActive) {
-                action.invoke()
-                delay(500.milliseconds)
-            }
-        }
+    private fun cancelPendingLoad() {
+        pendingLoad?.cancel()
+        pendingLoad = null
+    }
 
     suspend fun postNewCalculatedGame(startedFromMainActivityWithSameVariant: Boolean) {
+        cancelPendingLoad()
         val variant = gridVariantForNewGame(startedFromMainActivityWithSameVariant)
+        val request = GridGenerationRequest(
+            variant,
+            !variant.gridSize.isSquare || applicationPreferences.mergingCageAlgorithm,
+        )
+        startFromRequest(request)
+    }
 
-        val cached = calculationService.consumeNextGrid(variant)
+    private fun startFromRequest(request: GridGenerationRequest) {
+        val cached = calculationService.consumeNextGrid(request)
         if (cached != null) {
             startNewGame(cached)
-            calculationService.calculateNextGrid(scope)
+            calculationService.calculateNextGrid(request, scope)
         } else {
-            calculationService.calculateCurrentGrid(variant, scope) {
+            calculationService.calculateCurrentGrid(request, scope) {
                 startNewGame(it)
-                calculationService.calculateNextGrid(scope)
+                calculationService.calculateNextGrid(request, scope)
             }
         }
     }
@@ -164,41 +171,51 @@ class GameLifecycle(
             )
         }
 
-    suspend fun loadGame(saveGameFile: File): Boolean =
-        savedGamesService.loadGrid(saveGameFile.name) {
-            calculationService.stopCalculations()
-            game.useGrid(it)
-            gameWasLoaded()
+    suspend fun loadGame(saveGameFile: File): Boolean = coroutineScope {
+        cancelPendingLoad()
+        calculationService.stopCalculations()
+        val request = coroutineContext[Job]!!
+        pendingLoad = request
+        try {
+            savedGamesService.loadGrid(saveGameFile.name) {
+                ensureActive()
+                game.useGrid(it)
+                gameWasLoaded()
+            }
+        } finally {
+            if (pendingLoad === request) pendingLoad = null
         }
+    }
 
     fun startNewGame(grid: Grid) {
+        cancelPendingLoad()
+        calculationService.stopCalculations()
+        stopGameTimer()
         grid.isActive = true
 
         game.useGrid(grid)
-
         startNewGrid()
     }
 
     suspend fun startNewCalculatedGame(
         mayBeCalculatedGrid: Grid?,
-        variant: GameVariant,
+        request: GridGenerationRequest,
     ) {
         endCurrentGame()
+        cancelPendingLoad()
 
         if (mayBeCalculatedGrid != null) {
-            calculationService.stopCalculations()
-
-            calculationService.variant = variant
-
             startNewGame(mayBeCalculatedGrid)
-
-            calculationService.calculateNextGrid(scope)
+            calculationService.calculateNextGrid(request, scope)
         } else {
-            postNewCalculatedGame(startedFromMainActivityWithSameVariant = false)
+            startFromRequest(request)
         }
     }
 
     fun restartGame() {
+        cancelPendingLoad()
+        calculationService.stopCalculations()
+        stopGameTimer()
         game.useGrid(game.grid)
         game.restartGame()
 

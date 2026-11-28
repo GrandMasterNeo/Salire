@@ -4,13 +4,13 @@ import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import org.piepmeyer.gauguin.game.save.LEGACY_UNSET_VALUE
 import org.piepmeyer.gauguin.game.save.SavedCage
 import org.piepmeyer.gauguin.game.save.SavedGameVariant
 import org.piepmeyer.gauguin.game.save.SavedGridDifficulty
 import org.piepmeyer.gauguin.game.save.legacyPuzzleId
 import org.piepmeyer.gauguin.grid.Grid
 import org.piepmeyer.gauguin.grid.GridCage
-import org.piepmeyer.gauguin.grid.GridCell
 import kotlin.time.Duration.Companion.milliseconds
 
 @Serializable
@@ -45,8 +45,7 @@ data class V2SavedGrid(
         cells.forEach {
             val cell = grid.getCell(it.cellNumber)
 
-            cell.value = it.value
-            cell.userValue = if (it.userValue == GridCell.NO_VALUE_SET) null else it.userValue
+            cell.userValue = if (it.userValue == LEGACY_UNSET_VALUE) null else it.userValue
             cell.possibles = it.possibles
         }
 
@@ -71,6 +70,7 @@ data class V2SavedGrid(
         if (!grid.isSolved()) {
             selectedCellNumber?.let {
                 grid.getCell(it).isSelected = true
+                grid.selectedCell = grid.getCell(it)
             }
         }
 

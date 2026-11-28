@@ -2,18 +2,17 @@ package org.piepmeyer.gauguin.creation.cage
 
 import org.piepmeyer.gauguin.Randomizer
 import org.piepmeyer.gauguin.grid.GridCageAction
-import org.piepmeyer.gauguin.grid.GridCell
 import org.piepmeyer.gauguin.options.GridCageOperation
 import kotlin.math.max
 import kotlin.math.min
 
 class GridCageOperationDecider(
     private val randomizer: Randomizer,
-    private val cells: List<GridCell>,
+    private val values: List<Int>,
     private val operationSet: GridCageOperation,
 ) {
     fun decideOperation(): GridCageAction {
-        if (cells.size == 1) {
+        if (values.size == 1) {
             return GridCageAction.ACTION_NONE
         }
         if (operationSet == GridCageOperation.OPERATIONS_MULT) {
@@ -37,7 +36,7 @@ class GridCageOperationDecider(
             GridCageAction.ACTION_MULTIPLY to 65.0,
             GridCageAction.ACTION_ADD to 16.0,
         )
-        if (cells.size == 2) {
+        if (values.size == 2) {
             options += GridCageAction.ACTION_SUBTRACT to 8.0
             if (canHandleDivide()) {
                 options += GridCageAction.ACTION_DIVIDE to 11.0
@@ -54,7 +53,7 @@ class GridCageOperationDecider(
     }
 
     private fun decideBetweenAdditionAndSubtraction(): GridCageAction {
-        if (cells.size > 2 || operationSet == GridCageOperation.OPERATIONS_ADD_MULT) {
+        if (values.size > 2 || operationSet == GridCageOperation.OPERATIONS_ADD_MULT) {
             return GridCageAction.ACTION_ADD
         }
         val randomValue = randomizer.nextDouble()
@@ -66,7 +65,7 @@ class GridCageOperationDecider(
     }
 
     private fun decideBetweenMultiplicationAndDivision(): GridCageAction {
-        if (cells.size > 2 || operationSet == GridCageOperation.OPERATIONS_ADD_MULT) {
+        if (values.size > 2 || operationSet == GridCageOperation.OPERATIONS_ADD_MULT) {
             return GridCageAction.ACTION_MULTIPLY
         }
         val randomValue = randomizer.nextDouble()
@@ -78,8 +77,8 @@ class GridCageOperationDecider(
     }
 
     private fun canHandleDivide(): Boolean {
-        val cell1Value = cells[0].value
-        val cell2Value = cells[1].value
+        val cell1Value = values[0]
+        val cell2Value = values[1]
 
         val higher = max(cell1Value, cell2Value)
         val lower = min(cell1Value, cell2Value)

@@ -24,7 +24,6 @@ class XWingOracleRegressionTest :
                 val variant = GameVariant(GridSize(4, 4), GameOptionsVariant.createClassic())
                 val grid = Grid(variant)
                 grid.cells.forEach { cell ->
-                    cell.value = (cell.row + cell.column) % 4 + 1
                     cell.possibles = variant.possibleDigits
                 }
 

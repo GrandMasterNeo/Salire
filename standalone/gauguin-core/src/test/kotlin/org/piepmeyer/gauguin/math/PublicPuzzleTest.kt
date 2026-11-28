@@ -15,10 +15,9 @@ import org.piepmeyer.gauguin.options.GameVariant
 
 class PublicPuzzleTest :
     FunSpec({
-        test("completion validates entries without trusting either notes or a corrupted stored answer") {
+        test("completion validates entries independently of player notes") {
             val grid = singletonGrid(11)
             for (cell in grid.cells) {
-                cell.value = Int.MIN_VALUE
                 cell.possibles = setOf(-50)
                 cell.userValue = cell.cage().result
             }
@@ -34,13 +33,12 @@ class PublicPuzzleTest :
             grid.isSolved() shouldBe false
         }
 
-        test("row, column, and cage constraints reject complete witness-matching boards") {
+        test("row, column, and cage constraints reject invalid complete boards") {
             val grid = singletonGrid(3)
             val valid = grid.cages.map { it.result }
             fun assign(values: List<Int>) {
                 grid.cells.forEachIndexed { i, cell ->
                     cell.userValue = values[i]
-                    cell.value = values[i]
                 }
             }
             assign(listOf(1, 1, 3, 2, 3, 1, 3, 1, 2))
@@ -57,12 +55,12 @@ class PublicPuzzleTest :
 
         test("exact search distinguishes all mathematical outcomes and budgets") {
             val grid = singletonGrid(3)
-            grid.cells.forEach { it.value = -10 }
             val puzzle = PublicPuzzle.fromGrid(grid)!!
             val verifier = PuzzleVerifier()
-            val unique = verifier.verify(puzzle) as PuzzleVerification.Unique
-            unique.solution shouldBe grid.cages.map { it.result }
-            puzzle.isComplete(unique.solution) shouldBe true
+            verifier.verify(puzzle) shouldBe PuzzleVerification.Unique
+            val disclosed = grid.cells.indices.map { verifier.revealValue(puzzle, it) }
+            disclosed shouldBe grid.cages.map { it.result }
+            puzzle.isComplete(disclosed) shouldBe true
             grid.cages[1].result = 1
             verifier.verify(PublicPuzzle.fromGrid(grid)) shouldBe PuzzleVerification.Unsatisfiable
             val open = Grid(GameVariant(GridSize(3, 2), GameOptionsVariant.createClassic()))
@@ -83,7 +81,7 @@ class PublicPuzzleTest :
                 // withContext propagates its canceled job even though the verifier returns a typed result.
             }
             state shouldBe PuzzleVerification.Canceled
-            (verifier.verify(puzzle) is PuzzleVerification.Unique) shouldBe true
+            verifier.verify(puzzle) shouldBe PuzzleVerification.Unique
         }
 
         test("independent and legacy positional enumeration agree on every ordering of 4 times 5 times 10") {

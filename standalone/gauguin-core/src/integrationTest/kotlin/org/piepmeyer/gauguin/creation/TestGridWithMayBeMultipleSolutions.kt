@@ -46,15 +46,6 @@ class TestGridWithMayBeMultipleSolutions :
             builder.addCageMultiply(504, GridCageType.TRIPLE_HORIZONTAL)
             builder.addCageAdd(7, GridCageType.DOUBLE_HORIZONTAL)
 
-            builder.addValueRow(1, 3, 6, 8, 2, 4, 5, 9, 7)
-            builder.addValueRow(8, 2, 3, 5, 4, 9, 1, 7, 6)
-            builder.addValueRow(3, 5, 9, 6, 1, 7, 4, 2, 8)
-            builder.addValueRow(2, 4, 7, 1, 3, 5, 6, 8, 9)
-            builder.addValueRow(4, 6, 5, 3, 7, 8, 9, 1, 2)
-            builder.addValueRow(6, 1, 2, 9, 8, 3, 7, 5, 4)
-            builder.addValueRow(5, 8, 1, 7, 9, 6, 2, 4, 3)
-            builder.addValueRow(7, 9, 4, 2, 6, 1, 8, 3, 5)
-            builder.addValueRow(9, 7, 8, 4, 5, 2, 3, 6, 1)
 
             val grid = builder.createGrid()
             val mdd = MathDokuDLX(grid)

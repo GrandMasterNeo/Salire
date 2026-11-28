@@ -177,13 +177,9 @@
     <string name="setting_stop_confetti_immediately_when_starting_new_game_summary_on">Masquer immédiatement les confettis au démarrage d\'une nouvelle partie</string>
     <string name="setting_stop_confetti_immediately_when_starting_new_game_summary_off">Laisse les confettis tomber jusqu\'en bas de l\'écran</string>
     <string name="game_setting_digits_preview_label">Aperçu</string>
-    <string name="game_nishio_check_button">Vérifier le nishio</string>
-    <string name="game_nishio_check_popup_wrong_solution">Cette solution nishio est incorrecte.</string>
     <string name="setting_group_accessibility_title">Accessibilité</string>
     <string name="setting_use_broader_grid_cage_frames_to_enhance_visibility_summary_on">Utiliser des cadres plus grands autour des cages de la grille et de la cellule sélectionnée. Devrait améliorer la lisibilité.</string>
     <string name="setting_use_broader_grid_cage_frames_to_enhance_visibility_summary_off">Utiliser les cadres par défaut, plus petits, autour des cages de la grille et de la cellule sélectionnée.</string>
     <string name="setting_use_broader_grid_cage_frames_to_enhance_visibility_title">Dessiner des cadres de cages plus grands</string>
-    <string name="game_check_possible_solution_button">Vérifier la solution</string>
-    <string name="game_check_possible_solution_popup_wrong_solution">Cette solution est incorrecte.</string>
     <string name="game_setting_numeral_system_chip_label_duo_decimal">Duodécimal</string>
 </resources>

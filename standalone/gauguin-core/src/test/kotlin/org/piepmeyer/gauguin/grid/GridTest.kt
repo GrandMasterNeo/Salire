@@ -72,6 +72,4 @@ private fun smallGrid(): Grid =
     GridBuilder(2)
         .addCageMultiply(2, GridCageType.ANGLE_RIGHT_BOTTOM)
         .addCageSingle(2)
-        .addValueRow(2, 1)
-        .addValueRow(1, 2)
         .createGrid()

@@ -6,7 +6,6 @@ import kotlinx.coroutines.ensureActive
 import org.piepmeyer.gauguin.creation.dlx.DLX
 import org.piepmeyer.gauguin.grid.GridCageAction.ACTION_MULTIPLY
 import org.piepmeyer.gauguin.grid.GridCageAction.ACTION_NONE
-import java.util.Collections
 
 /** Request-local positional enumeration, independent of the legacy candidate creators. */
 internal fun PublicPuzzle.assignments(
@@ -50,12 +49,13 @@ internal fun PublicPuzzle.assignments(
 
 sealed interface PuzzleVerification {
     data object Unsatisfiable : PuzzleVerification
-    class Unique internal constructor(val solution: List<Int>) : PuzzleVerification
+    data object Unique : PuzzleVerification
     data object Nonunique : PuzzleVerification
     data object Canceled : PuzzleVerification
     data object TimedOut : PuzzleVerification
     data object WorkLimit : PuzzleVerification
     data object InvalidDefinition : PuzzleVerification
+    data object InvalidSolution : PuzzleVerification
 }
 
 class PuzzleVerifier(
@@ -70,7 +70,18 @@ class PuzzleVerifier(
 
     private class BudgetExceeded(val result: PuzzleVerification) : RuntimeException(null, null, false, false)
 
-    suspend fun verify(puzzle: PublicPuzzle?): PuzzleVerification {
+    suspend fun verify(puzzle: PublicPuzzle?): PuzzleVerification = verify(puzzle) {}
+
+    internal suspend fun revealValue(puzzle: PublicPuzzle, cellNumber: Int): Int? {
+        var value: Int? = null
+        val result = verify(puzzle) { value = it.getOrNull(cellNumber) }
+        return if (result == PuzzleVerification.Unique) value else null
+    }
+
+    private suspend fun verify(
+        puzzle: PublicPuzzle?,
+        onUnique: (List<Int>) -> Unit,
+    ): PuzzleVerification {
         if (puzzle == null) return PuzzleVerification.InvalidDefinition
         val context = currentCoroutineContext()
         val started = nanoTime()
@@ -83,7 +94,7 @@ class PuzzleVerifier(
 
         return try {
             checkpoint()
-            solve(puzzle, ::checkpoint)
+            solve(puzzle, ::checkpoint, onUnique)
         } catch (_: CancellationException) {
             PuzzleVerification.Canceled
         } catch (limit: BudgetExceeded) {
@@ -91,7 +102,11 @@ class PuzzleVerifier(
         }
     }
 
-    private fun solve(puzzle: PublicPuzzle, checkpoint: () -> Unit): PuzzleVerification {
+    private fun solve(
+        puzzle: PublicPuzzle,
+        checkpoint: () -> Unit,
+        onUnique: (List<Int>) -> Unit,
+    ): PuzzleVerification {
         val digits = puzzle.digits
         val width = puzzle.width
         val height = puzzle.height
@@ -136,7 +151,13 @@ class PuzzleVerifier(
         }
         return when (dlx.solve()) {
             0 -> PuzzleVerification.Unsatisfiable
-            1 -> PuzzleVerification.Unique(Collections.unmodifiableList(answer.toList()))
+            1 -> {
+                val solution = answer.toList()
+                if (!puzzle.isComplete(solution)) return PuzzleVerification.InvalidSolution
+                checkpoint()
+                onUnique(solution)
+                PuzzleVerification.Unique
+            }
             else -> PuzzleVerification.Nonunique
         }
     }

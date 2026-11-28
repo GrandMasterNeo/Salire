@@ -23,7 +23,6 @@ class NishioMissingContradictionRegressionTest :
             val grid = Grid(variant)
             grid.cells.forEach { cell ->
                 // Latin square: row zero starts with 2, 3, ... and ends in 1.
-                cell.value = (cell.row + cell.column + 1) % size + 1
                 cell.possibles = variant.possibleDigits
                 val cage = GridCage(
                     cell.cellNumber,
@@ -41,7 +40,6 @@ class NishioMissingContradictionRegressionTest :
             val variant = GameVariant(GridSize(4, 4), GameOptionsVariant.createClassic())
             val grid = Grid(variant)
             grid.cells.forEach { cell ->
-                cell.value = (cell.row + cell.column + 1) % 4 + 1
                 cell.possibles = variant.possibleDigits
             }
 

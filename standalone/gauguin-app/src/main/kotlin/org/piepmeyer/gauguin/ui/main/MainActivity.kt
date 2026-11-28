@@ -26,9 +26,6 @@ import org.piepmeyer.gauguin.calculation.GridCalculationState
 import org.piepmeyer.gauguin.databinding.ActivityMainBinding
 import org.piepmeyer.gauguin.game.Game
 import org.piepmeyer.gauguin.game.GameLifecycle
-import org.piepmeyer.gauguin.game.PossibleSolutionCheckState
-import org.piepmeyer.gauguin.grid.GridNishioLogic
-import org.piepmeyer.gauguin.grid.GridPossibleSolutionLogic
 import org.piepmeyer.gauguin.options.NumeralSystem
 import org.piepmeyer.gauguin.preferences.ApplicationPreferences
 import org.piepmeyer.gauguin.ui.ActivityUtils
@@ -100,7 +97,6 @@ class MainActivity : AppCompatActivity() {
         val navigationViewService = MainNavigationViewService(this, binding)
         navigationViewService.initialize()
 
-        binding.possibleSolutionCheckFab.setOnClickListener { checkPossibleSolution() }
 
         val preferenceListener =
             OnSharedPreferenceChangeListener { _: SharedPreferences, key: String? ->
@@ -141,28 +137,6 @@ class MainActivity : AppCompatActivity() {
                     keepScreenOn = it
 
                     activityUtils.configureKeepScreenOn(this@MainActivity, keepScreenOn)
-                }
-            }
-        }
-
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.possibleSolutionCheckState.collect {
-                    when (it) {
-                        PossibleSolutionCheckState.NishioMayBeChecked -> {
-                            binding.possibleSolutionCheckFab.text = getText(R.string.game_nishio_check_button)
-                            binding.possibleSolutionCheckFab.show()
-                        }
-
-                        PossibleSolutionCheckState.SolutionMayBeChecked -> {
-                            binding.possibleSolutionCheckFab.text = getText(R.string.game_check_possible_solution_button)
-                            binding.possibleSolutionCheckFab.show()
-                        }
-
-                        else -> {
-                            binding.possibleSolutionCheckFab.hide()
-                        }
-                    }
                 }
             }
         }
@@ -347,29 +321,6 @@ class MainActivity : AppCompatActivity() {
 
         logger.info { "Showing the hint popup from grid" }
         logger.info { game.grid.detailedToString() }
-    }
-
-    private fun checkPossibleSolution() {
-        val solvingLogic =
-            if (game.possibleSolutionCheckState.value == PossibleSolutionCheckState.NishioMayBeChecked) {
-                GridNishioLogic(game.grid)
-            } else {
-                GridPossibleSolutionLogic(game.grid)
-            }
-
-        val validSolution = solvingLogic.isValidSolution()
-
-        game.solveViaPossibleSolution(solvingLogic)
-
-        if (!validSolution) {
-            BalloonPossibleSolutionCheckPopup(
-                binding,
-                resources,
-                baseContext,
-                theme,
-                this,
-            ).show(game.possibleSolutionCheckState.value)
-        }
     }
 
     fun gameSaved() {

@@ -28,8 +28,7 @@ class PhaseOneGenerationTest :
                 }
                 val public = PublicPuzzle.fromGrid(grid)!!
                 val (verification, verificationDuration) = measureTimedValue { PuzzleVerifier().verify(public) }
-                val solution = (verification as PuzzleVerification.Unique).solution
-                public.isComplete(solution) shouldBe true
+                verification shouldBe PuzzleVerification.Unique
                 grid.cages.all { it.result in -PublicPuzzle.MAX_GENERATED_TARGET..PublicPuzzle.MAX_GENERATED_TARGET } shouldBe true
                 grid.cages.zip(public.cages).forEach { (legacy, clue) ->
                     val expected = public.assignments(clue).map { it.toList() }.toSet()
@@ -41,7 +40,7 @@ class PhaseOneGenerationTest :
                 save.save(grid) shouldBe true
                 save.loadGrid()?.puzzleId shouldBe grid.puzzleId
                 val blankBytes = file.length()
-                grid.getCell(0).userValue = solution[0]
+                grid.getCell(0).userValue = checkNotNull(PuzzleVerifier().revealValue(public, 0))
                 grid.cells.drop(1).take(20).forEach { it.possibles = setOf(1, 2, 3) }
                 save.save(grid) shouldBe true
                 println("PHASE1 seed=$seed generationMs=${duration.inWholeMilliseconds} verifyMs=${verificationDuration.inWholeMilliseconds} cages=${grid.cages.size} blankBytes=$blankBytes progressBytes=${file.length()}")

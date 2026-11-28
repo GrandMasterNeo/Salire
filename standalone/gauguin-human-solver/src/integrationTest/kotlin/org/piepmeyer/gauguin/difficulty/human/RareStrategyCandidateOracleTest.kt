@@ -4,6 +4,7 @@ import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import org.piepmeyer.gauguin.creation.GridCreator
+import org.piepmeyer.gauguin.creation.GridRandomizer
 import org.piepmeyer.gauguin.creation.RandomPossibleDigitsShuffler
 import org.piepmeyer.gauguin.creation.SeedRandomizerMock
 import org.piepmeyer.gauguin.grid.GridSize
@@ -60,6 +61,10 @@ class RareStrategyCandidateOracleTest :
                     RandomPossibleDigitsShuffler(randomizer.random),
                 ).createRandomizedGridWithCages()
 
+                // Fixture witness follows the generator's seeded Latin-square construction.
+                val witnessRandomizer = SeedRandomizerMock(puzzleSeed)
+                val witness = GridRandomizer(RandomPossibleDigitsShuffler(witnessRandomizer.random), variant).createGridValues()
+
                 for (variation in 0 until variations) {
                     for (strategy in targeted) {
                         // Fresh independent grid: no previous strategy can
@@ -73,7 +78,7 @@ class RareStrategyCandidateOracleTest :
 
                         val random = Random(9973 * puzzleSeed + 101 * variation + size)
                         for (cell in work.cells.filter { !it.isUserValueSet }) {
-                            val trueValue = cell.value
+                            val trueValue = witness[cell.cellNumber]
                             val otherCandidates =
                                 cell.possibles.filter { it != trueValue }.shuffled(random)
                             val maxExtras = when (variation % 6) {

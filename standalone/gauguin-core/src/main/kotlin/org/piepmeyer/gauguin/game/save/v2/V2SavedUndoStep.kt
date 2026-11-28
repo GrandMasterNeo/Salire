@@ -2,7 +2,7 @@ package org.piepmeyer.gauguin.game.save.v2
 
 import kotlinx.serialization.Serializable
 import org.piepmeyer.gauguin.grid.Grid
-import org.piepmeyer.gauguin.grid.GridCell
+import org.piepmeyer.gauguin.game.save.LEGACY_UNSET_VALUE
 import org.piepmeyer.gauguin.undo.UndoStep
 
 @Serializable
@@ -15,7 +15,7 @@ data class V2SavedUndoStep(
     fun toUndoStep(grid: Grid) =
         UndoStep(
             cell = grid.cells[cellNumber],
-            userValue = if (userValue == GridCell.NO_VALUE_SET) null else userValue,
+            userValue = if (userValue == LEGACY_UNSET_VALUE) null else userValue,
             possibles = possibles,
             isBatch = isBatch,
         )

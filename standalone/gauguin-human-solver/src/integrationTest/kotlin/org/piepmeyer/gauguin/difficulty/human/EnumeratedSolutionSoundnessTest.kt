@@ -57,11 +57,10 @@ class EnumeratedSolutionSoundnessTest :
             "Independent Latin square oracle must have exactly 576 solutions"
         }
 
-        fun puzzle(stored: IntArray): Grid {
+        fun puzzle(): Grid {
             val variant = GameVariant(GridSize(4, 4), GameOptionsVariant.createClassic())
             val grid = Grid(variant)
             grid.cells.forEach { cell ->
-                cell.value = stored[cell.cellNumber]
                 cell.possibles = variant.possibleDigits
                 cell.userValue = null
             }
@@ -130,7 +129,7 @@ class EnumeratedSolutionSoundnessTest :
                 minCompletions += feasibleBefore.size
 
                 for (strategy in HumanSolverStrategies.entries) {
-                    val grid = puzzle(required[0])
+                    val grid = puzzle()
                     grid.cells.forEach { cell ->
                         cell.possibles = masks[cell.cellNumber]
                         if (cell.cellNumber in placedIndices) {

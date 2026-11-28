@@ -1,7 +1,6 @@
 package org.piepmeyer.gauguin.creation
 
 import io.github.oshai.kotlinlogging.KotlinLogging
-import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import org.piepmeyer.gauguin.grid.Grid
@@ -22,35 +21,33 @@ class TestGridCalculator :
                     ),
                 )
             val grid = creator.calculate()
-            solveBruteForce(grid, 0)
+            solveBruteForce(grid, 0) shouldBe 1
         }
     })
 
 private fun solveBruteForce(
     grid: Grid,
     cellNumber: Int,
-) {
+): Int {
     if (cellNumber == grid.gridSize.surfaceArea) {
         if (isValidSolution(grid)) {
             logger.info { "Found valid solution." }
-            for (cell in grid.cells) {
-                withClue("Found differing solution. $grid") {
-                    cell.userValue shouldBe cell.value
-                }
-            }
+            return 1
         }
-        return
+        return 0
     }
+    var solutions = 0
     val cell = grid.getCell(cellNumber)
     for (value in grid.variant.possibleDigits) {
         if (!grid.isUserValueUsedInSameColumn(cellNumber, value) &&
             !grid.isUserValueUsedInSameRow(cellNumber, value)
         ) {
             cell.setUserValueIntern(value)
-            solveBruteForce(grid, cellNumber + 1)
+            solutions += solveBruteForce(grid, cellNumber + 1)
         }
     }
     cell.setUserValueIntern(null)
+    return solutions
 }
 
 private fun isValidSolution(grid: Grid): Boolean {
