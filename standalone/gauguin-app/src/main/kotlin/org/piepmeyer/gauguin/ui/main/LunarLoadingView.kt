@@ -1,0 +1,117 @@
+package org.piepmeyer.gauguin.ui.main
+
+import android.animation.ValueAnimator
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.RectF
+import android.util.AttributeSet
+import android.view.View
+import android.view.animation.LinearInterpolator
+import androidx.lifecycle.findViewTreeLifecycleOwner
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlin.math.roundToInt
+
+/** Reconstructed from the archived lunar loading animation and its original frame assets. */
+class LunarLoadingView(
+    context: Context,
+    attrs: AttributeSet?,
+) : View(context, attrs) {
+    private var playback: Job? = null
+    private var frames = emptyList<Bitmap>()
+    private var position = 0f
+    private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
+    private val destination = RectF()
+
+    init {
+        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+    }
+
+    override fun onVisibilityAggregated(isVisible: Boolean) {
+        super.onVisibilityAggregated(isVisible)
+        if (!isVisible) {
+            stopPlayback()
+        } else if (playback == null) {
+            playback = findViewTreeLifecycleOwner()?.lifecycleScope?.launch { play() }
+        }
+    }
+
+    override fun onDetachedFromWindow() {
+        stopPlayback()
+        super.onDetachedFromWindow()
+    }
+
+    private fun stopPlayback() {
+        playback?.cancel()
+        playback = null
+    }
+
+    private suspend fun play() {
+        frames =
+            withContext(Dispatchers.IO) {
+                List(FRAME_COUNT) { index ->
+                    ensureActive()
+                    val fileName = index.toString().padStart(2, '0')
+                    resources.assets.open("salire_lunar/$fileName.png").use {
+                        checkNotNull(BitmapFactory.decodeStream(it))
+                    }
+                }
+            }
+        position = 0f
+        invalidate()
+        val animator =
+            ValueAnimator.ofFloat(0f, FRAME_COUNT.toFloat()).apply {
+                duration = CYCLE_MILLIS
+                interpolator = LinearInterpolator()
+                repeatCount = ValueAnimator.INFINITE
+                repeatMode = ValueAnimator.RESTART
+                addUpdateListener {
+                    position = it.animatedValue as Float
+                    invalidate()
+                }
+            }
+        try {
+            animator.start()
+            awaitCancellation()
+        } finally {
+            animator.cancel()
+            frames = emptyList()
+            invalidate()
+        }
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        if (frames.isEmpty()) return
+
+        val frame = position.toInt()
+        val first = frames[frame % FRAME_COUNT]
+        val second = frames[(frame + 1) % FRAME_COUNT]
+        val scale = minOf(width.toFloat() / first.width, height.toFloat() / first.height)
+        val frameWidth = scale * first.width
+        val frameHeight = scale * first.height
+        val left = (width - frameWidth) / 2
+        val top = (height - frameHeight) / 2
+        destination.set(left, top, left + frameWidth, top + frameHeight)
+
+        paint.alpha = 255
+        canvas.drawBitmap(first, null, destination, paint)
+        paint.alpha = ((position - frame) * 255).roundToInt()
+        canvas.drawBitmap(second, null, destination, paint)
+    }
+
+    private companion object {
+        const val FRAME_COUNT = 16
+
+        // The Foundational APK used 16 × 110 ms. At 108.75% speed this rounds to 1,618 ms.
+        const val CYCLE_MILLIS = 1618L
+    }
+}
