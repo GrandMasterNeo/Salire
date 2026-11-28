@@ -62,12 +62,12 @@
     <string name="game_setting_operations_label">Rechenoperationen</string>
     <string name="game_setting_digits_label">Zahlen</string>
     <string name="game_setting_show_operators_toggle">Zeige Rechenoperationen an</string>
-    <string name="game_setting_difficulty_any">Alle</string>
-    <string name="game_setting_difficulty_very_easy">Sehr einfach</string>
-    <string name="game_setting_difficulty_easy">Einfach</string>
-    <string name="game_setting_difficulty_medium">Mittel</string>
-    <string name="game_setting_difficulty_hard">Schwierig</string>
-    <string name="game_setting_difficulty_extreme">Sehr schwierig</string>
+
+
+
+
+
+
     <string name="game_setting_single_cages_fixed_number">Feste Anzahl</string>
     <string name="game_setting_single_cages_no_singles">Keine</string>
     <string name="game_setting_single_cages_dynamic">Dynamisch</string>

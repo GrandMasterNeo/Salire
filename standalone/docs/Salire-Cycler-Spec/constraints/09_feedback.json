@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "module": "09_feedback",
+  "status": "proposed",
+  "scope": "single_generation_request",
+  "persistent": false,
+  "record_fields": [
+    "policy_digest",
+    "request_local_event_id",
+    "cycle",
+    "stage",
+    "state_digest",
+    "failure_code",
+    "evidence",
+    "repair_action",
+    "result",
+    "parent_event_id"
+  ],
+  "failure_codes": [
+    "GEOMETRY_FRAGMENTATION",
+    "NO_FEASIBLE_OPERATOR",
+    "INVALID_CONSTRAINT",
+    "MULTIPLE_SOLUTIONS",
+    "UNIQUENESS_UNKNOWN",
+    "DEDUCTION_STALLED",
+    "INVALID_PROOF",
+    "LOW_YIELD",
+    "TIER_MISMATCH",
+    "BUDGET_EXHAUSTED",
+    "REPEATED_STATE"
+  ],
+  "feedback": "bounded repair ranking using local evidence only",
+  "dedup": "exact canonical state equality or digest plus collision check; no cross-request blacklist",
+  "on_invalid_proof": "abort_certification",
+  "on_exit": "discard_ledger_on_success_failure_or_cancel",
+  "optional_development_export": "explicit opt-in synthetic/test-run only, separate from gameplay"
+}

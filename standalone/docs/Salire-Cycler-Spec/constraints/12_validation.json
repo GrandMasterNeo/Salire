@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "module": "12_validation",
+  "status": "required_and_proposed",
+  "baseline": "classic immutable reference",
+  "regression_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "heldout_seeds": "independent precommitted sample; provisional >=100 per tier per arm if feasible",
+  "primary_size": 11,
+  "report": [
+    "all_requests_in_denominator",
+    "placement_rejections",
+    "repair_success",
+    "unknown_uniqueness",
+    "deduction_completion",
+    "realized_geometry_and_operator_mix",
+    "latency_quantiles",
+    "memory",
+    "repeated_state_rate",
+    "yield_and_drought"
+  ],
+  "tests": [
+    "shape_counts",
+    "exact_arithmetic",
+    "public_uniqueness",
+    "proof_replay",
+    "random_stream_isolation",
+    "sampling_distribution",
+    "rollback_cache_invalidation",
+    "no_persistent_ledger",
+    "cancel_cleanup",
+    "save_compatibility",
+    "device_gameplay"
+  ],
+  "promotion": "no production switch until independently validated and owner approves"
+}

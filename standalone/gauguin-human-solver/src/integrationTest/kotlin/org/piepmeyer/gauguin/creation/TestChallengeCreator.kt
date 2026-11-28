@@ -96,7 +96,7 @@ class TestChallengeCreator :
                             true,
                             GridCageOperation.OPERATIONS_ALL,
                             DigitSetting.FIRST_DIGIT_ONE,
-                            setOf(DifficultySetting.EXTREME),
+                            setOf(DifficultySetting.MASTERY),
                             SingleCageUsage.FIXED_NUMBER,
                             NumeralSystem.Decimal,
                         ),

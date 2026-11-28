@@ -90,43 +90,43 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     style="@style/Widget.Material3.Chip.Filter"
-                    android:text="@string/game_setting_difficulty_any"/>
+                    android:text="@string/game_setting_difficulty_random"/>
 
                 <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_difficulty_very_easy"
+                    android:id="@+id/chip_difficulty_discovery"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     style="@style/Widget.Material3.Chip.Filter"
-                    android:text="@string/game_setting_difficulty_very_easy"/>
+                    android:text="@string/game_setting_difficulty_discovery"/>
 
                 <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_difficulty_easy"
+                    android:id="@+id/chip_difficulty_refinement"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     style="@style/Widget.Material3.Chip.Filter"
-                    android:text="@string/game_setting_difficulty_easy"/>
+                    android:text="@string/game_setting_difficulty_refinement"/>
 
                 <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_difficulty_medium"
+                    android:id="@+id/chip_difficulty_implementation"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     style="@style/Widget.Material3.Chip.Filter"
-                    android:text="@string/game_setting_difficulty_medium"/>
+                    android:text="@string/game_setting_difficulty_implementation"/>
 
                 <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_difficulty_hard"
+                    android:id="@+id/chip_difficulty_unification"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     style="@style/Widget.Material3.Chip.Filter"
-                    android:text="@string/game_setting_difficulty_hard"/>
+                    android:text="@string/game_setting_difficulty_unification"/>
 
                 <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_difficulty_very_hard"
+                    android:id="@+id/chip_difficulty_mastery"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="8dp"
                     style="@style/Widget.Material3.Chip.Filter"
-                    android:text="@string/game_setting_difficulty_extreme"/>
+                    android:text="@string/game_setting_difficulty_mastery"/>
 
             </com.google.android.material.chip.ChipGroup>
 

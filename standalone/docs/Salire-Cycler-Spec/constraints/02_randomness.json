@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "module": "02_randomness",
+  "status": "proposed",
+  "production_root": "OS_CSPRNG_256_BITS_PER_REQUEST",
+  "test_root": "explicit_seed_0_to_10_then_independent_heldout_seeds",
+  "derivation": "HMAC-SHA256 domain separated by policy version, stage, branch and draw counter",
+  "integer_sampling": "rejection_sampling",
+  "shuffle": "Fisher-Yates",
+  "random_difficulty": "uniform_over_five_tiers_provisional",
+  "reseed": "new root per new request; deterministic branch counters within request",
+  "retain_root": false,
+  "retain_draws": false,
+  "notes": "Unbiased draws do not establish uniform accepted puzzle distribution. No cross-game uniqueness promise without history."
+}

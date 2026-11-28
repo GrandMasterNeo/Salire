@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "module": "06_inference",
+  "status": "proposed",
+  "existing_replay_rules": [
+    "CAGE_SUPPORT",
+    "PLACED_VALUE",
+    "ONLY_POSITION"
+  ],
+  "next_families": [
+    "all_different_matching_and_Hall_sets",
+    "generalized_subsets",
+    "cage_line_projection",
+    "pairwise_cage_support",
+    "bounded_multi_cage_support",
+    "line_sum_differences",
+    "modular_factor_and_interval_constraints",
+    "positional_matching_and_fish",
+    "sound_implication_composition"
+  ],
+  "proof_fields": [
+    "public_constraint_ids",
+    "premises",
+    "rule_id",
+    "witness",
+    "conclusions",
+    "dependency_ids"
+  ],
+  "strict_exclusions": [
+    "Nishio",
+    "speculative_solution_branching",
+    "stored_solution_access",
+    "player_notes"
+  ],
+  "verification": "independent replay from public constraints",
+  "acceptance": "complete_verified_trace_for_experimental_certification",
+  "stall": "not_proof_of_unsolvability",
+  "notes": "No mandatory named strategy; verify scope and cost of each composition."
+}

@@ -27,10 +27,10 @@ class HumanLogicDefaultGeneratorMatrixTest :
         val size = System.getenv("GAUGUIN_AUDIT_SIZE")?.toIntOrNull() ?: 9
         require(size in setOf(4, 9, 10, 11)) { "Unsupported audit size: $size" }
 
-        test("default square generator Very Easy safety and no-reveal solving on ${size}x$size") {
+        test("default square generator Discovery safety and no-reveal solving on ${size}x$size") {
             val seed = 0
             val options = GameOptionsVariant.createClassic().copy(
-                difficultiesSetting = setOf(DifficultySetting.VERY_EASY),
+                difficultiesSetting = setOf(DifficultySetting.DISCOVERY),
             )
             val variant = GameVariant(GridSize(size, size), options)
             val randomizer = SeedRandomizerMock(seed)
@@ -50,8 +50,8 @@ class HumanLogicDefaultGeneratorMatrixTest :
                     ).calculate()
 
                 val assignedDifficulty = GameDifficultyRater().difficulty(grid)
-                withClue("default generator should honor a supported Very Easy choice") {
-                    assignedDifficulty shouldBe DifficultySetting.VERY_EASY
+                withClue("default generator should honor a supported Discovery choice") {
+                    assignedDifficulty shouldBe DifficultySetting.DISCOVERY
                 }
                 withClue("generated board has a complete, valid solution") {
                     grid.cells.all { it.value in variant.possibleDigits } shouldBe true
@@ -71,7 +71,7 @@ class HumanLogicDefaultGeneratorMatrixTest :
                         work.cells.filter { !it.isUserValueSet && it.value !in it.possibles }
 
                     println(
-                        "DEFAULT_MATRIX_RESULT size=$size seed=$seed requested=VERY_EASY " +
+                        "DEFAULT_MATRIX_RESULT size=$size seed=$seed requested=DISCOVERY " +
                             "classicalAssigned=$assignedDifficulty avoidNishio=$avoidNishio " +
                             "humanSolved=${result.success} usedNishio=${result.usedNishio} " +
                             "humanScore=${result.difficulty} " +

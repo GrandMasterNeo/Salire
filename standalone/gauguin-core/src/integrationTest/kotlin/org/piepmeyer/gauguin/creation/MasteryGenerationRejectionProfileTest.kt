@@ -14,13 +14,13 @@ import org.piepmeyer.gauguin.options.GameVariant
 /**
  * Bounded diagnostic that separates candidate construction, classical rating
  * rejection, and DLX uniqueness. Does not invoke the production accept-until-
- * Very Hard generator loop and does not change any production behavior.
+ * Mastery generator loop and does not change any production behavior.
  *
  * Its candidate loop mirrors the inner GridCreator + rating stages of
  * DifficultyAwareGridCreator. It intentionally does not claim that its sample
  * is a full end-to-end production generation time benchmark.
  */
-class VeryHardGenerationRejectionProfileTest : FunSpec({
+class MasteryGenerationRejectionProfileTest : FunSpec({
     val size = System.getenv("GAUGUIN_PROFILE_SIZE")?.toIntOrNull() ?: 10
     val seed = System.getenv("GAUGUIN_PROFILE_SEED")?.toIntOrNull() ?: 2
     val maxCandidates = System.getenv("GAUGUIN_PROFILE_MAX_CANDIDATES")?.toIntOrNull() ?: 2000
@@ -30,11 +30,11 @@ class VeryHardGenerationRejectionProfileTest : FunSpec({
     require(maxCandidates in 1..20000)
     require(budgetMs in 1000L..120000L)
 
-    test("bounded classical Very Hard acceptance profile size=$size seed=$seed") {
+    test("bounded classical Mastery acceptance profile size=$size seed=$seed") {
         val variant = GameVariant(
             GridSize(size, size),
             GameOptionsVariant.createClassic().copy(
-                difficultiesSetting = setOf(DifficultySetting.VERY_HARD),
+                difficultiesSetting = setOf(DifficultySetting.MASTERY),
             ),
         )
         val randomizer = SeedRandomizerMock(seed)
@@ -42,8 +42,8 @@ class VeryHardGenerationRejectionProfileTest : FunSpec({
             variant, randomizer, RandomPossibleDigitsShuffler(randomizer.random),
         )
         val rater = GameDifficultyRater()
-        val threshold = rater.byVariant(variant)?.thresholdExtreme
-            ?: error("Missing Very Hard rating threshold for $size x $size")
+        val threshold = rater.byVariant(variant)?.thresholdMastery
+            ?: error("Missing Mastery rating threshold for $size x $size")
         val frequencies = mutableMapOf<DifficultySetting, Int>()
         val observedScores = mutableListOf<Double>()
         var examined = 0
@@ -98,7 +98,7 @@ class VeryHardGenerationRejectionProfileTest : FunSpec({
                     // Unlike a simple rating match, uniqueness is necessary
                     // for production acceptance; record that cost separately.
                     matches++
-                    println("PROFILE_VERY_HARD_MATCH size=$size seed=$seed candidate=$examined score=$score")
+                    println("PROFILE_MASTERY_MATCH size=$size seed=$seed candidate=$examined score=$score")
                     System.out.flush()
                     val uniqueStart = System.nanoTime()
                     val solutions = MathDokuDLX(grid).solve(DLX.SolveType.MULTIPLE)

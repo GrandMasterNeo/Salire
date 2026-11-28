@@ -32,7 +32,7 @@ class BeginnerGateBenchmarkTest : FunSpec({
             val variant = GameVariant(
                 GridSize(10, 10),
                 GameOptionsVariant.createClassic().copy(
-                    difficultiesSetting = setOf(DifficultySetting.EASY),
+                    difficultiesSetting = setOf(DifficultySetting.REFINEMENT),
                 ),
             )
             val rater = GameDifficultyRater()
@@ -56,7 +56,7 @@ class BeginnerGateBenchmarkTest : FunSpec({
                     seedGenerationNs += generateNs
                     generationNs += generateNs
                     attempts++
-                    rater.difficulty(grid!!) shouldBe DifficultySetting.EASY
+                    rater.difficulty(grid!!) shouldBe DifficultySetting.REFINEMENT
                     val working = grid!!.copyWithEmptyUserValues()
                     val solver = HumanSolver(working, validate = true, avoidNishio = true)
                     solver.prepareGrid()
@@ -82,13 +82,13 @@ class BeginnerGateBenchmarkTest : FunSpec({
                     rejectedAttempts++
                 }
                 println(
-                    "GATE_CASE size=10 level=EASY seed=$seed accepted=${acceptedAt >= 0} " +
+                    "GATE_CASE size=10 level=REFINEMENT seed=$seed accepted=${acceptedAt >= 0} " +
                         "acceptedAt=$acceptedAt generationMs=${seedGenerationNs / 1_000_000} " +
                         "solverMs=${seedSolverNs / 1_000_000}"
                 )
             }
             println(
-                "GATE_SUMMARY size=10 level=EASY seeds=$seeds retries=$retries " +
+                "GATE_SUMMARY size=10 level=REFINEMENT seeds=$seeds retries=$retries " +
                     "initialAccepted=$initialAccepted accepted=$accepted " +
                     "attempts=$attempts rejectedAttempts=$rejectedAttempts " +
                     "generationMs=${generationNs / 1_000_000} solverMs=${solverNs / 1_000_000} " +

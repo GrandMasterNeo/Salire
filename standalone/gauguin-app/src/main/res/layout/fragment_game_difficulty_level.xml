@@ -12,8 +12,8 @@
         android:layout_height="0dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/veryEasy"
-        app:layout_constraintBottom_toBottomOf="@+id/veryEasy"
+        app:layout_constraintTop_toTopOf="@+id/discovery"
+        app:layout_constraintBottom_toBottomOf="@+id/discovery"
         android:backgroundTint="?colorOnSecondary"
         style="@style/Widget.Material3.CardView.Filled"
         />
@@ -34,43 +34,43 @@
         />
 
     <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/veryEasy"
+        android:id="@+id/discovery"
         style="@style/DifficultyLevelDescriptionLabel"
         android:layout_marginStart="16dp"
         android:layout_marginTop="16dp"
         android:layout_marginBottom="16dp"
-        android:text="@string/game_setting_difficulty_very_easy"
+        android:text="@string/game_setting_difficulty_discovery"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
     <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/easy"
+        android:id="@+id/refinement"
         style="@style/DifficultyLevelDescriptionLabel"
-        android:text="@string/game_setting_difficulty_easy"
-        app:layout_constraintStart_toStartOf="@id/veryEasy"
-        app:layout_constraintTop_toBottomOf="@id/veryEasy" />
+        android:text="@string/game_setting_difficulty_refinement"
+        app:layout_constraintStart_toStartOf="@id/discovery"
+        app:layout_constraintTop_toBottomOf="@id/discovery" />
 
     <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/medium"
+        android:id="@+id/implementation"
         style="@style/DifficultyLevelDescriptionLabel"
-        android:text="@string/game_setting_difficulty_medium"
-        app:layout_constraintStart_toStartOf="@id/easy"
-        app:layout_constraintTop_toBottomOf="@id/easy" />
+        android:text="@string/game_setting_difficulty_implementation"
+        app:layout_constraintStart_toStartOf="@id/refinement"
+        app:layout_constraintTop_toBottomOf="@id/refinement" />
 
     <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/hard"
+        android:id="@+id/unification"
         style="@style/DifficultyLevelDescriptionLabel"
-        android:text="@string/game_setting_difficulty_hard"
-        app:layout_constraintStart_toStartOf="@id/medium"
-        app:layout_constraintTop_toBottomOf="@id/medium" />
+        android:text="@string/game_setting_difficulty_unification"
+        app:layout_constraintStart_toStartOf="@id/implementation"
+        app:layout_constraintTop_toBottomOf="@id/implementation" />
 
     <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/extreme"
+        android:id="@+id/mastery"
         style="@style/DifficultyLevelDescriptionLabel"
-        android:text="@string/game_setting_difficulty_extreme"
+        android:text="@string/game_setting_difficulty_mastery"
         android:layout_marginBottom="16dp"
-        app:layout_constraintStart_toStartOf="@id/hard"
-        app:layout_constraintTop_toBottomOf="@id/hard"
+        app:layout_constraintStart_toStartOf="@id/unification"
+        app:layout_constraintTop_toBottomOf="@id/unification"
         app:layout_constraintBottom_toBottomOf="parent"/>
 
     <androidx.constraintlayout.widget.Barrier
@@ -78,289 +78,289 @@
         android:layout_width="0dp"
         android:layout_height="0dp"
         app:barrierDirection="end"
-        app:constraint_referenced_ids="veryEasy,easy,medium,hard,extreme" />
+        app:constraint_referenced_ids="discovery,refinement,implementation,unification,mastery" />
 
     <androidx.constraintlayout.widget.Barrier
         android:id="@+id/barrierBeforeStars"
         android:layout_width="0dp"
         android:layout_height="0dp"
         app:barrierDirection="end"
-        app:constraint_referenced_ids="veryEasyMinimumValue,easyMinimumValue,mediumMinimumValue,hardMinimumValue,extremeMinimumValue" />
+        app:constraint_referenced_ids="discoveryMinimumValue,refinementMinimumValue,implementationMinimumValue,unificationMinimumValue,masteryMinimumValue" />
 
     <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/veryEasyMinimumValue"
+        android:id="@+id/discoveryMinimumValue"
         android:text="@string/game_difficulty_level_unknown_bound_at_start_or_end_of_range"
         style="@style/DifficultyLevelMinimumValueLabel"
         app:layout_constraintStart_toEndOf="@id/barrierAfterLabels"
-        app:layout_constraintTop_toTopOf="@+id/veryEasy"
-        app:layout_constraintBottom_toBottomOf="@+id/veryEasy"
+        app:layout_constraintTop_toTopOf="@+id/discovery"
+        app:layout_constraintBottom_toBottomOf="@+id/discovery"
         app:layout_constraintEnd_toEndOf="@id/barrierBeforeStars"
         />
 
     <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/easyMinimumValue"
+        android:id="@+id/refinementMinimumValue"
         style="@style/DifficultyLevelMinimumValueLabel"
         app:layout_constraintStart_toEndOf="@id/barrierAfterLabels"
-        app:layout_constraintTop_toTopOf="@+id/easy"
-        app:layout_constraintBottom_toBottomOf="@+id/easy"
+        app:layout_constraintTop_toTopOf="@+id/refinement"
+        app:layout_constraintBottom_toBottomOf="@+id/refinement"
         app:layout_constraintEnd_toEndOf="@id/barrierBeforeStars"
         />
 
     <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/mediumMinimumValue"
+        android:id="@+id/implementationMinimumValue"
         style="@style/DifficultyLevelMinimumValueLabel"
         app:layout_constraintStart_toEndOf="@id/barrierAfterLabels"
-        app:layout_constraintTop_toTopOf="@+id/medium"
-        app:layout_constraintBottom_toBottomOf="@+id/medium"
+        app:layout_constraintTop_toTopOf="@+id/implementation"
+        app:layout_constraintBottom_toBottomOf="@+id/implementation"
         app:layout_constraintEnd_toEndOf="@id/barrierBeforeStars"
         />
 
     <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/hardMinimumValue"
+        android:id="@+id/unificationMinimumValue"
         style="@style/DifficultyLevelMinimumValueLabel"
         app:layout_constraintStart_toEndOf="@id/barrierAfterLabels"
-        app:layout_constraintTop_toTopOf="@+id/hard"
-        app:layout_constraintBottom_toBottomOf="@+id/hard"
+        app:layout_constraintTop_toTopOf="@+id/unification"
+        app:layout_constraintBottom_toBottomOf="@+id/unification"
         app:layout_constraintEnd_toEndOf="@id/barrierBeforeStars"
         />
 
     <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/extremeMinimumValue"
+        android:id="@+id/masteryMinimumValue"
         style="@style/DifficultyLevelMinimumValueLabel"
         app:layout_constraintStart_toEndOf="@id/barrierAfterLabels"
-        app:layout_constraintTop_toTopOf="@+id/extreme"
-        app:layout_constraintBottom_toBottomOf="@+id/extreme"
+        app:layout_constraintTop_toTopOf="@+id/mastery"
+        app:layout_constraintBottom_toBottomOf="@+id/mastery"
         app:layout_constraintEnd_toEndOf="@id/barrierBeforeStars"
         />
 
     <ImageView
-        android:id="@+id/ratingStarVeryEasyOne"
+        android:id="@+id/ratingStarDiscoveryOne"
         style="@style/DifficultyLevelImageViewStarOutline"
         android:layout_marginStart="16dp"
         app:layout_constraintStart_toEndOf="@id/barrierBeforeStars"
-        app:layout_constraintTop_toTopOf="@+id/veryEasyMinimumValue"
-        app:layout_constraintBottom_toBottomOf="@+id/veryEasyMinimumValue"
+        app:layout_constraintTop_toTopOf="@+id/discoveryMinimumValue"
+        app:layout_constraintBottom_toBottomOf="@+id/discoveryMinimumValue"
         android:importantForAccessibility="no"
         />
 
     <ImageView
-        android:id="@+id/ratingStarVeryEasyTwo"
+        android:id="@+id/ratingStarDiscoveryTwo"
         style="@style/DifficultyLevelImageViewStarOutline"
-        app:layout_constraintStart_toEndOf="@id/ratingStarVeryEasyOne"
-        app:layout_constraintTop_toTopOf="@id/ratingStarVeryEasyOne"
-        app:layout_constraintBottom_toBottomOf="@id/ratingStarVeryEasyOne"
+        app:layout_constraintStart_toEndOf="@id/ratingStarDiscoveryOne"
+        app:layout_constraintTop_toTopOf="@id/ratingStarDiscoveryOne"
+        app:layout_constraintBottom_toBottomOf="@id/ratingStarDiscoveryOne"
         android:importantForAccessibility="no"
         />
 
     <ImageView
-        android:id="@+id/ratingStarVeryEasyThree"
+        android:id="@+id/ratingStarDiscoveryThree"
         style="@style/DifficultyLevelImageViewStarOutline"
-        app:layout_constraintStart_toEndOf="@id/ratingStarVeryEasyTwo"
-        app:layout_constraintTop_toTopOf="@id/ratingStarVeryEasyTwo"
-        app:layout_constraintBottom_toBottomOf="@id/ratingStarVeryEasyTwo"
+        app:layout_constraintStart_toEndOf="@id/ratingStarDiscoveryTwo"
+        app:layout_constraintTop_toTopOf="@id/ratingStarDiscoveryTwo"
+        app:layout_constraintBottom_toBottomOf="@id/ratingStarDiscoveryTwo"
         android:importantForAccessibility="no"
         />
 
     <ImageView
-        android:id="@+id/ratingStarVeryEasyFour"
+        android:id="@+id/ratingStarDiscoveryFour"
         style="@style/DifficultyLevelImageViewStarOutline"
-        app:layout_constraintStart_toEndOf="@id/ratingStarVeryEasyThree"
-        app:layout_constraintTop_toTopOf="@id/ratingStarVeryEasyThree"
-        app:layout_constraintBottom_toBottomOf="@id/ratingStarVeryEasyThree"
+        app:layout_constraintStart_toEndOf="@id/ratingStarDiscoveryThree"
+        app:layout_constraintTop_toTopOf="@id/ratingStarDiscoveryThree"
+        app:layout_constraintBottom_toBottomOf="@id/ratingStarDiscoveryThree"
         android:importantForAccessibility="no"
         />
 
     <ImageView
-        android:id="@+id/ratingStarEasyOne"
+        android:id="@+id/ratingStarRefinementOne"
         style="@style/DifficultyLevelImageViewStarFilled"
         android:layout_marginStart="16dp"
         app:layout_constraintStart_toEndOf="@id/barrierBeforeStars"
-        app:layout_constraintTop_toTopOf="@+id/easyMinimumValue"
-        app:layout_constraintBottom_toBottomOf="@+id/easyMinimumValue"
+        app:layout_constraintTop_toTopOf="@+id/refinementMinimumValue"
+        app:layout_constraintBottom_toBottomOf="@+id/refinementMinimumValue"
         android:importantForAccessibility="no"
         />
 
     <ImageView
-        android:id="@+id/ratingStarEasyTwo"
+        android:id="@+id/ratingStarRefinementTwo"
         style="@style/DifficultyLevelImageViewStarOutline"
-        app:layout_constraintStart_toEndOf="@id/ratingStarEasyOne"
-        app:layout_constraintTop_toTopOf="@id/ratingStarEasyOne"
-        app:layout_constraintBottom_toBottomOf="@id/ratingStarEasyOne"
+        app:layout_constraintStart_toEndOf="@id/ratingStarRefinementOne"
+        app:layout_constraintTop_toTopOf="@id/ratingStarRefinementOne"
+        app:layout_constraintBottom_toBottomOf="@id/ratingStarRefinementOne"
         android:importantForAccessibility="no"
         />
 
     <ImageView
-        android:id="@+id/ratingStarEasyThree"
+        android:id="@+id/ratingStarRefinementThree"
         style="@style/DifficultyLevelImageViewStarOutline"
-        app:layout_constraintStart_toEndOf="@id/ratingStarEasyTwo"
-        app:layout_constraintTop_toTopOf="@id/ratingStarEasyTwo"
-        app:layout_constraintBottom_toBottomOf="@id/ratingStarEasyTwo"
+        app:layout_constraintStart_toEndOf="@id/ratingStarRefinementTwo"
+        app:layout_constraintTop_toTopOf="@id/ratingStarRefinementTwo"
+        app:layout_constraintBottom_toBottomOf="@id/ratingStarRefinementTwo"
         android:importantForAccessibility="no"
         />
 
     <ImageView
-        android:id="@+id/ratingStarEasyFour"
+        android:id="@+id/ratingStarRefinementFour"
         style="@style/DifficultyLevelImageViewStarOutline"
-        app:layout_constraintStart_toEndOf="@id/ratingStarEasyThree"
-        app:layout_constraintTop_toTopOf="@id/ratingStarEasyThree"
-        app:layout_constraintBottom_toBottomOf="@id/ratingStarEasyThree"
+        app:layout_constraintStart_toEndOf="@id/ratingStarRefinementThree"
+        app:layout_constraintTop_toTopOf="@id/ratingStarRefinementThree"
+        app:layout_constraintBottom_toBottomOf="@id/ratingStarRefinementThree"
         android:importantForAccessibility="no"
         />
 
     <ImageView
-        android:id="@+id/ratingStarMediumOne"
+        android:id="@+id/ratingStarImplementationOne"
         style="@style/DifficultyLevelImageViewStarFilled"
         android:layout_marginStart="16dp"
         app:layout_constraintStart_toEndOf="@id/barrierBeforeStars"
-        app:layout_constraintTop_toTopOf="@+id/mediumMinimumValue"
-        app:layout_constraintBottom_toBottomOf="@+id/mediumMinimumValue"
+        app:layout_constraintTop_toTopOf="@+id/implementationMinimumValue"
+        app:layout_constraintBottom_toBottomOf="@+id/implementationMinimumValue"
         android:importantForAccessibility="no"
         />
 
     <ImageView
-        android:id="@+id/ratingStarMediumTwo"
+        android:id="@+id/ratingStarImplementationTwo"
         style="@style/DifficultyLevelImageViewStarFilled"
-        app:layout_constraintStart_toEndOf="@id/ratingStarMediumOne"
-        app:layout_constraintTop_toTopOf="@id/ratingStarMediumOne"
-        app:layout_constraintBottom_toBottomOf="@id/ratingStarMediumOne"
+        app:layout_constraintStart_toEndOf="@id/ratingStarImplementationOne"
+        app:layout_constraintTop_toTopOf="@id/ratingStarImplementationOne"
+        app:layout_constraintBottom_toBottomOf="@id/ratingStarImplementationOne"
         android:importantForAccessibility="no"
         />
 
     <ImageView
-        android:id="@+id/ratingStarMediumThree"
+        android:id="@+id/ratingStarImplementationThree"
         style="@style/DifficultyLevelImageViewStarOutline"
-        app:layout_constraintStart_toEndOf="@id/ratingStarMediumTwo"
-        app:layout_constraintTop_toTopOf="@id/ratingStarMediumTwo"
-        app:layout_constraintBottom_toBottomOf="@id/ratingStarMediumTwo"
+        app:layout_constraintStart_toEndOf="@id/ratingStarImplementationTwo"
+        app:layout_constraintTop_toTopOf="@id/ratingStarImplementationTwo"
+        app:layout_constraintBottom_toBottomOf="@id/ratingStarImplementationTwo"
         android:importantForAccessibility="no"
         />
 
     <ImageView
-        android:id="@+id/ratingStarMediumFour"
+        android:id="@+id/ratingStarImplementationFour"
         style="@style/DifficultyLevelImageViewStarOutline"
-        app:layout_constraintStart_toEndOf="@id/ratingStarMediumThree"
-        app:layout_constraintTop_toTopOf="@id/ratingStarMediumThree"
-        app:layout_constraintBottom_toBottomOf="@id/ratingStarMediumThree"
+        app:layout_constraintStart_toEndOf="@id/ratingStarImplementationThree"
+        app:layout_constraintTop_toTopOf="@id/ratingStarImplementationThree"
+        app:layout_constraintBottom_toBottomOf="@id/ratingStarImplementationThree"
         android:importantForAccessibility="no"
         />
 
     <ImageView
-        android:id="@+id/ratingStarHardOne"
+        android:id="@+id/ratingStarUnificationOne"
         style="@style/DifficultyLevelImageViewStarFilled"
         android:layout_marginStart="16dp"
         app:layout_constraintStart_toEndOf="@id/barrierBeforeStars"
-        app:layout_constraintTop_toTopOf="@+id/hardMinimumValue"
-        app:layout_constraintBottom_toBottomOf="@+id/hardMinimumValue"
+        app:layout_constraintTop_toTopOf="@+id/unificationMinimumValue"
+        app:layout_constraintBottom_toBottomOf="@+id/unificationMinimumValue"
         android:importantForAccessibility="no"
         />
 
     <ImageView
-        android:id="@+id/ratingStarHardTwo"
+        android:id="@+id/ratingStarUnificationTwo"
         style="@style/DifficultyLevelImageViewStarFilled"
-        app:layout_constraintStart_toEndOf="@id/ratingStarHardOne"
-        app:layout_constraintTop_toTopOf="@id/ratingStarHardOne"
-        app:layout_constraintBottom_toBottomOf="@id/ratingStarHardOne"
+        app:layout_constraintStart_toEndOf="@id/ratingStarUnificationOne"
+        app:layout_constraintTop_toTopOf="@id/ratingStarUnificationOne"
+        app:layout_constraintBottom_toBottomOf="@id/ratingStarUnificationOne"
         android:importantForAccessibility="no"
         />
 
     <ImageView
-        android:id="@+id/ratingStarHardThree"
+        android:id="@+id/ratingStarUnificationThree"
         style="@style/DifficultyLevelImageViewStarFilled"
-        app:layout_constraintStart_toEndOf="@id/ratingStarHardTwo"
-        app:layout_constraintTop_toTopOf="@id/ratingStarHardTwo"
-        app:layout_constraintBottom_toBottomOf="@id/ratingStarHardTwo"
+        app:layout_constraintStart_toEndOf="@id/ratingStarUnificationTwo"
+        app:layout_constraintTop_toTopOf="@id/ratingStarUnificationTwo"
+        app:layout_constraintBottom_toBottomOf="@id/ratingStarUnificationTwo"
         android:importantForAccessibility="no"
         />
 
     <ImageView
-        android:id="@+id/ratingStarHardFour"
+        android:id="@+id/ratingStarUnificationFour"
         style="@style/DifficultyLevelImageViewStarOutline"
-        app:layout_constraintStart_toEndOf="@id/ratingStarHardThree"
-        app:layout_constraintTop_toTopOf="@id/ratingStarHardThree"
-        app:layout_constraintBottom_toBottomOf="@id/ratingStarHardThree"
+        app:layout_constraintStart_toEndOf="@id/ratingStarUnificationThree"
+        app:layout_constraintTop_toTopOf="@id/ratingStarUnificationThree"
+        app:layout_constraintBottom_toBottomOf="@id/ratingStarUnificationThree"
         android:importantForAccessibility="no"
         />
 
     <ImageView
-        android:id="@+id/ratingStarExtremeOne"
+        android:id="@+id/ratingStarMasteryOne"
         style="@style/DifficultyLevelImageViewStarFilled"
         android:layout_marginStart="16dp"
         app:layout_constraintStart_toEndOf="@id/barrierBeforeStars"
-        app:layout_constraintTop_toTopOf="@+id/extremeMinimumValue"
-        app:layout_constraintBottom_toBottomOf="@+id/extremeMinimumValue"
+        app:layout_constraintTop_toTopOf="@+id/masteryMinimumValue"
+        app:layout_constraintBottom_toBottomOf="@+id/masteryMinimumValue"
         android:importantForAccessibility="no"
         />
 
     <ImageView
-        android:id="@+id/ratingStarExtremeTwo"
+        android:id="@+id/ratingStarMasteryTwo"
         style="@style/DifficultyLevelImageViewStarFilled"
-        app:layout_constraintStart_toEndOf="@id/ratingStarExtremeOne"
-        app:layout_constraintTop_toTopOf="@id/ratingStarExtremeOne"
-        app:layout_constraintBottom_toBottomOf="@id/ratingStarExtremeOne"
+        app:layout_constraintStart_toEndOf="@id/ratingStarMasteryOne"
+        app:layout_constraintTop_toTopOf="@id/ratingStarMasteryOne"
+        app:layout_constraintBottom_toBottomOf="@id/ratingStarMasteryOne"
         android:importantForAccessibility="no"
         />
 
     <ImageView
-        android:id="@+id/ratingStarExtremeThree"
+        android:id="@+id/ratingStarMasteryThree"
         style="@style/DifficultyLevelImageViewStarFilled"
-        app:layout_constraintStart_toEndOf="@id/ratingStarExtremeTwo"
-        app:layout_constraintTop_toTopOf="@id/ratingStarExtremeTwo"
-        app:layout_constraintBottom_toBottomOf="@id/ratingStarExtremeTwo"
+        app:layout_constraintStart_toEndOf="@id/ratingStarMasteryTwo"
+        app:layout_constraintTop_toTopOf="@id/ratingStarMasteryTwo"
+        app:layout_constraintBottom_toBottomOf="@id/ratingStarMasteryTwo"
         android:importantForAccessibility="no"
         />
 
     <ImageView
-        android:id="@+id/ratingStarExtremeFour"
+        android:id="@+id/ratingStarMasteryFour"
         style="@style/DifficultyLevelImageViewStarFilled"
-        app:layout_constraintStart_toEndOf="@id/ratingStarExtremeThree"
-        app:layout_constraintTop_toTopOf="@id/ratingStarExtremeThree"
-        app:layout_constraintBottom_toBottomOf="@id/ratingStarExtremeThree"
+        app:layout_constraintStart_toEndOf="@id/ratingStarMasteryThree"
+        app:layout_constraintTop_toTopOf="@id/ratingStarMasteryThree"
+        app:layout_constraintBottom_toBottomOf="@id/ratingStarMasteryThree"
         android:importantForAccessibility="no"
         />
 
     <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/veryEasyMaximumValue"
+        android:id="@+id/discoveryMaximumValue"
         style="@style/DifficultyLevelMaximumValueLabel"
-        app:layout_constraintStart_toEndOf="@id/ratingStarVeryEasyFour"
-        app:layout_constraintTop_toTopOf="@id/ratingStarVeryEasyFour"
-        app:layout_constraintBottom_toBottomOf="@id/ratingStarVeryEasyFour"
+        app:layout_constraintStart_toEndOf="@id/ratingStarDiscoveryFour"
+        app:layout_constraintTop_toTopOf="@id/ratingStarDiscoveryFour"
+        app:layout_constraintBottom_toBottomOf="@id/ratingStarDiscoveryFour"
         app:layout_constraintEnd_toEndOf="parent"
         />
 
     <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/easyMaximumValue"
+        android:id="@+id/refinementMaximumValue"
         style="@style/DifficultyLevelMaximumValueLabel"
-        app:layout_constraintStart_toEndOf="@id/ratingStarEasyFour"
-        app:layout_constraintTop_toTopOf="@id/ratingStarEasyFour"
-        app:layout_constraintBottom_toBottomOf="@id/ratingStarEasyFour"
+        app:layout_constraintStart_toEndOf="@id/ratingStarRefinementFour"
+        app:layout_constraintTop_toTopOf="@id/ratingStarRefinementFour"
+        app:layout_constraintBottom_toBottomOf="@id/ratingStarRefinementFour"
         app:layout_constraintEnd_toEndOf="parent"
         />
 
     <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/mediumMaximumValue"
+        android:id="@+id/implementationMaximumValue"
         style="@style/DifficultyLevelMaximumValueLabel"
-        app:layout_constraintStart_toEndOf="@id/ratingStarMediumFour"
-        app:layout_constraintTop_toTopOf="@id/ratingStarMediumFour"
-        app:layout_constraintBottom_toBottomOf="@id/ratingStarMediumFour"
+        app:layout_constraintStart_toEndOf="@id/ratingStarImplementationFour"
+        app:layout_constraintTop_toTopOf="@id/ratingStarImplementationFour"
+        app:layout_constraintBottom_toBottomOf="@id/ratingStarImplementationFour"
         app:layout_constraintEnd_toEndOf="parent"
         />
 
     <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/hardMaximumValue"
+        android:id="@+id/unificationMaximumValue"
         style="@style/DifficultyLevelMaximumValueLabel"
-        app:layout_constraintStart_toEndOf="@id/ratingStarHardFour"
-        app:layout_constraintTop_toTopOf="@id/ratingStarHardFour"
-        app:layout_constraintBottom_toBottomOf="@id/ratingStarHardFour"
+        app:layout_constraintStart_toEndOf="@id/ratingStarUnificationFour"
+        app:layout_constraintTop_toTopOf="@id/ratingStarUnificationFour"
+        app:layout_constraintBottom_toBottomOf="@id/ratingStarUnificationFour"
         app:layout_constraintEnd_toEndOf="parent"
         />
 
     <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/extremeMaximumValue"
+        android:id="@+id/masteryMaximumValue"
         android:text="@string/game_difficulty_level_unknown_bound_at_start_or_end_of_range"
         style="@style/DifficultyLevelMaximumValueLabel"
-        app:layout_constraintStart_toEndOf="@id/ratingStarExtremeFour"
-        app:layout_constraintTop_toTopOf="@id/ratingStarExtremeFour"
-        app:layout_constraintBottom_toBottomOf="@id/ratingStarExtremeFour"
+        app:layout_constraintStart_toEndOf="@id/ratingStarMasteryFour"
+        app:layout_constraintTop_toTopOf="@id/ratingStarMasteryFour"
+        app:layout_constraintBottom_toBottomOf="@id/ratingStarMasteryFour"
         app:layout_constraintEnd_toEndOf="parent"
         />
 

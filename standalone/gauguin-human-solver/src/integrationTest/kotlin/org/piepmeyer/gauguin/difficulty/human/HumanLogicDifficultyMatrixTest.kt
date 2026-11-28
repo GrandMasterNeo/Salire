@@ -26,11 +26,11 @@ class HumanLogicDifficultyMatrixTest :
         val size = System.getenv("GAUGUIN_AUDIT_SIZE")?.toIntOrNull() ?: 9
         require(size in setOf(4, 9, 10, 11)) { "Unsupported audit size: $size" }
 
-        test("generated Very Easy target: no incorrect human placements or candidate erasures on ${size}x$size") {
+        test("generated Discovery target: no incorrect human placements or candidate erasures on ${size}x$size") {
             val seed = 0
             val options =
                 GameOptionsVariant.createClassic().copy(
-                    difficultiesSetting = setOf(DifficultySetting.VERY_EASY),
+                    difficultiesSetting = setOf(DifficultySetting.DISCOVERY),
                 )
             val variant = GameVariant(GridSize(size, size), options)
             val randomizer = SeedRandomizerMock(seed)
@@ -63,7 +63,7 @@ class HumanLogicDifficultyMatrixTest :
                     work.cells.filter { !it.isUserValueSet && it.value !in it.possibles }
 
                 println(
-                    "LOGIC_MATRIX_RESULT size=$size seed=$seed requested=VERY_EASY " +
+                    "LOGIC_MATRIX_RESULT size=$size seed=$seed requested=DISCOVERY " +
                         "classicalAssigned=$assignedDifficulty avoidNishio=$avoidNishio " +
                         "humanSolved=${result.success} usedNishio=${result.usedNishio} " +
                         "humanScore=${result.difficulty} " +

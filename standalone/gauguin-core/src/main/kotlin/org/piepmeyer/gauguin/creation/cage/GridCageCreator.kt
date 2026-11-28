@@ -70,7 +70,7 @@ class GridCageCreator(
         val preferLarge = grid.gridSize.width == 9 &&
             grid.gridSize.height == 9 &&
             grid.options.difficultiesSetting ==
-                setOf(org.piepmeyer.gauguin.options.DifficultySetting.VERY_HARD)
+                setOf(org.piepmeyer.gauguin.options.DifficultySetting.MASTERY)
         if (preferLarge && randomizer.nextInt(4) != 0) {
             val larger = cagesToTry.filter { it.coordinates.size == 4 }
                 .filter { isValidCageType(it, cell, grid) }

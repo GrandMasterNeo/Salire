@@ -11,12 +11,5 @@ enum class SavedDifficultySetting {
     EXTREME, ;
 
     fun toDifficultySetting(): Set<DifficultySetting> =
-        when (this) {
-            ANY -> DifficultySetting.all()
-            VERY_EASY -> setOf(DifficultySetting.VERY_EASY)
-            EASY -> setOf(DifficultySetting.EASY)
-            MEDIUM -> setOf(DifficultySetting.MEDIUM)
-            HARD -> setOf(DifficultySetting.HARD)
-            EXTREME -> setOf(DifficultySetting.VERY_HARD)
-        }
+        if (this == ANY) DifficultySetting.all() else setOf(DifficultySetting.fromStoredId(name))
 }

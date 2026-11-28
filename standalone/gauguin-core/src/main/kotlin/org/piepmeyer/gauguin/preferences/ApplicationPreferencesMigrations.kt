@@ -6,30 +6,19 @@ class ApplicationPreferencesMigrations(
     private val applicationPreferences: ApplicationPreferences,
 ) {
     fun migrateDifficultySettingIfNecessary() {
-        if (applicationPreferences.getStringSet("difficulties", null) != null) {
+        val stored = applicationPreferences.getStringSet("difficulties", null)
+        if (stored != null) {
+            val tiers = stored.filterNotNull().map { DifficultySetting.fromStoredId(it) }.toSet()
+            val selection = if (DifficultySetting.isApplicableToSingleSelection(tiers)) tiers else DifficultySetting.all()
+            if (stored != selection.map { it.id }.toSet()) {
+                applicationPreferences.difficultiesSetting = selection
+            }
             return
         }
 
-        val oldDifficultyValue = applicationPreferences.getString("difficulty", null)
-        /*
-         * Possible values:
-         * ANY
-         * VERY_EASY
-         * EASY
-         * MEDIUM
-         * HARD
-         * EXTREME (legacy)
-         * VERY_HARD
-         */
-
-        if (oldDifficultyValue != null) {
-            applicationPreferences.difficultiesSetting =
-                if (oldDifficultyValue == "ANY") {
-                    DifficultySetting.all()
-                } else {
-                    setOf(DifficultySetting.valueOf(if (oldDifficultyValue == "EXTREME") "VERY_HARD" else oldDifficultyValue))
-                }
-        }
+        val oldDifficultyValue = applicationPreferences.getString("difficulty", null) ?: return
+        applicationPreferences.difficultiesSetting =
+            if (oldDifficultyValue == "ANY") DifficultySetting.all() else setOf(DifficultySetting.fromStoredId(oldDifficultyValue))
     }
 
     fun migrateThemeToNightModeIfNecessary() {

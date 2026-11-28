@@ -58,7 +58,7 @@ class ApplicationPreferencesMigrationsTest :
         test("difficulty migration gets not triggered if difficulties are already in use") {
             val preferences =
                 mockk<ApplicationPreferences> {
-                    every { getStringSet("difficulties", null) } returns setOf(DifficultySetting.EASY.name)
+                    every { getStringSet("difficulties", null) } returns setOf(DifficultySetting.REFINEMENT.id)
                     // no setter of 'difficulties' allowed here
                 }
 
@@ -80,15 +80,32 @@ class ApplicationPreferencesMigrationsTest :
             migrations.migrateDifficultySettingIfNecessary()
         }
 
+        test("legacy tier sets are normalized to a single tier or Random Difficulty") {
+            val cases =
+                mapOf(
+                    setOf("HARD") to setOf(DifficultySetting.UNIFICATION),
+                    setOf("EASY", "MEDIUM") to DifficultySetting.all(),
+                )
+            for ((stored, expected) in cases) {
+                val preferences =
+                    mockk<ApplicationPreferences> {
+                        every { getStringSet("difficulties", null) } returns stored
+                        every { difficultiesSetting = expected } just runs
+                    }
+                ApplicationPreferencesMigrations(preferences).migrateDifficultySettingIfNecessary()
+                verify { preferences.difficultiesSetting = expected }
+            }
+        }
+
         data class DifficultyMigrationTestData(
             val sharedPreferenceDifficultyValue: String?,
             val expectedDifficultiesValue: Set<DifficultySetting>,
         )
 
         withData(
-            DifficultyMigrationTestData("EASY", setOf(DifficultySetting.EASY)),
-            DifficultyMigrationTestData("EXTREME", setOf(DifficultySetting.EXTREME)),
-            DifficultyMigrationTestData("VERY_HARD", setOf(DifficultySetting.EXTREME)),
+            DifficultyMigrationTestData("EASY", setOf(DifficultySetting.REFINEMENT)),
+            DifficultyMigrationTestData("EXTREME", setOf(DifficultySetting.MASTERY)),
+            DifficultyMigrationTestData("VERY_HARD", setOf(DifficultySetting.MASTERY)),
             DifficultyMigrationTestData("ANY", DifficultySetting.all()),
         ) { testData ->
             val preferences =

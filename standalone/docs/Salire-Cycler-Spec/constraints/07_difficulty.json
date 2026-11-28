@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "module": "07_difficulty",
+  "status": "experimental",
+  "tiers": [
+    "discovery",
+    "refinement",
+    "implementation",
+    "unification",
+    "mastery"
+  ],
+  "primary": [
+    "compositional_depth",
+    "relational_breadth",
+    "inference_sophistication"
+  ],
+  "secondary": [
+    "candidate_uncertainty",
+    "arithmetic_workload"
+  ],
+  "guardrails": [
+    "deductive_yield",
+    "progress_drought",
+    "strategic_flexibility",
+    "procedural_workload"
+  ],
+  "traversals": "multiple deterministic schedules; compare completed traces separately from stalls",
+  "numeric_thresholds": null,
+  "production_classifier": "unchanged_until_validated",
+  "notes": "No unvalidated score thresholds; no player behavior or marks."
+}

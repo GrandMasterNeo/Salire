@@ -203,22 +203,22 @@ class GameTopFragment :
         setStarByDifficulty(
             binding.ratingStarOne,
             difficulty,
-            DifficultySetting.EASY,
+            DifficultySetting.REFINEMENT,
         )
         setStarByDifficulty(
             binding.ratingStarTwo,
             difficulty,
-            DifficultySetting.MEDIUM,
+            DifficultySetting.IMPLEMENTATION,
         )
         setStarByDifficulty(
             binding.ratingStarThree,
             difficulty,
-            DifficultySetting.HARD,
+            DifficultySetting.UNIFICATION,
         )
         setStarByDifficulty(
             binding.ratingStarFour,
             difficulty,
-            DifficultySetting.EXTREME,
+            DifficultySetting.MASTERY,
         )
     }
 

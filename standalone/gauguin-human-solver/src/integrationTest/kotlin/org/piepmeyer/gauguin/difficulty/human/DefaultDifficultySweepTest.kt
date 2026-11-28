@@ -32,7 +32,7 @@ class DefaultDifficultySweepTest :
         require(size in setOf(9, 10, 11))
         require(seedCount in 1..100)
 
-        test("default generator Very Easy and Easy, $seedCount seeds, ${size}x$size") {
+        test("default generator Discovery and Refinement, $seedCount seeds, ${size}x$size") {
             startKoin {
                 modules(module {
                     single { GameDifficultyRatingService() }
@@ -41,7 +41,7 @@ class DefaultDifficultySweepTest :
 
             try {
                 val rater = GameDifficultyRater()
-                for (level in listOf(DifficultySetting.VERY_EASY, DifficultySetting.EASY)) {
+                for (level in listOf(DifficultySetting.DISCOVERY, DifficultySetting.REFINEMENT)) {
                     var noTrialSolved = 0
                     var withTrialSolved = 0
                     var trialNeeded = 0

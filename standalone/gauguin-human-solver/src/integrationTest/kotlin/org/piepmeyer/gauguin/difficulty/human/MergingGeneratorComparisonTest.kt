@@ -22,7 +22,7 @@ import kotlin.system.measureNanoTime
  * uses the optional merging algorithm, which starts with many small cages and
  * merges while retaining mathematical uniqueness. It does not guarantee that
  * the *classical rating* equals the requested cage-size target, so report the
- * actual classification instead of asserting it equals EXTREME.
+ * actual classification instead of asserting it equals MASTERY.
  *
  * Use one deterministic seed per size to avoid claiming statistical
  * calibration from an expensive proof-of-concept.
@@ -36,7 +36,7 @@ class MergingGeneratorComparisonTest :
             val variant = GameVariant(
                 GridSize(size, size),
                 GameOptionsVariant.createClassic().copy(
-                    difficultiesSetting = setOf(DifficultySetting.EXTREME),
+                    difficultiesSetting = setOf(DifficultySetting.MASTERY),
                 ),
             )
             val randomizer = SeedRandomizerMock(0)
@@ -83,7 +83,7 @@ class MergingGeneratorComparisonTest :
             }
 
             println(
-                "MERGE_COMPARISON size=$size seed=0 cageTarget=EXTREME " +
+                "MERGE_COMPARISON size=$size seed=0 cageTarget=MASTERY " +
                     "actualRating=$classification uniqueSolutions=$uniqueness " +
                     "generateMs=${genNs / 1_000_000} uniquenessMs=${uniqueNs / 1_000_000} " +
                     "humanCheckMs=${solveNs / 1_000_000} humanSolved=${solved.success} " +

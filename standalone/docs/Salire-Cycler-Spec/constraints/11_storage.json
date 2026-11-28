@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "module": "11_storage",
+  "status": "required",
+  "persistent_generation_fields": [
+    "board_size",
+    "public_domain",
+    "cages_cells_operators_targets",
+    "difficulty_id",
+    "format_version"
+  ],
+  "persist_solution": false,
+  "persist_seed": false,
+  "persist_rejected_candidates": false,
+  "persist_ledger": false,
+  "persist_diagnostic_metrics": false,
+  "normal_game_save": "existing player-owned values/notes if player saves, separate from generator artifacts",
+  "network": false,
+  "telemetry": false,
+  "device_backup": "audit and exclude transient diagnostics; audit normal save backup separately",
+  "notes": "If existing Show mistakes requires a solution, reconstruct in isolated gameplay service or document compatibility before migration. No solver trace or generator witness in save."
+}

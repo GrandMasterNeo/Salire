@@ -1,0 +1,10 @@
+# Codex implementation sequence
+
+1. Audit the Kotlin implementation, preserve the recoverable baseline, and reconcile 42 registered strategies (including two Nishio) with the earlier 38. Locate actual placement and estimator paths. Confirm current storage and Show mistakes dependencies.
+2. Port the module schema and compiler into the existing project or consume the compiled policy as a read-only development configuration. Document configuration precedence, schema version and digest. Do not add runtime JSON parsing to the production app without justification.
+3. Implement request-local random streams, checkpoints, typed failures, bounded feedback ledger and cancellation cleanup. Add deterministic fixed-budget tests and privacy regression checks.
+4. Integrate the enumerated geometry catalogue (19 tetromino and 63 pentomino orientations) and local partition repairs. Preserve save compatibility and verify all outline rendering and arithmetic enumeration. Use soft size priors, not rigid quotas.
+5. Expand independently replayable proof coverage, starting with matching/Hall sets, cage-line projections and cross-cage support. Validate proof witnesses independently; avoid named-strategy bottlenecks. Keep exact search separate.
+6. Run incremental matched-seed ablations on 11×11 (seeds 0–10), then larger calibration and held-out samples. Include failures in denominators. Calibrate difficulty and yield thresholds only from completed evidence; keep experimental values clearly marked. No production switch without approval.
+
+Report exact source paths, diffs, regression results, actual resource budgets and failures. Measure the feedback ledger's effect by comparing identical configurations with feedback enabled versus disabled, accounting for different random paths. Do not turn test telemetry into player telemetry. Preserve Discovery, Refinement, Implementation, Unification, Mastery; single-tier selection and Random Difficulty; optional static Puzzle Perspectives and separate Show mistakes.

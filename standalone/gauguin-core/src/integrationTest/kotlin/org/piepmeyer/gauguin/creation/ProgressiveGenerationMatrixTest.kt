@@ -24,7 +24,7 @@ import org.piepmeyer.gauguin.options.SingleCageUsage
  */
 class ProgressiveGenerationMatrixTest : FunSpec({
     val size = System.getenv("GAUGUIN_MATRIX_SIZE")?.toIntOrNull() ?: 3
-    val difficulty = DifficultySetting.valueOf(System.getenv("GAUGUIN_MATRIX_DIFFICULTY") ?: "VERY_EASY")
+    val difficulty = DifficultySetting.fromStoredId(System.getenv("GAUGUIN_MATRIX_DIFFICULTY") ?: "discovery")
     val digitSetting = DigitSetting.valueOf(System.getenv("GAUGUIN_MATRIX_DIGIT_SETTING") ?: "FIRST_DIGIT_ONE")
     val numeralSystem = NumeralSystem.valueOf(System.getenv("GAUGUIN_MATRIX_NUMERAL_SYSTEM") ?: "Decimal")
     val singleCageUsage = SingleCageUsage.valueOf(System.getenv("GAUGUIN_MATRIX_SINGLE_CAGE") ?: "FIXED_NUMBER")

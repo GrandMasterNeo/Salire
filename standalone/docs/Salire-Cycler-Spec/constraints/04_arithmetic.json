@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "module": "04_arithmetic",
+  "status": "required_and_proposed",
+  "exact_integer_arithmetic": true,
+  "enumerate_ordered_assignments": true,
+  "check_geometry_all_different": true,
+  "check_disclosed_rules": true,
+  "operator_selection": "sample feasible operators; audit realized mix and estimator bias",
+  "pruning": [
+    "sum_bounds",
+    "factor_divisibility",
+    "domain_support"
+  ],
+  "cache": "request_local_content_keyed",
+  "truncation": "forbidden_as_complete_result",
+  "repair": [
+    "operator_substitution",
+    "target_recompute_from_witness",
+    "repartition"
+  ]
+}

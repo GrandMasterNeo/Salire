@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "module": "05_uniqueness",
+  "status": "required",
+  "inputs": "public puzzle constraints only; no generation-only cap",
+  "count_limit": 2,
+  "outcomes": [
+    "UNIQUE",
+    "MULTIPLE",
+    "UNSAT",
+    "UNKNOWN"
+  ],
+  "accept": [
+    "UNIQUE"
+  ],
+  "unknown": "retry_within_budget_or_fail_request",
+  "generation_witness": "must_satisfy_public_constraints",
+  "independent_exact_verifier": true,
+  "notes": "Exact search is permitted here only; never expose its solution or branch states to strict deduction."
+}

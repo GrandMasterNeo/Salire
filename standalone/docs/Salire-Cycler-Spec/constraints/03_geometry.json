@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "module": "03_geometry",
+  "status": "proposed",
+  "cage_sizes": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "expected_fixed_counts": [
+    1,
+    2,
+    6,
+    19,
+    63
+  ],
+  "expected_free_counts": [
+    1,
+    1,
+    2,
+    5,
+    12
+  ],
+  "sampling": "size then free family then feasible orientation/placement; measure realized bias",
+  "partition": "orthogonally connected exact cover of board",
+  "repair": [
+    "local_repartition",
+    "bounded_backtracking",
+    "split",
+    "merge",
+    "singleton_relocation"
+  ],
+  "size_weights_by_tier": {
+    "discovery": [
+      40,
+      40,
+      17,
+      3
+    ],
+    "refinement": [
+      35,
+      40,
+      20,
+      5
+    ],
+    "implementation": [
+      30,
+      40,
+      22,
+      8
+    ],
+    "unification": [
+      25,
+      38,
+      25,
+      12
+    ],
+    "mastery": [
+      20,
+      35,
+      28,
+      17
+    ]
+  },
+  "weights_order": [
+    2,
+    3,
+    4,
+    5
+  ],
+  "weights_status": "experimental soft sampling priors, not accepted quotas"
+}

@@ -36,11 +36,11 @@
     <string name="game_setting_difficulty_label">難度</string>
     <string name="game_setting_single_cells_usage_label">單獨的格子</string>
     <string name="game_setting_operations_label">操作</string>
-    <string name="game_setting_difficulty_any">隨機</string>
-    <string name="game_setting_difficulty_very_easy">非常簡單</string>
-    <string name="game_setting_difficulty_easy">簡單</string>
-    <string name="game_setting_difficulty_medium">中等</string>
-    <string name="game_setting_difficulty_hard">難</string>
+
+
+
+
+
     <string name="game_setting_single_cages_no_singles">沒有單獨的籠子</string>
     <string name="game_setting_single_cages_dynamic">動態</string>
     <string name="game_setting_operations_addition_multiplication">+ ×</string>
@@ -90,7 +90,7 @@
     <string name="dialog_delete_all_games_cancel_button">取消</string>
     <string name="game_setting_digits_label">數字</string>
     <string name="game_setting_show_operators_toggle">顯示運算符</string>
-    <string name="game_setting_difficulty_extreme">非常難</string>
+
     <string name="game_setting_single_cages_fixed_number">固定數字</string>
     <string name="game_setting_operations_all">+ - × ÷</string>
     <string name="game_setting_operations_addition_substraction">+ -</string>

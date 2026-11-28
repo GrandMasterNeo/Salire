@@ -35,16 +35,16 @@ class StalledPuzzleDiagnosisTest :
     FunSpec({
         data class Case(val size: Int, val level: DifficultySetting, val seed: Int)
         val cases = listOf(
-            Case(9, DifficultySetting.EXTREME, 1),
-            Case(10, DifficultySetting.VERY_EASY, 0),
-            Case(10, DifficultySetting.EASY, 0),
-            Case(10, DifficultySetting.MEDIUM, 0),
-            Case(10, DifficultySetting.EXTREME, 0),
-            Case(10, DifficultySetting.HARD, 0),
-            Case(10, DifficultySetting.EASY, 10),
-            Case(10, DifficultySetting.EASY, 23),
-            Case(10, DifficultySetting.EXTREME, 1),
-            Case(11, DifficultySetting.EXTREME, 0),
+            Case(9, DifficultySetting.MASTERY, 1),
+            Case(10, DifficultySetting.DISCOVERY, 0),
+            Case(10, DifficultySetting.REFINEMENT, 0),
+            Case(10, DifficultySetting.IMPLEMENTATION, 0),
+            Case(10, DifficultySetting.MASTERY, 0),
+            Case(10, DifficultySetting.UNIFICATION, 0),
+            Case(10, DifficultySetting.REFINEMENT, 10),
+            Case(10, DifficultySetting.REFINEMENT, 23),
+            Case(10, DifficultySetting.MASTERY, 1),
+            Case(11, DifficultySetting.MASTERY, 0),
         )
         val requestedSize = System.getenv("GAUGUIN_STALL_SIZE")?.toIntOrNull() ?: 9
         val retries = System.getenv("GAUGUIN_STALL_RETRIES")?.toIntOrNull() ?: 2
@@ -132,7 +132,7 @@ class StalledPuzzleDiagnosisTest :
                         // stalled state. Each strategy gets a fresh grid/cache so that
                         // earlier probes cannot change the state seen by later probes.
                         // This is diagnostic only; no production solver behavior changes.
-                        if (case.size == 10 && case.seed == 0 && case.level == DifficultySetting.HARD && tag == "original") {
+                        if (case.size == 10 && case.seed == 0 && case.level == DifficultySetting.UNIFICATION && tag == "original") {
                             // A successful deduction-only solve leaves no stalled frontier.
                             // Probe the prepared initial state instead, so all 37 strategies
                             // are reported without treating a solved puzzle as a failure.
@@ -174,13 +174,13 @@ class StalledPuzzleDiagnosisTest :
                         // Bounded, reproducible frontier evidence for the known 10x10 Hard stall.
                         // Snapshot only; do not mutate the solver, candidate sets, or production code.
                         if (!withoutTrial.success && case.size == 10 && case.seed == 0 &&
-                            case.level == DifficultySetting.HARD && tag == "original"
+                            case.level == DifficultySetting.UNIFICATION && tag == "original"
                         ) {
                             val snapshotCache = HumanSolverCacheImpl.createValidatedCache(diagnosticGrid)
                             val maxTuplesPerCage = 250
                             val maxTotalTuples = 10_000
                             var emittedTuples = 0
-                            println("STALL_FRONTIER_SNAPSHOT_BEGIN size=10 level=HARD seed=0")
+                            println("STALL_FRONTIER_SNAPSHOT_BEGIN size=10 level=UNIFICATION seed=0")
                             for (cell in diagnosticGrid.cells.sortedWith(compareBy({ it.row }, { it.column }))) {
                                 println(
                                     "STALL_FRONTIER_CELL row=${cell.row} col=${cell.column} " +
@@ -302,8 +302,8 @@ class StalledPuzzleDiagnosisTest :
                                 "total=${noTrialGrid.cells.size}",
                         )
                         // Report independent outcomes without changing gate behavior.
-                        val trialFreeRequired = case.level == DifficultySetting.EASY ||
-                            case.level == DifficultySetting.VERY_EASY
+                        val trialFreeRequired = case.level == DifficultySetting.REFINEMENT ||
+                            case.level == DifficultySetting.DISCOVERY
                         val gateAccepted = if (trialFreeRequired) withoutTrial.success else result.success
                         println(
                             "STALL_GATE_OUTCOME tag=$tag board=${case.size} level=${case.level} " +

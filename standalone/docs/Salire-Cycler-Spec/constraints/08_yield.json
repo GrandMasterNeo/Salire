@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "module": "08_yield",
+  "status": "experimental",
+  "metrics": [
+    "domain_log_reduction",
+    "positional_assignment_reduction",
+    "new_placements_excluding_givens",
+    "downstream_unique_placements",
+    "placement_drought",
+    "candidate_persistence",
+    "deduction_equivalence_classes"
+  ],
+  "dependency_graph": "state provenance distinguished from minimized proof",
+  "low_yield": "evaluate cumulative downstream consequences before penalty",
+  "human_time": "not_inferred_from_CPU_steps",
+  "thresholds": null
+}

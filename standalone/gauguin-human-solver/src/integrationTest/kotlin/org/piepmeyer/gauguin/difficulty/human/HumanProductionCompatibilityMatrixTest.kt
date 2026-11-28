@@ -17,10 +17,10 @@ import org.piepmeyer.gauguin.options.GameVariant
 /** Production generator, one size/difficulty/seed per CI job. No reveal or Nishio. */
 class HumanProductionCompatibilityMatrixTest : FunSpec({
     val size = System.getenv("GAUGUIN_HUMAN_SIZE")?.toIntOrNull() ?: 9
-    val level = DifficultySetting.valueOf(System.getenv("GAUGUIN_HUMAN_DIFFICULTY") ?: "VERY_EASY")
+    val level = DifficultySetting.fromStoredId(System.getenv("GAUGUIN_HUMAN_DIFFICULTY") ?: "discovery")
     val seed = System.getenv("GAUGUIN_HUMAN_SEED")?.toIntOrNull() ?: 0
     require(size in 3..11)
-    require(level in setOf(DifficultySetting.VERY_EASY, DifficultySetting.EASY, DifficultySetting.MEDIUM, DifficultySetting.HARD, DifficultySetting.VERY_HARD))
+    require(level in setOf(DifficultySetting.DISCOVERY, DifficultySetting.REFINEMENT, DifficultySetting.IMPLEMENTATION, DifficultySetting.UNIFICATION, DifficultySetting.MASTERY))
 
     test("production human solver compatibility size=$size level=$level seed=$seed") {
         val variant = GameVariant(

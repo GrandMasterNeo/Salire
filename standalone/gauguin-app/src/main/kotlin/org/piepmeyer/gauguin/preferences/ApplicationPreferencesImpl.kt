@@ -150,12 +150,12 @@ class ApplicationPreferencesImpl(
 
     override var difficultiesSetting: Set<DifficultySetting>
         get() {
-            val difficulties = preferences.getStringSet("difficulties", setOf(DifficultySetting.EASY.name))!!
-            return difficulties.map { DifficultySetting.valueOf(if (it == "EXTREME") "VERY_HARD" else it) }.toSet()
+            val difficulties = preferences.getStringSet("difficulties", setOf(DifficultySetting.REFINEMENT.id))!!
+            return difficulties.map { DifficultySetting.fromStoredId(it) }.toSet()
         }
         set(difficultiesSetting) {
             preferences.edit {
-                putStringSet("difficulties", difficultiesSetting.map { it.name }.toSet())
+                putStringSet("difficulties", difficultiesSetting.map { it.id }.toSet())
             }
         }
 

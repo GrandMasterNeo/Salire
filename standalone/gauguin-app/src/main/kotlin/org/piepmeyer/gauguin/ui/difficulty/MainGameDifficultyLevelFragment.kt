@@ -75,19 +75,19 @@ class MainGameDifficultyLevelFragment(
     private fun layoutWithRating(rating: GameDifficultyRating) {
         val uiRating = DisplayableGameDifficultyThreshold(rating)
 
-        binding.veryEasyMaximumValue.text =
+        binding.discoveryMaximumValue.text =
             formatDifficulty(
                 uiRating.thresholdText(
-                    DifficultySetting.EASY,
+                    DifficultySetting.REFINEMENT,
                 ),
             )
-        binding.easyMinimumValue.text = formatDifficulty(uiRating.thresholdText(DifficultySetting.EASY))
-        binding.easyMaximumValue.text = formatDifficulty(uiRating.thresholdText(DifficultySetting.MEDIUM))
-        binding.mediumMinimumValue.text = formatDifficulty(uiRating.thresholdText(DifficultySetting.MEDIUM))
-        binding.mediumMaximumValue.text = formatDifficulty(uiRating.thresholdText(DifficultySetting.HARD))
-        binding.hardMinimumValue.text = formatDifficulty(uiRating.thresholdText(DifficultySetting.HARD))
-        binding.hardMaximumValue.text = formatDifficulty(uiRating.thresholdText(DifficultySetting.VERY_HARD))
-        binding.extremeMinimumValue.text = formatDifficulty(uiRating.thresholdText(DifficultySetting.VERY_HARD))
+        binding.refinementMinimumValue.text = formatDifficulty(uiRating.thresholdText(DifficultySetting.REFINEMENT))
+        binding.refinementMaximumValue.text = formatDifficulty(uiRating.thresholdText(DifficultySetting.IMPLEMENTATION))
+        binding.implementationMinimumValue.text = formatDifficulty(uiRating.thresholdText(DifficultySetting.IMPLEMENTATION))
+        binding.implementationMaximumValue.text = formatDifficulty(uiRating.thresholdText(DifficultySetting.UNIFICATION))
+        binding.unificationMinimumValue.text = formatDifficulty(uiRating.thresholdText(DifficultySetting.UNIFICATION))
+        binding.unificationMaximumValue.text = formatDifficulty(uiRating.thresholdText(DifficultySetting.MASTERY))
+        binding.masteryMinimumValue.text = formatDifficulty(uiRating.thresholdText(DifficultySetting.MASTERY))
     }
 
     private fun layoutWithDifficulty(
@@ -96,11 +96,11 @@ class MainGameDifficultyLevelFragment(
     ) {
         val referenceId =
             when (difficulty) {
-                DifficultySetting.VERY_EASY -> R.id.veryEasy
-                DifficultySetting.EASY -> R.id.easy
-                DifficultySetting.MEDIUM -> R.id.medium
-                DifficultySetting.HARD -> R.id.hard
-                DifficultySetting.VERY_HARD -> R.id.extreme
+                DifficultySetting.DISCOVERY -> R.id.discovery
+                DifficultySetting.REFINEMENT -> R.id.refinement
+                DifficultySetting.IMPLEMENTATION -> R.id.implementation
+                DifficultySetting.UNIFICATION -> R.id.unification
+                DifficultySetting.MASTERY -> R.id.mastery
             }
 
         setHighlighterConstraintsToMatch(difficulty, referenceId, parent)
@@ -133,7 +133,7 @@ class MainGameDifficultyLevelFragment(
 
         if (difficulty != null) {
             val typedValue = TypedValue()
-            val theme = binding.hard.context.theme
+            val theme = binding.unification.context.theme
             theme.resolveAttribute(com.google.android.material.R.attr.colorOnSecondaryContainer, typedValue, true)
             @ColorInt val color = typedValue.data
 
@@ -152,57 +152,57 @@ class MainGameDifficultyLevelFragment(
 
     private fun hightlightedTextViews(difficulty: DifficultySetting): List<MaterialTextView> =
         when (difficulty) {
-            DifficultySetting.VERY_EASY -> listOf(binding.veryEasy, binding.veryEasyMinimumValue, binding.veryEasyMaximumValue)
-            DifficultySetting.EASY -> listOf(binding.easy, binding.easyMinimumValue, binding.easyMaximumValue)
-            DifficultySetting.MEDIUM -> listOf(binding.medium, binding.mediumMinimumValue, binding.mediumMaximumValue)
-            DifficultySetting.HARD -> listOf(binding.hard, binding.hardMinimumValue, binding.hardMaximumValue)
-            DifficultySetting.VERY_HARD -> listOf(binding.extreme, binding.extremeMinimumValue, binding.extremeMaximumValue)
+            DifficultySetting.DISCOVERY -> listOf(binding.discovery, binding.discoveryMinimumValue, binding.discoveryMaximumValue)
+            DifficultySetting.REFINEMENT -> listOf(binding.refinement, binding.refinementMinimumValue, binding.refinementMaximumValue)
+            DifficultySetting.IMPLEMENTATION -> listOf(binding.implementation, binding.implementationMinimumValue, binding.implementationMaximumValue)
+            DifficultySetting.UNIFICATION -> listOf(binding.unification, binding.unificationMinimumValue, binding.unificationMaximumValue)
+            DifficultySetting.MASTERY -> listOf(binding.mastery, binding.masteryMinimumValue, binding.masteryMaximumValue)
         }
 
     private fun hightlightedImageViews(difficulty: DifficultySetting): List<ImageView> =
         when (difficulty) {
-            DifficultySetting.VERY_EASY -> {
+            DifficultySetting.DISCOVERY -> {
                 listOf(
-                    binding.ratingStarVeryEasyOne,
-                    binding.ratingStarVeryEasyTwo,
-                    binding.ratingStarVeryEasyThree,
-                    binding.ratingStarVeryEasyFour,
+                    binding.ratingStarDiscoveryOne,
+                    binding.ratingStarDiscoveryTwo,
+                    binding.ratingStarDiscoveryThree,
+                    binding.ratingStarDiscoveryFour,
                 )
             }
 
-            DifficultySetting.EASY -> {
+            DifficultySetting.REFINEMENT -> {
                 listOf(
-                    binding.ratingStarEasyOne,
-                    binding.ratingStarEasyTwo,
-                    binding.ratingStarEasyThree,
-                    binding.ratingStarEasyFour,
+                    binding.ratingStarRefinementOne,
+                    binding.ratingStarRefinementTwo,
+                    binding.ratingStarRefinementThree,
+                    binding.ratingStarRefinementFour,
                 )
             }
 
-            DifficultySetting.MEDIUM -> {
+            DifficultySetting.IMPLEMENTATION -> {
                 listOf(
-                    binding.ratingStarMediumOne,
-                    binding.ratingStarMediumTwo,
-                    binding.ratingStarMediumThree,
-                    binding.ratingStarMediumFour,
+                    binding.ratingStarImplementationOne,
+                    binding.ratingStarImplementationTwo,
+                    binding.ratingStarImplementationThree,
+                    binding.ratingStarImplementationFour,
                 )
             }
 
-            DifficultySetting.HARD -> {
+            DifficultySetting.UNIFICATION -> {
                 listOf(
-                    binding.ratingStarHardOne,
-                    binding.ratingStarHardTwo,
-                    binding.ratingStarHardThree,
-                    binding.ratingStarHardFour,
+                    binding.ratingStarUnificationOne,
+                    binding.ratingStarUnificationTwo,
+                    binding.ratingStarUnificationThree,
+                    binding.ratingStarUnificationFour,
                 )
             }
 
-            DifficultySetting.VERY_HARD -> {
+            DifficultySetting.MASTERY -> {
                 listOf(
-                    binding.ratingStarExtremeOne,
-                    binding.ratingStarExtremeTwo,
-                    binding.ratingStarExtremeThree,
-                    binding.ratingStarExtremeFour,
+                    binding.ratingStarMasteryOne,
+                    binding.ratingStarMasteryTwo,
+                    binding.ratingStarMasteryThree,
+                    binding.ratingStarMasteryFour,
                 )
             }
         }

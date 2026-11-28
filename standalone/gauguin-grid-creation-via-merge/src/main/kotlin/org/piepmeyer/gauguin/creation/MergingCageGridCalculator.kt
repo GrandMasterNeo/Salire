@@ -116,11 +116,11 @@ class MergingCageGridCalculator(
     private fun minimumCageSize(): Int {
         val maximumAverageCageCells =
             when (variant.options.difficultiesSetting.random(randomizer.random())) {
-                DifficultySetting.VERY_EASY -> 2.025
-                DifficultySetting.EASY -> 2.31
-                DifficultySetting.MEDIUM -> 2.61
-                DifficultySetting.HARD -> 3.0
-                DifficultySetting.EXTREME, DifficultySetting.VERY_HARD -> Double.MAX_VALUE
+                DifficultySetting.DISCOVERY -> 2.025
+                DifficultySetting.REFINEMENT -> 2.31
+                DifficultySetting.IMPLEMENTATION -> 2.61
+                DifficultySetting.UNIFICATION -> 3.0
+                DifficultySetting.MASTERY, DifficultySetting.MASTERY -> Double.MAX_VALUE
             }
 
         return round(variant.surfaceArea.toDouble() / maximumAverageCageCells).toInt()

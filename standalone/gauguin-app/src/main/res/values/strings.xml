@@ -98,12 +98,12 @@
     <string name="game_setting_digits_label">Digits</string>
     <string name="game_setting_digits_preview_label">Preview</string>
     <string name="game_setting_show_operators_toggle">Show operators</string>
-    <string name="game_setting_difficulty_any">Any</string>
-    <string name="game_setting_difficulty_very_easy">Very Easy</string>
-    <string name="game_setting_difficulty_easy">Easy</string>
-    <string name="game_setting_difficulty_medium">Medium</string>
-    <string name="game_setting_difficulty_hard">Hard</string>
-    <string name="game_setting_difficulty_extreme">Very hard</string>
+    <string name="game_setting_difficulty_random" translatable="false">Random Difficulty</string>
+    <string name="game_setting_difficulty_discovery" translatable="false">Discovery</string>
+    <string name="game_setting_difficulty_refinement" translatable="false">Refinement</string>
+    <string name="game_setting_difficulty_implementation" translatable="false">Implementation</string>
+    <string name="game_setting_difficulty_unification" translatable="false">Unification</string>
+    <string name="game_setting_difficulty_mastery" translatable="false">Mastery</string>
     <string name="game_setting_switch_multi_selection_of_difficulties">Multi difficulties selection</string>
     <string name="game_setting_single_cages_fixed_number">Fixed number</string>
     <string name="game_setting_single_cages_no_singles">No singles</string>

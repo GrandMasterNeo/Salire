@@ -213,11 +213,11 @@ class GridCellOptionsFragment :
         singleDifficultyIdMap =
             mapOf(
                 binding.chipDifficultyAny.id to DifficultySetting.all(),
-                binding.chipDifficultyVeryEasy.id to setOf(DifficultySetting.VERY_EASY),
-                binding.chipDifficultyEasy.id to setOf(DifficultySetting.EASY),
-                binding.chipDifficultyMedium.id to setOf(DifficultySetting.MEDIUM),
-                binding.chipDifficultyHard.id to setOf(DifficultySetting.HARD),
-                binding.chipDifficultyVeryHard.id to setOf(DifficultySetting.VERY_HARD),
+                binding.chipDifficultyDiscovery.id to setOf(DifficultySetting.DISCOVERY),
+                binding.chipDifficultyRefinement.id to setOf(DifficultySetting.REFINEMENT),
+                binding.chipDifficultyImplementation.id to setOf(DifficultySetting.IMPLEMENTATION),
+                binding.chipDifficultyUnification.id to setOf(DifficultySetting.UNIFICATION),
+                binding.chipDifficultyMastery.id to setOf(DifficultySetting.MASTERY),
             )
 
         binding.difficultyChipGroup.setOnCheckedStateChangeListener(difficultyChangelistener())
@@ -251,11 +251,11 @@ class GridCellOptionsFragment :
         binding.difficultyMultiSelectionSwitch.isChecked = multiSelection
 
         if (multiSelection) {
-            binding.chipDifficultyVeryEasy.isChecked = DifficultySetting.VERY_EASY in applicationPreferences.difficultiesSetting
-            binding.chipDifficultyEasy.isChecked = DifficultySetting.EASY in applicationPreferences.difficultiesSetting
-            binding.chipDifficultyMedium.isChecked = DifficultySetting.MEDIUM in applicationPreferences.difficultiesSetting
-            binding.chipDifficultyHard.isChecked = DifficultySetting.HARD in applicationPreferences.difficultiesSetting
-            binding.chipDifficultyVeryHard.isChecked = DifficultySetting.VERY_HARD in applicationPreferences.difficultiesSetting
+            binding.chipDifficultyDiscovery.isChecked = DifficultySetting.DISCOVERY in applicationPreferences.difficultiesSetting
+            binding.chipDifficultyRefinement.isChecked = DifficultySetting.REFINEMENT in applicationPreferences.difficultiesSetting
+            binding.chipDifficultyImplementation.isChecked = DifficultySetting.IMPLEMENTATION in applicationPreferences.difficultiesSetting
+            binding.chipDifficultyUnification.isChecked = DifficultySetting.UNIFICATION in applicationPreferences.difficultiesSetting
+            binding.chipDifficultyMastery.isChecked = DifficultySetting.MASTERY in applicationPreferences.difficultiesSetting
         } else {
             val chipId =
                 singleDifficultyIdMap

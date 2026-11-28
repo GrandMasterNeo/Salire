@@ -21,7 +21,7 @@ import org.piepmeyer.gauguin.options.GameVariant
 
 /**
  * Audits every strategy invocation on generated unique-solution puzzles at
- * MEDIUM, HARD and EXTREME, excluding Nishio. The stored solution is an oracle for assertions
+ * IMPLEMENTATION, UNIFICATION and MASTERY, excluding Nishio. The stored solution is an oracle for assertions
  * only; no strategy is given the solution and no answer is revealed.
  *
  * Unlike a final-state check, this catches loss of a valid candidate, wrong
@@ -32,9 +32,9 @@ class AdvancedDifficultyStrategySafetyTest :
     FunSpec({
         val size = System.getenv("GAUGUIN_AUDIT_SIZE")?.toIntOrNull() ?: 9
         val seedCount = System.getenv("GAUGUIN_ADVANCED_SEEDS")?.toIntOrNull() ?: 2
-        val requestedLevel = System.getenv("GAUGUIN_ADVANCED_LEVEL")?.takeIf { it.isNotBlank() }
+        val requestedLevel = System.getenv("GAUGUIN_ADVANCED_LEVEL")?.takeIf { it.isNotBlank() }?.let { DifficultySetting.fromStoredId(it) }
         val requestedSeed = System.getenv("GAUGUIN_ADVANCED_SEED")?.toIntOrNull()
-        require(requestedLevel == null || requestedLevel in setOf("MEDIUM", "HARD", "VERY_HARD"))
+        require(requestedLevel == null || requestedLevel in setOf(DifficultySetting.IMPLEMENTATION, DifficultySetting.UNIFICATION, DifficultySetting.MASTERY))
         require(requestedSeed == null || requestedSeed in 0 until seedCount) { "Requested seed must be within configured seed range" }
         require(size in setOf(9, 10, 11))
         require(seedCount in 1..20)
@@ -43,7 +43,7 @@ class AdvancedDifficultyStrategySafetyTest :
         require(HumanSolverStrategies.entries.count { !it.isNishio } == 36)
         require(HumanSolverStrategies.entries.count { it.isNishio } == 2)
 
-        test("soundness after each strategy at Medium Hard and Extreme on ${size}x$size") {
+        test("soundness after each strategy at Implementation, Unification, and Mastery on ${size}x$size") {
             startKoin {
                 modules(module {
                     single { GameDifficultyRatingService() }
@@ -52,10 +52,10 @@ class AdvancedDifficultyStrategySafetyTest :
             try {
                 val rater = GameDifficultyRater()
                 for (level in listOf(
-                    DifficultySetting.MEDIUM,
-                    DifficultySetting.HARD,
-                    DifficultySetting.VERY_HARD,
-                ).filter { requestedLevel == null || it.name == requestedLevel }) {
+                    DifficultySetting.IMPLEMENTATION,
+                    DifficultySetting.UNIFICATION,
+                    DifficultySetting.MASTERY,
+                ).filter { requestedLevel == null || it == requestedLevel }) {
                     var solvedWithoutReveal = 0
                     var unsolvedWithoutReveal = 0
                     var attempts = 0
@@ -185,7 +185,7 @@ class AdvancedDifficultyStrategySafetyTest :
                         if (grid.isSolved()) solvedWithoutReveal++ else unsolvedWithoutReveal++
                         // Emit one reproducible, compact puzzle for human review, only after
                         // independent uniqueness and deduction-only completion both pass.
-                        if (size == 10 && level == DifficultySetting.HARD && seed == 0 && grid.isSolved()) {
+                        if (size == 10 && level == DifficultySetting.UNIFICATION && seed == 0 && grid.isSolved()) {
                             val cageLayout = puzzle.cages.sortedBy { it.id }.joinToString(";") { cage ->
                                 "${cage.id}:${cage.result}:${cage.action}:" +
                                     cage.cells.map { it.cellNumber }.sorted().joinToString(",")
@@ -193,7 +193,7 @@ class AdvancedDifficultyStrategySafetyTest :
                             val solution = puzzle.cells.chunked(10).joinToString("/") { row ->
                                 row.joinToString(",") { it.value.toString() }
                             }
-                            println("VERIFIED_PUZZLE size=10 level=HARD seed=0 uniqueness=1 deductionSolved=true")
+                            println("VERIFIED_PUZZLE size=10 level=UNIFICATION seed=0 uniqueness=1 deductionSolved=true")
                             println("VERIFIED_CAGES $cageLayout")
                             println("VERIFIED_SOLUTION $solution")
                         }

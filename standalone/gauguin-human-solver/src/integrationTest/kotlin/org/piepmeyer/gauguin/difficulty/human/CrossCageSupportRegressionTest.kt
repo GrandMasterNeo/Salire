@@ -26,13 +26,13 @@ class CrossCageSupportRegressionTest : FunSpec({
             val variant = GameVariant(
                 GridSize(10, 10),
                 GameOptionsVariant.createClassic().copy(
-                    difficultiesSetting = setOf(DifficultySetting.HARD),
+                    difficultiesSetting = setOf(DifficultySetting.UNIFICATION),
                 ),
             )
             val grid = RandomCageGridCalculator(
                 variant, randomizer, RandomPossibleDigitsShuffler(randomizer.random),
             ).calculate()
-            println("PRODUCTION_EQUIVALENT_GENERATION size=10 level=HARD seed=0 accepted=true cages=${grid.cages.size} cells=${grid.cells.size} uniqueness=1")
+            println("PRODUCTION_EQUIVALENT_GENERATION size=10 level=UNIFICATION seed=0 accepted=true cages=${grid.cages.size} cells=${grid.cells.size} uniqueness=1")
             val working = grid.copyWithEmptyUserValues()
             val solver = HumanSolver(working, validate = true, avoidNishio = true)
             solver.prepareGrid()
@@ -40,19 +40,19 @@ class CrossCageSupportRegressionTest : FunSpec({
             working.cells.count { it.isUserValueSet && it.userValue != it.value } shouldBe 0
             working.cells.count { !it.isUserValueSet && it.value !in it.possibles } shouldBe 0
             println(
-                "CROSS_CAGE_REGRESSION size=10 level=HARD seed=0 " +
+                "CROSS_CAGE_REGRESSION size=10 level=UNIFICATION seed=0 " +
                     "filled=${working.cells.count { it.isUserValueSet }}/100 " +
                     "solvedWithoutTrial=${result.success} usedNishio=${result.usedNishio}"
             )
             result.usedNishio shouldBe false
-            println("HUMAN_CERTIFICATION size=10 level=HARD seed=0 complete=${result.success && working.cells.all { it.isUserValueSet }} wrong=${working.cells.count { it.isUserValueSet && it.userValue != it.value }}")
+            println("HUMAN_CERTIFICATION size=10 level=UNIFICATION seed=0 complete=${result.success && working.cells.all { it.isUserValueSet }} wrong=${working.cells.count { it.isUserValueSet && it.userValue != it.value }}")
             val nishioGrid = grid.copyWithEmptyUserValues()
             val nishioSolver = HumanSolver(nishioGrid, validate = true, avoidNishio = false)
             nishioSolver.prepareGrid()
             val nishioStarted = System.nanoTime()
             val nishioResult = nishioSolver.solveAndCalculateDifficulty(avoidReveal = true)
             val nishioMs = (System.nanoTime() - nishioStarted) / 1_000_000
-            println("NISHIO_BASELINE size=10 level=HARD seed=0 complete=${nishioResult.success && nishioGrid.cells.all { it.isUserValueSet }} filled=${nishioGrid.cells.count { it.isUserValueSet }}/100 usedNishio=${nishioResult.usedNishio} wrong=${nishioGrid.cells.count { it.isUserValueSet && it.userValue != it.value }} elapsedMs=$nishioMs")
+            println("NISHIO_BASELINE size=10 level=UNIFICATION seed=0 complete=${nishioResult.success && nishioGrid.cells.all { it.isUserValueSet }} filled=${nishioGrid.cells.count { it.isUserValueSet }}/100 usedNishio=${nishioResult.usedNishio} wrong=${nishioGrid.cells.count { it.isUserValueSet && it.userValue != it.value }} elapsedMs=$nishioMs")
         } finally {
             stopKoin()
             if (previousAttempts == null) System.clearProperty("gauguin.generation.maxAttempts") else System.setProperty("gauguin.generation.maxAttempts", previousAttempts)

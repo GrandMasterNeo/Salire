@@ -25,7 +25,7 @@ class DisplayableGameDifficultyTest :
         test("with small rating") {
             val rating =
                 mockk<GameDifficultyRating> {
-                    every { thresholdExtreme } returns 19.9
+                    every { thresholdMastery } returns 19.9
                 }
 
             val difficulty = DisplayableGameDifficulty(rating)
@@ -44,7 +44,7 @@ class DisplayableGameDifficultyTest :
         test("with large rating") {
             val rating =
                 mockk<GameDifficultyRating> {
-                    every { thresholdExtreme } returns 20.0
+                    every { thresholdMastery } returns 20.0
                 }
 
             val difficulty = DisplayableGameDifficulty(rating)

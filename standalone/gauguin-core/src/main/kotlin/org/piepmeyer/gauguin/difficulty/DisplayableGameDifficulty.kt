@@ -7,7 +7,7 @@ class DisplayableGameDifficulty(
     private val rating: GameDifficultyRating?,
 ) {
     fun displayableDifficultyValue(threshold: Double): BigDecimal {
-        val nonIntegerValuesThreshold = rating?.thresholdExtreme ?: threshold
+        val nonIntegerValuesThreshold = rating?.thresholdMastery ?: threshold
 
         return if (nonIntegerValuesThreshold < 20) {
             threshold.toBigDecimal().setScale(1, RoundingMode.HALF_UP)

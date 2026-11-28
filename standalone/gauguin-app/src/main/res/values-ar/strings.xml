@@ -46,12 +46,12 @@
     <string name="dialog_delete_all_games_cancel_button">إلغ</string>
     <string name="game_setting_difficulty_label">الصعوبة</string>
     <string name="game_setting_digits_label">أرقام</string>
-    <string name="game_setting_difficulty_any">الكل</string>
-    <string name="game_setting_difficulty_extreme">صعب جدا</string>
+
+
     <string name="game_setting_single_cages_dynamic">متنوع</string>
-    <string name="game_setting_difficulty_easy">سهل</string>
+
     <string name="game_setting_single_cages_fixed_number">عدد ثابت</string>
-    <string name="game_setting_difficulty_hard">صعب</string>
+
     <string name="game_setting_operations_addition_substraction">+ -</string>
     <string name="game_setting_operations_addition_multiplication">+ ×</string>
     <string name="game_setting_digits_from_zero">0…</string>
@@ -84,7 +84,7 @@
     <string name="setting_theme_entry_system">افتراضيات النظام</string>
     <string name="setting_theme_title">سمة</string>
     <string name="dialog_restart_current_game_message">سيعاد بَدْء هذه اللعبة.</string>
-    <string name="game_setting_difficulty_very_easy">سهل جدا</string>
+
     <string name="game_setting_operations_all">+ - × ÷</string>
     <string name="game_setting_operations_multiplication">×</string>
     <string name="puzzle_solved_motivation_title_game_solved">حلت اللعبة!</string>
@@ -134,7 +134,7 @@
     <string name="statistics_dialog_reset_statistics_ok_button">حسنًا</string>
     <string name="help_dismiss_dialog_button">حسنًا</string>
     <string name="game_setting_show_operators_toggle">أظهر المعاملات</string>
-    <string name="game_setting_difficulty_medium">وسط</string>
+
     <string name="game_setting_digits_padovan">بادوفان</string>
     <string name="game_setting_digits_primes">عدد أولي</string>
     <string name="game_setting_new_grid_shape_rectangular">مستطيل</string>

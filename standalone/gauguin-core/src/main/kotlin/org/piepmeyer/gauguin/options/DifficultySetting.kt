@@ -1,35 +1,55 @@
 package org.piepmeyer.gauguin.options
 
-@kotlinx.serialization.Serializable(with = DifficultySettingSerializer::class)
-enum class DifficultySetting {
-    VERY_EASY,
-    EASY,
-    MEDIUM,
-    HARD,
-    VERY_HARD, ;
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.descriptors.PrimitiveKind
+import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
+import java.util.Locale
+
+@Serializable(with = DifficultySettingSerializer::class)
+enum class DifficultySetting(
+    val id: String,
+) {
+    DISCOVERY("discovery"),
+    REFINEMENT("refinement"),
+    IMPLEMENTATION("implementation"),
+    UNIFICATION("unification"),
+    MASTERY("mastery"),
+    ;
 
     companion object {
-        @Deprecated("Use VERY_HARD; retained temporarily for older source references")
-        val EXTREME: DifficultySetting = VERY_HARD
-
         fun all(): Set<DifficultySetting> = entries.toSet()
 
         fun isApplicableToSingleSelection(difficultiesSetting: Set<DifficultySetting>): Boolean =
             difficultiesSetting == all() || difficultiesSetting.size == 1
+
+        fun fromStoredId(id: String): DifficultySetting {
+            val normalized = id.lowercase(Locale.ROOT)
+            return entries.firstOrNull { it.id == normalized }
+                ?: LegacyDifficultyIds.decode(normalized)
+                ?: throw IllegalArgumentException("Unknown difficulty identifier: $id")
+        }
     }
 }
 
-/** Decode historical save values without writing the legacy name to new saves. */
-object DifficultySettingSerializer : kotlinx.serialization.KSerializer<DifficultySetting> {
-    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
-        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("DifficultySetting", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+private object LegacyDifficultyIds {
+    fun decode(id: String): DifficultySetting? =
+        when (id) {
+            "very_easy" -> DifficultySetting.DISCOVERY
+            "easy" -> DifficultySetting.REFINEMENT
+            "medium" -> DifficultySetting.IMPLEMENTATION
+            "hard", "incorporation" -> DifficultySetting.UNIFICATION
+            "very_hard", "extreme" -> DifficultySetting.MASTERY
+            else -> null
+        }
+}
 
-    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: DifficultySetting) {
-        encoder.encodeString(value.name)
-    }
+object DifficultySettingSerializer : KSerializer<DifficultySetting> {
+    override val descriptor = PrimitiveSerialDescriptor("DifficultySetting", PrimitiveKind.STRING)
 
-    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): DifficultySetting {
-        val saved = decoder.decodeString()
-        return DifficultySetting.valueOf(if (saved == "EXTREME") "VERY_HARD" else saved)
-    }
+    override fun serialize(encoder: Encoder, value: DifficultySetting) = encoder.encodeString(value.id)
+
+    override fun deserialize(decoder: Decoder): DifficultySetting = DifficultySetting.fromStoredId(decoder.decodeString())
 }

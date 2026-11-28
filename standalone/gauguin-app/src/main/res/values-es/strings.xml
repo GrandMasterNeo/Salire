@@ -52,7 +52,7 @@
     <string name="about_version_title">Versión</string>
     <string name="about_license_title">Licencia</string>
     <string name="help_overall_title">Ayuda</string>
-    <string name="game_setting_difficulty_hard">Difícil</string>
+
     <string name="game_setting_numeral_system_chip_label_hexa_decimal">Hexadecimal</string>
     <string name="setting_flag_duplicates_title">Resaltar duplicados</string>
     <string name="main_menu_item_new">Nuevo juego</string>
@@ -71,10 +71,10 @@
     <string name="dialog_delete_all_games_ok_button">Aceptar</string>
     <string name="game_setting_digits_label">Dígitos</string>
     <string name="game_setting_show_operators_toggle">Mostrar operadores</string>
-    <string name="game_setting_difficulty_any">Cualquiera</string>
-    <string name="game_setting_difficulty_easy">Fácil</string>
-    <string name="game_setting_difficulty_very_easy">Muy Fácil</string>
-    <string name="game_setting_difficulty_extreme">Muy Difícil</string>
+
+
+
+
     <string name="game_setting_single_cages_fixed_number">Cantidad fija</string>
     <string name="game_setting_single_cages_dynamic">Variable</string>
     <string name="game_setting_single_cages_no_singles">Ninguna</string>
@@ -104,7 +104,7 @@
     <string name="game_setting_difficulty_label">Dificultad</string>
     <string name="game_setting_single_cells_usage_label">Celdas solitarias</string>
     <string name="game_setting_operations_label">Operaciones</string>
-    <string name="game_setting_difficulty_medium">Media</string>
+
     <string name="game_setting_new_grid_shape_square">Cuadrado</string>
     <string name="game_setting_new_grid_shape_rectangular">Rectangular</string>
     <string name="game_setting_new_grid_shape_size_square">Tamaño: %1$d</string>

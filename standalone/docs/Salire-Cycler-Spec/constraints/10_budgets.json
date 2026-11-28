@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "module": "10_budgets",
+  "status": "experimental",
+  "request_deadline_ms": 15000,
+  "max_candidate_evaluations": 1000,
+  "max_repairs_per_checkpoint": 24,
+  "max_checkpoints": 32,
+  "max_ledger_events": 2048,
+  "max_inference_steps": 20000,
+  "exact_nodes_initial": 30000,
+  "exact_nodes_escalation": [
+    100000,
+    300000
+  ],
+  "notes": "Illustrative initial developer limits; not validated production defaults. Global deadline dominates; no silent fallback or threshold relaxation."
+}

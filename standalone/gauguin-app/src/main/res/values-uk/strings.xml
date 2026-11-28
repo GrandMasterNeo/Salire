@@ -59,12 +59,12 @@
     <string name="game_setting_single_cells_usage_label">Одиночні клітинки</string>
     <string name="game_setting_operations_label">Операції</string>
     <string name="game_setting_digits_label">Цифри</string>
-    <string name="game_setting_difficulty_any">Будь-яка</string>
-    <string name="game_setting_difficulty_very_easy">Дуже легко</string>
-    <string name="game_setting_difficulty_easy">Легко</string>
-    <string name="game_setting_difficulty_medium">Середньо</string>
-    <string name="game_setting_difficulty_hard">Складно</string>
-    <string name="game_setting_difficulty_extreme">Дуже складно</string>
+
+
+
+
+
+
     <string name="game_setting_switch_multi_selection_of_difficulties">Вибір кількох рівнів складності</string>
     <string name="game_setting_single_cages_fixed_number">Фіксована кількість</string>
     <string name="game_setting_single_cages_no_singles">Без одиночних</string>

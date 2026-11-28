@@ -36,18 +36,18 @@
     <string name="dialog_restart_current_game_cancel_button">Annuler</string>
     <string name="dialog_delete_game_title">Supprimer la partie ?</string>
     <string name="dialog_delete_game_message">Cette partie sera supprimée.</string>
-    <string name="game_setting_difficulty_any">Aléatoire</string>
+
     <string name="dialog_delete_all_games_cancel_button">Annuler</string>
     <string name="game_setting_difficulty_label">Difficulté</string>
     <string name="game_setting_digits_label">Chiffres</string>
     <string name="game_setting_operations_label">Opérations</string>
     <string name="game_setting_show_operators_toggle">Afficher les opérateurs</string>
-    <string name="game_setting_difficulty_easy">Facile</string>
-    <string name="game_setting_difficulty_medium">Moyen</string>
-    <string name="game_setting_difficulty_very_easy">Très facile</string>
+
+
+
     <string name="game_setting_single_cages_fixed_number">Nombre fixe</string>
-    <string name="game_setting_difficulty_hard">Difficile</string>
-    <string name="game_setting_difficulty_extreme">Très difficile</string>
+
+
     <string name="game_setting_single_cages_dynamic">Dynamique</string>
     <string name="game_setting_operations_addition_substraction">+ -</string>
     <string name="game_setting_digits_from_one">1…</string>

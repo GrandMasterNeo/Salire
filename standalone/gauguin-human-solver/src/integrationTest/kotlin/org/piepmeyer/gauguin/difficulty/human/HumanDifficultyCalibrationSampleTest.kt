@@ -54,7 +54,7 @@ class HumanDifficultyCalibrationSampleTest : FunSpec({
         var humanNs = 0L
         var uniquenessChecks = 0
         var humanChecks = 0
-        println("CAL_THRESHOLDS size=$size seed=$seed easy=${thresholds.thresholdEasy} medium=${thresholds.thresholdMedium} hard=${thresholds.thresholdHard} extreme=${thresholds.thresholdExtreme}")
+        println("CAL_THRESHOLDS size=$size seed=$seed refinement=${thresholds.thresholdRefinement} implementation=${thresholds.thresholdImplementation} unification=${thresholds.thresholdUnification} mastery=${thresholds.thresholdMastery}")
         while (attempted < limit && (System.nanoTime() - start) / 1_000_000 < budgetMs) {
             val generationStart = System.nanoTime()
             val grid = creator.createRandomizedGridWithCages()
