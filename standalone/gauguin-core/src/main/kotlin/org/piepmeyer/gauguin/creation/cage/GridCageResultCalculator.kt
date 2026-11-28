@@ -16,19 +16,14 @@ class GridCageResultCalculator(
         }
 
         if (cage.action == GridCageAction.ACTION_ADD) {
-            var total = 0
-            for (cell in cage.cells) {
-                total += cell.value
-            }
-            return total
+            val sum = cage.cells.fold(0L) { total, cell -> Math.addExact(total, cell.value.toLong()) }
+            return Math.toIntExact(sum)
         }
 
         if (cage.action == GridCageAction.ACTION_MULTIPLY) {
-            var total = 1
-            for (cell in cage.cells) {
-                total *= cell.value
-            }
-            return total
+            if (cage.cells.any { it.value == 0 }) return 0
+            val product = cage.cells.fold(1L) { total, cell -> Math.multiplyExact(total, cell.value.toLong()) }
+            return Math.toIntExact(product)
         }
 
         val higher = max(cage.cells[0].value, cage.cells[1].value)
@@ -40,7 +35,7 @@ class GridCageResultCalculator(
             }
             higher / lower
         } else {
-            higher - lower
+            Math.toIntExact(higher.toLong() - lower)
         }
     }
 }
