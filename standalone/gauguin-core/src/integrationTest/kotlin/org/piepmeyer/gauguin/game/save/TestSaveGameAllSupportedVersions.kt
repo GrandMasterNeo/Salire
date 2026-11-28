@@ -10,6 +10,23 @@ import kotlin.math.roundToInt
 class TestSaveGameAllSupportedVersions :
     FunSpec({
         listOf("1", "2", "3").forEach {
+            test("version $it migrates historical revealed cells and writes the canonical field") {
+                val resource = checkNotNull(this::class.java.getResource("/org/piepmeyer/gauguin/game/save/savegame_version_$it.yml"))
+                val file = tempfile()
+                file.writeText(resource.readText().replace("\"cheatedCellNumbers\":[]", "\"cheatedCellNumbers\":[0]"))
+                val save = SaveGame(file)
+
+                val grid = save.loadGrid().shouldNotBeNull()
+                grid.revealedCellCount shouldBe 1
+                grid.getCell(0).isRevealed shouldBe true
+
+                save.save(grid)
+                val json = file.readText()
+                json.contains("\"revealedCellNumbers\":[0]") shouldBe true
+                json.contains("\"cheatedCellNumbers\"") shouldBe false
+                save.loadGrid().shouldNotBeNull().getCell(0).isRevealed shouldBe true
+            }
+
             test("reading saved grid file version $it") {
                 val loadedGrid =
                     GridLoaderFromResource(

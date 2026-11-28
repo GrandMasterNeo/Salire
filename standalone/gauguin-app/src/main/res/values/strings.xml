@@ -11,19 +11,11 @@
     <string name="main_menu_item_show_help">Help</string>
     <string name="main_menu_item_open_github_issues">Bugs and Features</string>
     <string name="main_activity_application_bar_item_show_mistakes">Show mistakes</string>
-    <string name="main_activity_application_bar_item_reveal_cell">Reveal cell</string>
-    <string name="main_activity_application_bar_item_reveal_cage">Reveal cage</string>
-    <string name="main_activity_application_bar_item_reveal_all_cells">Show solution</string>
+    <string name="main_activity_application_bar_item_reveal_cell">Reveal Cell</string>
+    <string name="main_activity_reveal_cell_confirm">Reveal the value of the selected cell?</string>
     <string name="main_activity_application_bar_item_erase_selected_cell">Erase Cell</string>
     <string name="main_activity_application_bar_item_undo_one_step">Undo</string>
     <string name="main_activity_application_bar_item_current_game_saved">Game saved successfully.</string>
-    <string name="main_activity_reveal_or_other_help_will_brake_streak_title">Reset current streak?</string>
-    <plurals name="main_activity_reveal_or_other_help_will_brake_streak_message">
-        <item quantity="one">If you use this assistance, this will count as a game solved with help. Thus, your current streak of %d game will be reset to zero.\n\nDo you want to use this help and reset the current streak?</item>
-        <item quantity="other">If you use this assistance, this will count as a game solved with help. Thus, your current streak of %d games will be reset to zero.\n\nDo you want to use this help and reset the current streak?</item>
-    </plurals>
-    <string name="main_activity_reveal_or_other_help_will_brake_streak_ok_button">OK</string>
-    <string name="main_activity_reveal_or_other_help_will_brake_streak_cancel_button">Cancel</string>
     <string name="load_game_screen_title">Load Game</string>
     <string name="load_game_screen_action_load">Load</string>
     <string name="load_game_screen_action_delete">Delete</string>

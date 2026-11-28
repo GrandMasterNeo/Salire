@@ -7,7 +7,6 @@ import org.piepmeyer.gauguin.calculation.GridCalculationService
 import org.piepmeyer.gauguin.difficulty.GameDifficultyRatingService
 import org.piepmeyer.gauguin.game.Game
 import org.piepmeyer.gauguin.game.GameLifecycle
-import org.piepmeyer.gauguin.game.GameSolveService
 import org.piepmeyer.gauguin.game.save.CurrentGameSaver
 import org.piepmeyer.gauguin.game.save.SavedGamesService
 import org.piepmeyer.gauguin.grid.Grid
@@ -52,12 +51,6 @@ class CoreModule(
             }
             single {
                 SavedGamesService(filesDir)
-            }
-            single {
-                GameSolveService(
-                    get(),
-                    get(),
-                )
             }
             single {
                 CurrentGameSaver(

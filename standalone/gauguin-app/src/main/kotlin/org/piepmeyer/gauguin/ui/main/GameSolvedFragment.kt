@@ -86,12 +86,7 @@ class GameSolvedFragment :
 
     private fun puzzleSolved() {
         this.context?.let {
-            val typeOfSolution =
-                if (game.grid.isCheated()) {
-                    TypeOfSolution.Regular
-                } else {
-                    statisticsManager.typeOfSolution(game.grid)
-                }
+            val typeOfSolution = statisticsManager.typeOfSolution(game.grid)
 
             val icon =
                 when (typeOfSolution) {

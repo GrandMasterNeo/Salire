@@ -22,62 +22,6 @@
         android:title="@string/main_activity_application_bar_item_reveal_cell"
         app:showAsAction="never" />
 
-    <item android:id="@+id/menu_reveal_cage"
-        android:title="@string/main_activity_application_bar_item_reveal_cage"
-        app:showAsAction="never" />
-
-    <item
-        android:id="@+id/menu_show_solution"
-        android:title="@string/main_activity_application_bar_item_reveal_all_cells"
-        app:showAsAction="never"
-        />
-
-    <item android:id="@+id/simulate_game_solved"
-        android:title="Simulate game solved"
-        android:visible="@bool/debuggable"
-        app:showAsAction="never"
-        tools:ignore="HardcodedText" />
-
-    <item android:id="@+id/simulate_hundred_games"
-        android:title="Simulate 100 games"
-        android:visible="@bool/debuggable"
-        app:showAsAction="never"
-        tools:ignore="HardcodedText" />
-
-    <item android:id="@+id/simulate_thousand_games"
-        android:title="Simulate 1,000 games"
-        android:visible="@bool/debuggable"
-        app:showAsAction="never"
-        tools:ignore="HardcodedText" />
-
-    <item
-        android:id="@+id/menu_debug_solve_by_human_solver_from_start"
-        android:title="Solve via human solver (from start)"
-        android:visible="@bool/debuggable"
-        app:showAsAction="never"
-        tools:ignore="HardcodedText" />
-
-    <item
-        android:id="@+id/menu_debug_solve_by_human_solver_from_here"
-        android:title="Solve via human solver (from here)"
-        android:visible="@bool/debuggable"
-        app:showAsAction="never"
-        tools:ignore="HardcodedText" />
-
-    <item
-        android:id="@+id/menu_debug_solve_by_human_solver_with_nishio_from_start"
-        android:title="Solve with nishio (from start)"
-        android:visible="@bool/debuggable"
-        app:showAsAction="never"
-        tools:ignore="HardcodedText" />
-
-    <item
-        android:id="@+id/menu_debug_solve_by_human_solver_with_nishio_from_here"
-        android:title="Solve with nishio (from here)"
-        android:visible="@bool/debuggable"
-        app:showAsAction="never"
-        tools:ignore="HardcodedText" />
-
     <item
         android:id="@+id/menu_debug_recalculate_difficulty"
         android:title="Recalculate difficulty"

@@ -23,8 +23,6 @@
     <string name="main_menu_item_open_settings">Ajustes</string>
     <string name="main_activity_application_bar_item_show_mistakes">Mostrar errores</string>
     <string name="main_activity_application_bar_item_reveal_cell">Descubrir celda</string>
-    <string name="main_activity_application_bar_item_reveal_cage">Revelar jaula</string>
-    <string name="main_activity_application_bar_item_reveal_all_cells">Mostrar solución</string>
     <string name="main_activity_application_bar_item_erase_selected_cell">Borrar celda</string>
     <string name="main_activity_application_bar_item_undo_one_step">Deshacer</string>
     <string name="main_activity_application_bar_item_current_game_saved">Juego guardado exitosamente.</string>

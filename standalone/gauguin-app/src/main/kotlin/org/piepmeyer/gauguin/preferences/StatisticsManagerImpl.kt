@@ -44,7 +44,7 @@ class StatisticsManagerImpl(
 
         statistics.overall.gamesSolved++
 
-        if (grid.isCheated()) {
+        if (grid.revealedCellCount > 0) {
             statistics.overall.gamesSolvedWithHints++
         }
 
@@ -107,12 +107,9 @@ class StatisticsManagerImpl(
     }
 
     override fun gridSolvedByEnteringNumber(grid: Grid) {
-        if (!grid.isCheated()) {
-            puzzleSolved(grid)
-            storeStatisticsAfterFinishedGame(grid)
-        }
-
-        storeStreak(!grid.isCheated())
+        puzzleSolved(grid)
+        storeStatisticsAfterFinishedGame(grid)
+        storeStreak(true)
     }
 
     @OptIn(ExperimentalSerializationApi::class)

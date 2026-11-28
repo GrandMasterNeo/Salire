@@ -48,7 +48,7 @@ class GameTest :
                 game.grid.cells.forEach { it.isLastModified shouldBe false }
             }
 
-            test("revealing a cell sets the correct user value and clears possible numbers") {
+            test("revealing a cell changes only its own value and notes and counts the disclosure once") {
                 val preferences =
                     mockk<ApplicationPreferences> {
                         every { showDupedDigits() } returns true
@@ -68,6 +68,8 @@ class GameTest :
                 smallGrid.isActive = true
 
                 val cellToReveal = smallGrid.cells[0]
+                val peer = smallGrid.cells[1]
+                peer.addPossible(2)
 
                 cellToReveal.addPossible(1)
                 cellToReveal.addPossible(2)
@@ -87,6 +89,12 @@ class GameTest :
 
                 cellToReveal.possibles.shouldBeEmpty()
                 cellToReveal.userValue shouldBe 2
+                cellToReveal.isRevealed shouldBe true
+                peer.possibles shouldBe listOf(2)
+                game.grid.revealedCellCount shouldBe 1
+
+                game.revealCell(cellToReveal)
+                game.grid.revealedCellCount shouldBe 1
             }
 
             test("fillSingleCagesInNewGrid fills userValues of single cages") {

@@ -1,5 +1,6 @@
 package org.piepmeyer.gauguin.game.save.v1
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import org.piepmeyer.gauguin.game.save.SavedCage
 import org.piepmeyer.gauguin.game.save.SavedCell
@@ -21,7 +22,8 @@ data class V1SavedGrid(
     val cells: List<SavedCell>,
     val selectedCellNumber: Int?,
     val invalidCellNumbers: List<Int>,
-    val cheatedCellNumbers: List<Int>,
+    @SerialName("cheatedCellNumbers")
+    val revealedCellNumbers: List<Int>,
     val cages: List<SavedCage>,
     val undoSteps: List<SavedUndoStep> = emptyList(),
 ) {
@@ -38,7 +40,7 @@ data class V1SavedGrid(
                 cells = cells,
                 selectedCellNumber = selectedCellNumber,
                 invalidCellNumbers = invalidCellNumbers,
-                cheatedCellNumbers = cheatedCellNumbers,
+                revealedCellNumbers = revealedCellNumbers,
                 cages = cages,
                 undoSteps = undoSteps,
             )

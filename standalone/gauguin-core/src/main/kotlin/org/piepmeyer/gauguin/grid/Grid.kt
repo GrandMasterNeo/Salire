@@ -63,9 +63,9 @@ class Grid(
             it.isInvalidHighlight
         }
 
-    fun cheatedHighlighted(): List<GridCell> =
+    fun revealedCells(): List<GridCell> =
         cells.filter {
-            it.isCheated
+            it.isRevealed
         }
 
     fun markInvalidChoices() {
@@ -170,7 +170,7 @@ class Grid(
     fun clearUserValues() {
         for (cell in cells) {
             cell.clearUserValue()
-            cell.isCheated = false
+            cell.isRevealed = false
         }
 
         selectedCell?.let {
@@ -258,7 +258,8 @@ class Grid(
         }
     }
 
-    fun isCheated(): Boolean = cells.any { it.isCheated }
+    val revealedCellCount: Int
+        get() = cells.count { it.isRevealed }
 
     fun hasCellsWithSinglePossibles(): Boolean = cells.any { it.possibles.size == 1 }
 

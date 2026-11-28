@@ -91,6 +91,7 @@ data class Game(
     fun enterNumber(
         number: Int,
         cell: GridCell? = null,
+        updatePeerPencils: Boolean = true,
     ) {
         val cellToEnterNumber = cell ?: grid.selectedCell ?: return
 
@@ -104,7 +105,7 @@ data class Game(
         undoManager.saveUndo(cellToEnterNumber, false)
         cellToEnterNumber.setUserValueExtern(number)
 
-        if (applicationPreferences.removePencils()) {
+        if (updatePeerPencils && applicationPreferences.removePencils()) {
             removePossibles(cellToEnterNumber)
         }
 
@@ -160,11 +161,10 @@ data class Game(
     }
 
     fun revealCell(cell: GridCell) {
-        cell.isCheated = true
+        if (!grid.isActive || cell.isUserValueCorrect) return
 
-        if (!cell.isUserValueCorrect) {
-            enterNumber(cell.value, cell)
-        }
+        cell.isRevealed = true
+        enterNumber(cell.value, cell, updatePeerPencils = false)
     }
 
     private fun ensureNotInFastFinishingMode() {
@@ -183,7 +183,7 @@ data class Game(
 
     fun enterPossibleNumber(number: Int) {
         val selectedCell = grid.selectedCell ?: return
-        if (!grid.isActive || selectedCell.isCheated) {
+        if (!grid.isActive) {
             return
         }
 
@@ -257,7 +257,7 @@ data class Game(
     fun eraseSelectedCell() {
         val selectedCell = grid.selectedCell ?: return
 
-        if (!grid.isActive || selectedCell.isCheated) {
+        if (!grid.isActive) {
             return
         }
 
@@ -273,7 +273,7 @@ data class Game(
     fun longClickOnSelectedCell(): Boolean {
         val selectedCell = grid.selectedCell ?: return false
 
-        if (!grid.isActive || selectedCell.isCheated) {
+        if (!grid.isActive) {
             return false
         }
 
@@ -333,13 +333,6 @@ data class Game(
 
     fun clearUndoList() {
         undoManager.clear()
-    }
-
-    fun solveAllMissingCells() {
-        grid.cells.forEach {
-            cellClicked(it)
-            enterNumber(it.value)
-        }
     }
 
     fun isInFastFinishingMode(): Boolean = gameMode.isFastFinishingMode()

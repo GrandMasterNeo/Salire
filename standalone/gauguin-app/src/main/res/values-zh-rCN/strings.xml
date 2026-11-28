@@ -29,12 +29,10 @@
     <string name="statistics_reset_statistics_button">重置</string>
     <string name="statistics_dialog_reset_statistics_title">确定重置统计吗？</string>
     <string name="main_menu_item_restart_game">重新开始游戏</string>
-    <string name="main_activity_application_bar_item_reveal_cage">显示此笼的答案</string>
     <string name="main_activity_application_bar_item_reveal_cell">显示此格答案</string>
     <string name="main_menu_item_save_game">保存</string>
     <string name="main_menu_item_open_settings">设置</string>
     <string name="main_activity_application_bar_item_show_mistakes">显示错误</string>
-    <string name="main_activity_application_bar_item_reveal_all_cells">显示答案</string>
     <string name="main_menu_item_show_statistics">统计</string>
     <string name="statistics_title">统计</string>
     <string name="statistics_diagram_streaks">连胜</string>

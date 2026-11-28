@@ -78,7 +78,6 @@
     <string name="setting_show_fullscreen_title">إملأ الشاشة</string>
     <string name="main_activity_application_bar_item_show_mistakes">أظهر الأخطاء</string>
     <string name="setting_fill_single_cages_at_start_summary_on">ستملئ الخانات المفردة تلقائيا</string>
-    <string name="main_activity_application_bar_item_reveal_all_cells">إعرض الحل</string>
     <string name="setting_fill_single_cages_at_start_summary_off">ستترك الخانات المفردة فارغة</string>
     <string name="puzzle_solved_show_statistics_button">إحصائيات</string>
     <string name="setting_theme_entry_system">افتراضيات النظام</string>
@@ -123,7 +122,6 @@
         <item quantity="many">%d خطأً</item>
         <item quantity="other">%d خطأ</item>
     </plurals>
-    <string name="main_activity_application_bar_item_reveal_cage">كشف الصندوق</string>
     <string name="main_activity_application_bar_item_reveal_cell">كشف الخلية</string>
     <string name="load_game_screen_no_saved_games_found">لا ألعاب محفوظة.</string>
     <string name="statistics_puzzles_hinted">تلميحات الألغاز</string>
@@ -186,15 +184,4 @@
     <string name="setting_stop_confetti_immediately_when_starting_new_game_summary_on">اخف أي قصاصات ورقية على الفور عند بدء لعبة جديدة.</string>
     <string name="setting_stop_confetti_immediately_when_starting_new_game_summary_off">دع القصاصات الورقية تستمر في السقوط إلى أسفل الشاشة.</string>
     <string name="setting_stop_confetti_immediately_when_starting_new_game_title">أوقف رمي القصاصات الورقية مباشرة عند بدء اللعبة</string>
-    <string name="main_activity_reveal_or_other_help_will_brake_streak_title">إعادة تعيين السلسلة الحالية؟</string>
-    <plurals name="main_activity_reveal_or_other_help_will_brake_streak_message">
-        <item quantity="zero">إذا استخدمت هذه المساعدة، فستحتسب على أنها لعبة حلت بمساعدة. وبالتالي، سيعاد تعيين سلسلة انتصاراتك الحالي البالغة %d لعبة إلى الصفر.\n\nهل تريد استخدام هذه المساعدة وإعادة تعيين سلسلة الانتصارات الحالية؟</item>
-        <item quantity="one">إذا استخدمت هذه المساعدة، فستحتسب على أنها لعبة حلت بمساعدة. وبالتالي، سيعاد تعيين سلسلة انتصاراتك الحالي البالغة %d لعبة واحدة إلى الصفر.\n\nهل تريد استخدام هذه المساعدة وإعادة تعيين سلسلة الانتصارات الحالية؟</item>
-        <item quantity="two">إذا استخدمت هذه المساعدة، فستحتسب على أنها لعبة حلت بمساعدة. وبالتالي، سيعاد تعيين سلسلة انتصاراتك الحالي البالغة %d لعبتان إلى الصفر.\n\nهل تريد استخدام هذه المساعدة وإعادة تعيين سلسلة الانتصارات الحالية؟</item>
-        <item quantity="few">إذا استخدمت هذه المساعدة، فستحتسب على أنها لعبة حلت بمساعدة. وبالتالي، سيعاد تعيين سلسلة انتصاراتك الحالي البالغة %d ألعاب إلى الصفر.\n\nهل تريد استخدام هذه المساعدة وإعادة تعيين سلسلة الانتصارات الحالية؟</item>
-        <item quantity="many">إذا استخدمت هذه المساعدة، فستحتسب على أنها لعبة حلت بمساعدة. وبالتالي، سيعاد تعيين سلسلة انتصاراتك الحالي البالغة %d لعبة إلى الصفر.\n\nهل تريد استخدام هذه المساعدة وإعادة تعيين سلسلة الانتصارات الحالية؟</item>
-        <item quantity="other">إذا استخدمت هذه المساعدة، فستحتسب على أنها لعبة حلت بمساعدة. وبالتالي، سيعاد تعيين سلسلة انتصاراتك الحالي البالغة %d لعبة إلى الصفر.\n\nهل تريد استخدام هذه المساعدة وإعادة تعيين سلسلة الانتصارات الحالية؟</item>
-    </plurals>
-    <string name="main_activity_reveal_or_other_help_will_brake_streak_ok_button">حسنا</string>
-    <string name="main_activity_reveal_or_other_help_will_brake_streak_cancel_button">إلغ</string>
 </resources>

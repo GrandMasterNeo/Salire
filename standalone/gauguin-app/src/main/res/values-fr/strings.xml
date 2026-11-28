@@ -109,8 +109,6 @@
     <string name="main_menu_item_load_game">Charger</string>
     <string name="main_activity_application_bar_item_reveal_cell">Révéler la case</string>
     <string name="main_menu_item_open_settings">Paramètres</string>
-    <string name="main_activity_application_bar_item_reveal_cage">Révéler la cage</string>
-    <string name="main_activity_application_bar_item_reveal_all_cells">Afficher la solution</string>
     <string name="fast_finishing_mode_deactivate_fast_finishing_mode_button">Fermer</string>
     <string name="fast_finishing_mode_fast_finishing_mode_active_label">Mode Fin rapide</string>
     <string name="load_game_screen_action_load">Charger</string>
@@ -183,14 +181,6 @@
     <string name="setting_stop_confetti_immediately_when_starting_new_game_title">Arrêter les confettis au démarrage d\'une partie</string>
     <string name="setting_stop_confetti_immediately_when_starting_new_game_summary_on">Masquer immédiatement les confettis au démarrage d\'une nouvelle partie</string>
     <string name="setting_stop_confetti_immediately_when_starting_new_game_summary_off">Laisse les confettis tomber jusqu\'en bas de l\'écran</string>
-    <string name="main_activity_reveal_or_other_help_will_brake_streak_title">Réinitialiser la série actuelle ?</string>
-    <plurals name="main_activity_reveal_or_other_help_will_brake_streak_message">
-        <item quantity="one">Si vous utilisez cette aide, cette partie sera comptabilisée comme ayant été résolue avec une aide. Votre série de %d victoire sera réinitialisée.\n\nVoulez-vous utiliser cette aide et réinitialiser la série de victoires actuelle ?</item>
-        <item quantity="many">Si vous utilisez cette aide, cette partie sera comptabilisée comme ayant été résolue avec une aide. Votre série de %d victoires sera réinitialisée.\n\nVoulez-vous utiliser cette aide et réinitialiser la série de victoires actuelle ?</item>
-        <item quantity="other">Si vous utilisez cette aide, cette partie sera comptabilisée comme ayant été résolue avec une aide. Votre série de %d victoires sera réinitialisée.\n\nVoulez-vous utiliser cette aide et réinitialiser la série de victoires actuelle ?</item>
-    </plurals>
-    <string name="main_activity_reveal_or_other_help_will_brake_streak_ok_button">OK</string>
-    <string name="main_activity_reveal_or_other_help_will_brake_streak_cancel_button">Annuler</string>
     <string name="game_setting_digits_preview_label">Aperçu</string>
     <string name="game_nishio_check_button">Vérifier le nishio</string>
     <string name="game_nishio_check_popup_wrong_solution">Cette solution nishio est incorrecte.</string>

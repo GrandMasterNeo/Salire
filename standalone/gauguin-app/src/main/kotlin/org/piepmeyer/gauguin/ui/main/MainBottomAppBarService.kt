@@ -92,8 +92,7 @@ class MainBottomAppBarService(
         binding.mainBottomAppBar.menu.iterator().forEach {
             if (it.itemId in
                 listOf(
-                    R.id.menu_show_solution,
-                    R.id.menu_reveal_cage,
+
                     R.id.menu_reveal_cell,
                     R.id.menu_show_mistakes,
                 )

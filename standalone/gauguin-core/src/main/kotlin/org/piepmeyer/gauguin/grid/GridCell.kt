@@ -8,7 +8,7 @@ class GridCell(
     var userValue: Int? = null,
 ) {
     var cage: GridCage? = null
-    var isCheated = false
+    var isRevealed = false
     var possibles: Set<Int> = setOf()
     var duplicatedInRowOrColumn = false
     var isSelected = false

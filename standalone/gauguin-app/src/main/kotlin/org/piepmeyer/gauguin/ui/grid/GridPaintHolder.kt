@@ -38,7 +38,7 @@ class GridPaintHolder(
     private val possiblesInvalidFramePaint: TextPaint = TextPaint()
 
     private val warningTextPaint: Paint = Paint()
-    private val cheatedPaint: Paint = Paint()
+    private val revealedCellPaint: Paint = Paint()
     private val errorBackgroundPaint: Paint = Paint()
 
     private val selectedPaint: Paint = Paint()
@@ -176,7 +176,7 @@ class GridPaintHolder(
         warningTextPaint.color = getColor(com.google.android.material.R.attr.colorOnErrorContainer)
         warningTextPaint.typeface = fontHolder.fontValue
 
-        cheatedPaint.color = getColor(com.google.android.material.R.attr.colorSurfaceVariant)
+        revealedCellPaint.color = getColor(com.google.android.material.R.attr.colorSurfaceVariant)
 
         errorBackgroundPaint.color = semiTransparentErrorBackgroundColor
     }
@@ -208,7 +208,7 @@ class GridPaintHolder(
     ) = when {
         cell.isSelected && fastFinishMode -> selectedFastFinishModePaint
         cell.isLastModified -> lastModifiedPaint
-        cell.isCheated -> cheatedPaint
+        cell.isRevealed -> revealedCellPaint
         (markDuplicatedInRowOrColumn && cell.duplicatedInRowOrColumn) || badMathInCage || cell.isInvalidHighlight -> errorBackgroundPaint
         else -> null
     }

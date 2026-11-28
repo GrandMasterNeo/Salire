@@ -3,6 +3,7 @@ package org.piepmeyer.gauguin.game.save
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonNames
 import org.piepmeyer.gauguin.grid.Grid
 import org.piepmeyer.gauguin.grid.GridCage
 import kotlin.time.Duration.Companion.milliseconds
@@ -22,7 +23,8 @@ data class SavedGrid(
     val cells: List<SavedCell>,
     val selectedCellNumber: Int?,
     val invalidCellNumbers: List<Int>,
-    val cheatedCellNumbers: List<Int>,
+    @JsonNames("cheatedCellNumbers")
+    val revealedCellNumbers: List<Int>,
     val cages: List<SavedCage>,
     val undoSteps: List<SavedUndoStep> = emptyList(),
 ) {
@@ -54,8 +56,8 @@ data class SavedGrid(
             grid.getCell(it).isInvalidHighlight = true
         }
 
-        cheatedCellNumbers.forEach {
-            grid.getCell(it).isCheated = true
+        revealedCellNumbers.forEach {
+            grid.getCell(it).isRevealed = true
         }
 
         grid.cages =
@@ -99,7 +101,7 @@ data class SavedGrid(
                 cells = savedCells,
                 selectedCellNumber = grid.selectedCell?.cellNumber,
                 invalidCellNumbers = grid.invalidsHighlighted().map { it.cellNumber },
-                cheatedCellNumbers = grid.cheatedHighlighted().map { it.cellNumber },
+                revealedCellNumbers = grid.revealedCells().map { it.cellNumber },
                 cages = savedCages,
                 undoSteps = savedUndoSteps,
             )

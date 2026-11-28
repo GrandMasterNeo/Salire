@@ -215,9 +215,7 @@ class MainActivity : AppCompatActivity() {
                 GameState.ALREADY_SOLVED -> {}
 
                 GameState.SOLVED -> {
-                    if (!game.grid.isCheated()) {
-                        KonfettiStarter(binding.konfettiView).startKonfetti()
-                    }
+                    KonfettiStarter(binding.konfettiView).startKonfetti()
                 }
             }
         }

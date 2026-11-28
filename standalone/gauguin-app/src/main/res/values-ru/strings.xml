@@ -77,7 +77,6 @@
     <string name="about_quote_paul_gauguin_meta_data">Поль Гоген\n(1848–1903)</string>
     <string name="setting_flag_use_fast_finishing_mode_title">Использовать режим быстрого завершения</string>
     <string name="main_menu_item_open_github_issues">Обратная связь</string>
-    <string name="main_activity_application_bar_item_reveal_cage">Раскрыть область</string>
     <string name="load_game_screen_no_saved_games_found">Нет сохранённых игр.</string>
     <string name="load_game_screen_title">Загрузить игру</string>
     <string name="load_game_screen_delete_all_button">Удалить всё</string>
@@ -170,7 +169,6 @@
     <string name="main_activity_application_bar_item_show_mistakes">Показать ошибки</string>
     <string name="main_menu_item_open_settings">Настройки</string>
     <string name="main_menu_item_show_help">Помощь</string>
-    <string name="main_activity_application_bar_item_reveal_all_cells">Показать решение</string>
     <string name="main_menu_item_restart_game">Перезапустить игру</string>
     <string name="setting_group_assistance">Помощь в игре</string>
     <string name="setting_night_mode_title">Режим цвета</string>
@@ -180,17 +178,8 @@
     <string name="setting_theme_switch_use_plain_black_as_background">Использовать полностью чёрный фон</string>
     <string name="statistics_button_close">Закрыть</string>
     <string name="game_setting_switch_multi_selection_of_difficulties">Множественный выбор сложности</string>
-    <plurals name="main_activity_reveal_or_other_help_will_brake_streak_message">
-        <item quantity="one">Если вы воспользуетесь этой помощью, игра будет засчитана как решенная с подсказкой. Таким образом, ваша текущая серия из %d игры будет обнулена.\n\nВы хотите воспользоваться этой помощью и сбросить текущую серию?</item>
-        <item quantity="few">Если вы воспользуетесь этой помощью, игра будет засчитана как решенная с подсказкой. Таким образом, ваша текущая серия из %d игр будет обнулена.\n\nВы хотите воспользоваться этой помощью и сбросить текущую серию?</item>
-        <item quantity="many">Если вы воспользуетесь этой помощью, игра будет засчитана как решенная с подсказкой. Таким образом, ваша текущая серия из %d игр будет обнулена.\n\nВы хотите воспользоваться этой помощью и сбросить текущую серию?</item>
-        <item quantity="other">Если вы воспользуетесь этой помощью, игра будет засчитана как решенная с подсказкой. Таким образом, ваша текущая серия из %d игр будет обнулена.\n\nВы хотите воспользоваться этой помощью и сбросить текущую серию?</item>
-    </plurals>
-    <string name="main_activity_reveal_or_other_help_will_brake_streak_ok_button">ОК</string>
-    <string name="main_activity_reveal_or_other_help_will_brake_streak_cancel_button">Отмена</string>
     <string name="game_nishio_check_button">Проверить решение Нисио</string>
     <string name="game_nishio_check_popup_wrong_solution">Это решение Нисио не корректно.</string>
     <string name="game_check_possible_solution_button">Проверить решение</string>
     <string name="game_check_possible_solution_popup_wrong_solution">Это решение неверно.</string>
-    <string name="main_activity_reveal_or_other_help_will_brake_streak_title">Сбросить текущую серию решений?</string>
 </resources>

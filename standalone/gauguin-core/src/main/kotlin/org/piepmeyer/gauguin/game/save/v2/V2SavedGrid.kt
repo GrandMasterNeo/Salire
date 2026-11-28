@@ -2,6 +2,7 @@ package org.piepmeyer.gauguin.game.save.v2
 
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import org.piepmeyer.gauguin.game.save.SavedCage
 import org.piepmeyer.gauguin.game.save.SavedGameVariant
@@ -26,7 +27,8 @@ data class V2SavedGrid(
     val cells: List<V2SavedCell>,
     val selectedCellNumber: Int?,
     val invalidCellNumbers: List<Int>,
-    val cheatedCellNumbers: List<Int>,
+    @SerialName("cheatedCellNumbers")
+    val revealedCellNumbers: List<Int>,
     val cages: List<SavedCage>,
     val undoSteps: List<V2SavedUndoStep> = emptyList(),
 ) {
@@ -57,8 +59,8 @@ data class V2SavedGrid(
             grid.getCell(it).isInvalidHighlight = true
         }
 
-        cheatedCellNumbers.forEach {
-            grid.getCell(it).isCheated = true
+        revealedCellNumbers.forEach {
+            grid.getCell(it).isRevealed = true
         }
 
         grid.cages =

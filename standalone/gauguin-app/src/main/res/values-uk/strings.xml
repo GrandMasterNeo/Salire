@@ -9,7 +9,6 @@
     <string name="main_menu_item_open_github_issues">Зворотній зв\'язок</string>
     <string name="main_activity_application_bar_item_show_mistakes">Показати помилки</string>
     <string name="main_activity_application_bar_item_reveal_cell">Розкрити клітинку</string>
-    <string name="main_activity_application_bar_item_reveal_cage">Розкрити область</string>
     <string name="main_activity_application_bar_item_erase_selected_cell">Стерти клітинку</string>
     <string name="load_game_screen_action_delete">Видалити</string>
     <string name="load_game_screen_no_saved_games_found">Немає збережених ігор.</string>
@@ -158,18 +157,8 @@
     <string name="statistics_diagram_scatter_plot_label_duration">Тривалість</string>
     <string name="main_menu_item_load_game">Завантажити</string>
     <string name="main_menu_item_restart_game">Перезапустити гру</string>
-    <string name="main_activity_application_bar_item_reveal_all_cells">Показати рішення</string>
     <string name="main_activity_application_bar_item_undo_one_step">Скасувати</string>
     <string name="main_activity_application_bar_item_current_game_saved">Гра успішно збережена.</string>
-    <string name="main_activity_reveal_or_other_help_will_brake_streak_title">Скинути поточну серію?</string>
-    <plurals name="main_activity_reveal_or_other_help_will_brake_streak_message">
-        <item quantity="one">Якщо скористатися цією підказкою, гра буде зарахована як розв’язана з допомогою. Таким чином, поточна серія з %d гри буде скинута до нуля.\n\nВикористати цю підказку та скинути поточну серію?</item>
-        <item quantity="few">Якщо скористатися цією підказкою, гра буде зарахована як розв’язана з допомогою. Таким чином, поточна серія з %d ігор буде скинута до нуля.\n\nВикористати цю підказку та скинути поточну серію?</item>
-        <item quantity="many">Якщо скористатися цією підказкою, гра буде зарахована як розв’язана з допомогою. Таким чином, поточна серія з %d ігор буде скинута до нуля.\n\nВикористати цю підказку та скинути поточну серію?</item>
-        <item quantity="other">Якщо скористатися цією підказкою, гра буде зарахована як розв’язана з допомогою. Таким чином, поточна серія з %d ігор буде скинута до нуля.\n\nВикористати цю підказку та скинути поточну серію?</item>
-    </plurals>
-    <string name="main_activity_reveal_or_other_help_will_brake_streak_ok_button">Так</string>
-    <string name="main_activity_reveal_or_other_help_will_brake_streak_cancel_button">Скасувати</string>
     <string name="load_game_screen_title">Завантажити гру</string>
     <string name="load_game_screen_action_load">Завантажити</string>
     <plurals name="game_info_popup_mistakes">

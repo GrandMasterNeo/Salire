@@ -10,8 +10,6 @@
     <string name="main_menu_item_open_github_issues">Fehler und Features</string>
     <string name="main_activity_application_bar_item_show_mistakes">Zeige Fehler an</string>
     <string name="main_activity_application_bar_item_reveal_cell">Decke Zelle auf</string>
-    <string name="main_activity_application_bar_item_reveal_cage">Decke Gruppe auf</string>
-    <string name="main_activity_application_bar_item_reveal_all_cells">Decke Spiel auf</string>
     <string name="load_game_screen_title">Spiel laden</string>
     <string name="load_game_screen_no_saved_games_found">Keine gespeicherten Spiele gefunden.</string>
     <string name="setting_group_assistance">Spielhilfen</string>
@@ -182,13 +180,6 @@
     <string name="setting_stop_confetti_immediately_when_starting_new_game_title">Konfetti direkt nach Start von neuem Spiel beenden</string>
     <string name="setting_stop_confetti_immediately_when_starting_new_game_summary_on">Beendet das Konfetti beim Starten eines neuen Spiels sofort.</string>
     <string name="setting_stop_confetti_immediately_when_starting_new_game_summary_off">Die restlichen Konfettiteilchen fallen beim Starten eines neuen Spiels noch runter.</string>
-    <string name="main_activity_reveal_or_other_help_will_brake_streak_title">Aktuellen Lauf zurücksetzen?</string>
-    <plurals name="main_activity_reveal_or_other_help_will_brake_streak_message">
-        <item quantity="one">Sobald Sie diese Spielhilfe nutzen, wird ihr aktueller Lauf auf null zurückgesetzt. Ihr aktueller Lauf beträgt %d Spiel.\n\nWollen Sie diese Hilfe nutzen und den aktuellen Lauf zurücksetzen?</item>
-        <item quantity="other">Sobald Sie diese Spielhilfe nutzen, wird ihr aktueller Lauf auf null zurückgesetzt. Ihr aktueller Lauf beträgt %d Spiele.\n\nWollen Sie diese Hilfe nutzen und den aktuellen Lauf zurücksetzen?</item>
-    </plurals>
-    <string name="main_activity_reveal_or_other_help_will_brake_streak_ok_button">OK</string>
-    <string name="main_activity_reveal_or_other_help_will_brake_streak_cancel_button">Abbrechen</string>
     <string name="game_nishio_check_popup_wrong_solution">Diese Nishio-Lösung ist nicht korrekt.</string>
     <string name="game_setting_digits_preview_label">Vorschau</string>
     <string name="game_nishio_check_button">Überprüfe Nishio-Lösung</string>
