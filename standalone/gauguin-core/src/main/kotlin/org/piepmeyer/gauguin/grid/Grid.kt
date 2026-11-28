@@ -1,15 +1,18 @@
 package org.piepmeyer.gauguin.grid
 
 import io.github.oshai.kotlinlogging.KotlinLogging
+import org.piepmeyer.gauguin.math.PublicPuzzle
 import org.piepmeyer.gauguin.options.GameOptionsVariant
 import org.piepmeyer.gauguin.options.GameVariant
 import org.piepmeyer.gauguin.undo.UndoStep
+import java.util.UUID
 import kotlin.time.Duration
 
 private val logger = KotlinLogging.logger {}
 
 class Grid(
     val variant: GameVariant,
+    val puzzleId: String = UUID.randomUUID().toString(),
 ) {
     val cells = createCells()
     var cages: List<GridCage> = mutableListOf()
@@ -28,7 +31,7 @@ class Grid(
 
     val undoSteps = mutableListOf<UndoStep>()
 
-    constructor(variant: GameVariant, creationDate: Long) : this(variant) {
+    constructor(variant: GameVariant, creationDate: Long, puzzleId: String) : this(variant, puzzleId) {
         this.creationDate = creationDate
     }
 
@@ -69,23 +72,31 @@ class Grid(
         }
 
     fun markInvalidChoices() {
-        cells.forEach { it.isInvalidHighlight = it.shouldBeHighlightedInvalid() }
+        val conflicts = conflictingCells()
+        cells.forEach { it.isInvalidHighlight = it in conflicts }
     }
 
-    fun isSolved(): Boolean = !cells.any { !it.isUserValueCorrect }
+    fun isSolved(): Boolean =
+        cells.all { it.isUserValueSet } && isCompleteAssignment(cells.map { it.userValue })
 
-    fun numberOfMistakes(): Int {
-        logger.trace { "Calculating number of mistakes of:" }
-        logger.trace { detailedToString() }
+    fun isCompleteAssignment(entries: List<Int?>): Boolean =
+        PublicPuzzle.fromGrid(this)?.isComplete(entries) == true
 
-        val mistakes = cells.count { it.isUserValueSet && !it.isUserValueCorrect }
+    fun numberOfMistakes(): Int = conflictingCells().size
 
-        if (mistakes > 0) {
-            logger.warn { "Counted mistakes: $mistakes" }
-            logger.warn { detailedToString() }
+    private fun conflictingCells(): Set<GridCell> {
+        val conflicts = mutableSetOf<GridCell>()
+        for (cell in cells) {
+            val value = cell.userValue ?: continue
+            if (value !in variant.possibleDigits ||
+                isUserValueUsedInSameRow(cell.cellNumber, value) ||
+                isUserValueUsedInSameColumn(cell.cellNumber, value)
+            ) conflicts += cell
         }
-
-        return mistakes
+        for (cage in cages) {
+            if (!cage.isUserMathCorrect()) conflicts.addAll(cage.cells)
+        }
+        return conflicts
     }
 
     private fun getNumValueInRow(ocell: GridCell): Int =
@@ -294,8 +305,8 @@ class Grid(
                 getCage(cell.row, cell.column - 1) == secondCage
         }
 
-    fun copyWithEmptyUserValues(): Grid {
-        val newGrid = Grid(variant)
+    fun copyWithEmptyUserValues(includeSolution: Boolean = true): Grid {
+        val newGrid = Grid(variant, puzzleId)
 
         cages.forEach {
             val newCage = GridCage(it.id, newGrid.options.showOperators, it.action, it.cageType)
@@ -307,11 +318,7 @@ class Grid(
             newGrid.addCage(newCage)
         }
 
-        cells.forEach {
-            val newCell = newGrid.getCell(it.cellNumber)
-
-            newCell.value = it.value
-        }
+        if (includeSolution) cells.forEach { newGrid.getCell(it.cellNumber).value = it.value }
 
         return newGrid
     }

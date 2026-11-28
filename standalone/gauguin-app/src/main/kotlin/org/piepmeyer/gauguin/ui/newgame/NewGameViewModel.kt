@@ -45,7 +45,7 @@ class NewGameViewModel(
 ) : ViewModel(),
     KoinComponent {
     private val previewService =
-        GridPreviewCalculationService(calculationService, applicationPreferences, gameVariant(), viewModelScope)
+        GridPreviewCalculationService(calculationService, viewModelScope)
 
     private val mutableGameVariantState = MutableStateFlow(gridVariantState())
     private val mutableDifficultySelectionState = MutableStateFlow(initialDifficultySelectionState())
@@ -104,6 +104,7 @@ class NewGameViewModel(
                 }.join()
         }
 
+        previewService.clearGrids()
         val grid = previewGrid?.copyWithEmptyUserValues()
 
         gameLifecycle.startNewCalculatedGame(grid, variant)

@@ -66,7 +66,7 @@ class NishioCore(
     }
 
     private fun copyGrid(): Grid {
-        val tryGrid = grid.copyWithEmptyUserValues()
+        val tryGrid = grid.copyWithEmptyUserValues(includeSolution = false)
 
         grid.cells.forEach {
             val tryCell = tryGrid.getCell(it.cellNumber)

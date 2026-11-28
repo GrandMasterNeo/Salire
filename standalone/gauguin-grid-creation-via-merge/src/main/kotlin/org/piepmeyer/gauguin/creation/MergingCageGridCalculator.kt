@@ -9,7 +9,9 @@ import org.piepmeyer.gauguin.creation.cage.GridCageOperationDecider
 import org.piepmeyer.gauguin.creation.cage.GridCageResultCalculator
 import org.piepmeyer.gauguin.creation.cage.GridCageType
 import org.piepmeyer.gauguin.creation.cage.GridCageTypeLookup
-import org.piepmeyer.gauguin.creation.dlx.MathDokuDLXSolver
+import org.piepmeyer.gauguin.math.PublicPuzzle
+import org.piepmeyer.gauguin.math.PuzzleVerification
+import org.piepmeyer.gauguin.math.PuzzleVerifier
 import org.piepmeyer.gauguin.difficulty.ensureDifficultyCalculated
 import org.piepmeyer.gauguin.grid.Grid
 import org.piepmeyer.gauguin.grid.GridCage
@@ -110,6 +112,10 @@ class MergingCageGridCalculator(
         val newDifficulty = newGrid.ensureDifficultyCalculated()
         logger.info { "Finished merging all cages, difficulty: $difficulty --> $newDifficulty" }
 
+        val certified = PuzzleVerifier().verify(PublicPuzzle.fromGrid(newGrid))
+        currentCoroutineContext().ensureActive()
+        check(certified is PuzzleVerification.Unique) { "Final merged puzzle could not be certified: $certified" }
+        newGrid.cells.forEachIndexed { index, cell -> cell.value = certified.solution[index] }
         return newGrid
     }
 
@@ -120,7 +126,7 @@ class MergingCageGridCalculator(
                 DifficultySetting.REFINEMENT -> 2.31
                 DifficultySetting.IMPLEMENTATION -> 2.61
                 DifficultySetting.UNIFICATION -> 3.0
-                DifficultySetting.MASTERY, DifficultySetting.MASTERY -> Double.MAX_VALUE
+                DifficultySetting.MASTERY -> Double.MAX_VALUE
             }
 
         return round(variant.surfaceArea.toDouble() / maximumAverageCageCells).toInt()
@@ -218,20 +224,22 @@ class MergingCageGridCalculator(
 
         val (result, duration) =
             measureTimedValue {
-                val newGrid =
-                    createNewGridByMergingTwoCages(
-                        grid,
-                        cage,
-                        otherCage,
-                        cellsToBeMerged,
-                        gridCageType,
-                    )
-                return@measureTimedValue Pair(newGrid, MathDokuDLXSolver().solve(newGrid))
+                val newGrid = try {
+                    createNewGridByMergingTwoCages(grid, cage, otherCage, cellsToBeMerged, gridCageType)
+                } catch (_: ArithmeticException) {
+                    return null
+                }
+                if (newGrid.cages.any { it.result !in -PublicPuzzle.MAX_GENERATED_TARGET..PublicPuzzle.MAX_GENERATED_TARGET }) {
+                    return null
+                }
+                val result = PuzzleVerifier().verify(PublicPuzzle.fromGrid(newGrid))
+                currentCoroutineContext().ensureActive()
+                Pair(newGrid, result)
             }
 
         logger.trace { "$description took $duration" }
 
-        if (result.second == 1) {
+        if (result.second is PuzzleVerification.Unique) {
             logger.trace { "$description was sucessful" }
             return result.first
         }

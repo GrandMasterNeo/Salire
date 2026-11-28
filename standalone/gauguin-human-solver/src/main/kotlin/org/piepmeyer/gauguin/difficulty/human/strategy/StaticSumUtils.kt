@@ -12,7 +12,7 @@ object StaticSumUtils {
         cache: HumanSolverCache,
     ): Int {
         if ((cage.cageType == GridCageType.SINGLE && cage.action == GridCageAction.ACTION_NONE)) {
-            return cage.cells.first().value
+            return cage.result
         }
 
         if (cage.cells.all { it.isUserValueSet }) {
@@ -34,7 +34,7 @@ object StaticSumUtils {
     ): Int {
         if (cage.cageType == GridCageType.SINGLE && cage.action == GridCageAction.ACTION_NONE) {
             return if (cage.cells.first() in cells) {
-                cage.cells.first().value
+                cage.result
             } else {
                 0
             }
@@ -58,7 +58,7 @@ object StaticSumUtils {
         cache: HumanSolverCache,
     ): Boolean {
         if ((cage.cageType == GridCageType.SINGLE && cage.action == GridCageAction.ACTION_NONE) ||
-            cage.action == GridCageAction.ACTION_ADD
+            cage.disclosedAction == GridCageAction.ACTION_ADD
         ) {
             return true
         }

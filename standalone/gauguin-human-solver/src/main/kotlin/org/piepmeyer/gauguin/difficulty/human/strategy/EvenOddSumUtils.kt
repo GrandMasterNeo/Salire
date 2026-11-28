@@ -12,13 +12,10 @@ object EvenOddSumUtils {
         cache: HumanSolverCache,
     ): Boolean {
         if (cage.cageType == GridCageType.SINGLE && cage.action == GridCageAction.ACTION_NONE) {
-            return cage.cells
-                .first()
-                .value
-                .mod(2) == 0
+            return cage.result.mod(2) == 0
         }
 
-        if (cage.action == GridCageAction.ACTION_ADD) {
+        if (cage.disclosedAction == GridCageAction.ACTION_ADD) {
             return cage.result.mod(2) == 0
         }
 
@@ -43,10 +40,7 @@ object EvenOddSumUtils {
     ): Boolean {
         if (cage.cageType == GridCageType.SINGLE && cage.action == GridCageAction.ACTION_NONE) {
             return if (cage.cells.first() in lines.cells()) {
-                cage.cells
-                    .first()
-                    .value
-                    .mod(2) == 0
+                cage.result.mod(2) == 0
             } else {
                 false
             }
@@ -73,7 +67,7 @@ object EvenOddSumUtils {
         cache: HumanSolverCache,
     ): Boolean {
         if ((cage.cageType == GridCageType.SINGLE && cage.action == GridCageAction.ACTION_NONE) ||
-            cage.action == GridCageAction.ACTION_ADD
+            cage.disclosedAction == GridCageAction.ACTION_ADD
         ) {
             return true
         }

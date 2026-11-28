@@ -6,6 +6,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonNames
 import org.piepmeyer.gauguin.grid.Grid
 import org.piepmeyer.gauguin.grid.GridCage
+import java.util.UUID
 import kotlin.time.Duration.Companion.milliseconds
 
 @Serializable
@@ -27,9 +28,10 @@ data class SavedGrid(
     val revealedCellNumbers: List<Int>,
     val cages: List<SavedCage>,
     val undoSteps: List<SavedUndoStep> = emptyList(),
+    val puzzleId: String? = null,
 ) {
     fun toGrid(): Grid {
-        val grid = Grid(variant.toVariant(), savedAtInMilliseconds)
+        val grid = Grid(variant.toVariant(), savedAtInMilliseconds, puzzleId ?: legacyPuzzleId(variant, cages, savedAtInMilliseconds))
 
         grid.isActive = isActive
         grid.playTime = playTimeInMilliseconds.milliseconds
@@ -43,13 +45,6 @@ data class SavedGrid(
             cell.value = it.value
             cell.userValue = it.userValue
             cell.possibles = it.possibles
-        }
-
-        if (!grid.isSolved()) {
-            selectedCellNumber?.let {
-                grid.getCell(it).isSelected = true
-                grid.selectedCell = grid.getCell(it)
-            }
         }
 
         invalidCellNumbers.forEach {
@@ -69,6 +64,13 @@ data class SavedGrid(
 
                 cage
             }
+
+        if (!grid.isSolved()) {
+            selectedCellNumber?.let {
+                grid.getCell(it).isSelected = true
+                grid.selectedCell = grid.getCell(it)
+            }
+        }
 
         grid.undoSteps.addAll(undoSteps.map { it.toUndoStep(grid) })
 
@@ -92,6 +94,7 @@ data class SavedGrid(
 
             return SavedGrid(
                 variant = SavedGameVariant.fromVariant(grid.variant),
+                puzzleId = grid.puzzleId,
                 savedAtInMilliseconds = System.currentTimeMillis(),
                 playTimeInMilliseconds = grid.playTime.inWholeMilliseconds,
                 startedToBePlayed = grid.startedToBePlayed,
@@ -107,4 +110,10 @@ data class SavedGrid(
             )
         }
     }
+}
+
+
+internal fun legacyPuzzleId(variant: SavedGameVariant, cages: List<SavedCage>, timestamp: Long): String {
+    val publicIdentity = "${variant.gridSize}|${variant.options.digitSetting}|${variant.options.showOperators}|$timestamp|$cages"
+    return UUID.nameUUIDFromBytes(publicIdentity.toByteArray(Charsets.UTF_8)).toString()
 }

@@ -1,17 +1,12 @@
 package org.piepmeyer.gauguin.creation.dlx
 
-import io.github.oshai.kotlinlogging.KotlinLogging
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
-import java.util.SortedSet
-
-private val logger = KotlinLogging.logger {}
-
 open class DLX(
     numberOfColumns: Int,
     numberOfNodes: Int,
     private val solvetype: SolveType,
-    private val knownSolution: SortedSet<Int>,
+    primaryColumns: Int = numberOfColumns,
+    private val checkpoint: () -> Unit = {},
+    private val onFirstSolution: (List<Int>) -> Unit = {},
 ) {
     private val root = DLXColumn()
     private val trysolution = mutableListOf<Int>()
@@ -23,14 +18,18 @@ open class DLX(
     private var previousRow = -1
 
     init {
-        var prev: DLXColumn? = root
-        for (i in 0 until numberOfColumns) {
-            prev!!.right = columnHeaders[i]
-            columnHeaders[i].left = prev
-            prev = columnHeaders[i]
+        var previous = root
+        for (i in 0 until primaryColumns) {
+            previous.right = columnHeaders[i]
+            columnHeaders[i].left = previous
+            previous = columnHeaders[i]
         }
-        root.left = columnHeaders[numberOfColumns - 1]
-        columnHeaders[numberOfColumns - 1].right = root
+        root.left = previous
+        previous.right = root
+        for (i in primaryColumns until numberOfColumns) {
+            columnHeaders[i].left = columnHeaders[i]
+            columnHeaders[i].right = columnHeaders[i]
+        }
     }
 
     private fun coverColumn(column: DLXColumn) {
@@ -65,9 +64,7 @@ open class DLX(
         column.left!!.right = column
     }
 
-    private suspend fun chooseMinCol(): DLXColumn? {
-        currentCoroutineContext().ensureActive()
-
+    private fun chooseMinCol(): DLXColumn? {
         var minsize = Int.MAX_VALUE
         var search = root.right as DLXColumn
         var mincol = search
@@ -110,22 +107,17 @@ open class DLX(
         lastNodeAdded = node
     }
 
-    suspend fun solve(): Int {
+    fun solve(): Int {
         numberOfSolutions = 0
-        search(trysolution.size)
+        search(0)
         return numberOfSolutions
     }
 
-    private suspend fun search(k: Int) {
+    private fun search(k: Int) {
+        checkpoint()
         if (root.right === root) {
             numberOfSolutions++
-
-            logger.trace { "Solution found: $trysolution" }
-
-            if (solvetype == SolveType.MULTIPLE && numberOfSolutions == 1 && knownSolution.isNotEmpty() && !solutionMatchesGrid()) {
-                numberOfSolutions++
-            }
-
+            if (numberOfSolutions == 1) onFirstSolution(trysolution.take(k))
             return
         }
 
@@ -154,14 +146,6 @@ open class DLX(
             }
             uncoverColumn(chosenCol)
         }
-    }
-
-    private fun solutionMatchesGrid(): Boolean {
-        val matches = trysolution.containsAll(knownSolution)
-
-        logger.trace { "solution matches: $matches" }
-
-        return matches
     }
 
     private fun uncoverColumns(r: DLXNode) {

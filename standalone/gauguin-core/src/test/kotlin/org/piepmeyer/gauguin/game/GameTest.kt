@@ -146,16 +146,16 @@ class GameTest :
                 val grid =
                     GridBuilder(3)
                         .addCageMultiply(1, GridCageType.TRIPLE_HORIZONTAL)
+                        .addCageSingle(1)
                         .addCageSingle(2)
                         .addCageSingle(3)
-                        .addCageSingle(4)
                         .addCageMultiply(1, GridCageType.TRIPLE_HORIZONTAL)
                         .createGrid()
 
                 grid.addPossiblesAtNewGame()
 
-                grid.getCell(3).value = 1
-                grid.getCell(4).value = 2
+                grid.getCell(3).value = 3
+                grid.getCell(4).value = 3
                 grid.getCell(5).value = 3
 
                 val game =

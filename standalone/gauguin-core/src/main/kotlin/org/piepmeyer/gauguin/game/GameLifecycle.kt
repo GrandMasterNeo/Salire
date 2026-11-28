@@ -9,6 +9,7 @@ import kotlinx.coroutines.isActive
 import org.koin.core.annotation.InjectedParam
 import org.piepmeyer.gauguin.calculation.GridCalculationService
 import org.piepmeyer.gauguin.game.save.SaveGame
+import org.piepmeyer.gauguin.game.save.SavedGamesService
 import org.piepmeyer.gauguin.grid.Grid
 import org.piepmeyer.gauguin.grid.GridSize
 import org.piepmeyer.gauguin.options.GameVariant
@@ -26,6 +27,7 @@ class GameLifecycle(
     @InjectedParam private val applicationPreferences: ApplicationPreferences,
     @InjectedParam private val calculationService: GridCalculationService,
     @InjectedParam private val statisticsManager: StatisticsManagerWriting,
+    private val savedGamesService: SavedGamesService = SavedGamesService(saveGameDirectory),
 ) {
     private var playTimerThreadContext: CoroutineContext = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
 
@@ -137,20 +139,16 @@ class GameLifecycle(
     suspend fun postNewCalculatedGame(startedFromMainActivityWithSameVariant: Boolean) {
         val variant = gridVariantForNewGame(startedFromMainActivityWithSameVariant)
 
-        if (calculationService.hasCalculatedNextGrid(variant)) {
-            val grid = calculationService.consumeNextGrid()
-            grid.isActive = true
-
-            game.useGrid(grid)
-            startNewGrid()
+        val cached = calculationService.consumeNextGrid(variant)
+        if (cached != null) {
+            startNewGame(cached)
+            calculationService.calculateNextGrid(scope)
         } else {
             calculationService.calculateCurrentGrid(variant, scope) {
-                game.useGrid(it)
-                startNewGrid()
+                startNewGame(it)
+                calculationService.calculateNextGrid(scope)
             }
         }
-
-        calculationService.calculateNextGrid(scope)
     }
 
     private fun gridVariantForNewGame(startedFromMainActivityWithSameVariant: Boolean): GameVariant =
@@ -166,16 +164,12 @@ class GameLifecycle(
             )
         }
 
-    suspend fun loadGame(saveGameFile: File) {
-        val saver = SaveGame(saveGameFile)
-
-        saver.loadGrid()?.let {
+    suspend fun loadGame(saveGameFile: File): Boolean =
+        savedGamesService.loadGrid(saveGameFile.name) {
             calculationService.stopCalculations()
-
             game.useGrid(it)
             gameWasLoaded()
         }
-    }
 
     fun startNewGame(grid: Grid) {
         grid.isActive = true

@@ -22,9 +22,9 @@
     <string name="load_game_screen_no_saved_games_found">No save games found.</string>
     <string name="load_game_screen_delete_all_button">Delete All</string>
     <string name="game_info_initial_play_time_zero" translatable="false">00:00</string>
-    <plurals name="game_info_popup_mistakes">
-        <item quantity="one">1 mistake</item>
-        <item quantity="other">%d mistakes</item>
+    <plurals name="game_info_popup_conflicts">
+        <item quantity="one">1 entry conflicts with a puzzle rule</item>
+        <item quantity="other">%d entries conflict with puzzle rules</item>
     </plurals>
     <string name="game_nishio_check_button">Check Nishio</string>
     <string name="game_nishio_check_popup_wrong_solution">This nishio solution is not correct.</string>

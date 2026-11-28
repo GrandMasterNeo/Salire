@@ -19,13 +19,9 @@ class GridToString(
         for (cell in grid.cells) {
             val userValue =
                 if (cell.userValue == null) "-" else cell.userValue.toString()
-            val value =
-                if (cell.value == GridCell.NO_VALUE_SET) "-" else cell.value.toString()
             builder
                 .append("| ")
                 .append(userValue.padStart(2))
-                .append(" ")
-                .append(value.padStart(2))
                 .append(" ")
             if (cell.cellNumber % grid.variant.width == grid.variant.width - 1) {
                 builder.append("|")

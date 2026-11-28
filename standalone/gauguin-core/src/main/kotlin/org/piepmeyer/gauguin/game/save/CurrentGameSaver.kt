@@ -1,12 +1,8 @@
 package org.piepmeyer.gauguin.game.save
 
-import io.github.oshai.kotlinlogging.KotlinLogging
 import org.koin.core.annotation.InjectedParam
 import org.piepmeyer.gauguin.game.Game
 import java.io.File
-import java.io.IOException
-
-private val logger = KotlinLogging.logger {}
 
 class CurrentGameSaver(
     private val saveGameDirectory: File,
@@ -17,11 +13,11 @@ class CurrentGameSaver(
         saveWithComment(null)
     }
 
+    @Synchronized
     fun saveWithComment(comment: String?) {
-        val saver = SaveGame.autosaveByDirectory(saveGameDirectory)
-
-        game.grid.description = comment
-        saver.save(game.grid)
+        val grid = game.grid
+        grid.description = comment
+        if (!savedGamesService.saveGrid(grid, SaveGame.SAVEGAME_AUTO_NAME)) return
 
         val existingSaveGameNames =
             saveGameDirectory
@@ -44,15 +40,8 @@ class CurrentGameSaver(
             fileIndex++
         }
 
-        try {
-            val filename = File(saveGameDirectory, filePrefix + SaveGame.SAVEGAME_NAME_SUFFIX)
-
-            val source = File(saveGameDirectory, SaveGame.SAVEGAME_AUTO_NAME)
-            source.copyTo(filename, true)
-        } catch (e: IOException) {
-            logger.error(e) { "Error while saving a grid: ${e.message}" }
+        if (savedGamesService.saveGrid(grid, filePrefix + SaveGame.SAVEGAME_NAME_SUFFIX)) {
+            savedGamesService.informSavedGamesChanged()
         }
-
-        savedGamesService.informSavedGamesChanged()
     }
 }

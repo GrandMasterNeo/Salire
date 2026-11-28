@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import org.koin.core.annotation.InjectedParam
 import org.piepmeyer.gauguin.creation.cage.GridCageType
 import org.piepmeyer.gauguin.grid.Grid
+import org.piepmeyer.gauguin.grid.GridCageAction
 import org.piepmeyer.gauguin.grid.GridCell
 import org.piepmeyer.gauguin.grid.GridNishioLogic
 import org.piepmeyer.gauguin.grid.GridPossibleSolutionLogic
@@ -339,11 +340,11 @@ data class Game(
 
     fun fillSingleCagesInNewGrid() {
         grid.cages
-            .filter { it.cageType == GridCageType.SINGLE }
+            .filter { it.cageType == GridCageType.SINGLE && it.action == GridCageAction.ACTION_NONE }
             .forEach {
                 val onlyCell = it.getCell(0)
 
-                onlyCell.setUserValueIntern(onlyCell.value)
+                onlyCell.setUserValueIntern(it.result)
                 onlyCell.clearPossibles()
 
                 if (applicationPreferences.removePencils()) {
@@ -358,6 +359,7 @@ data class Game(
         }
 
         gridSolutionLogic.solveViaSolution()
+        if (!grid.isSolved()) return
 
         grid.clearLastModified()
 

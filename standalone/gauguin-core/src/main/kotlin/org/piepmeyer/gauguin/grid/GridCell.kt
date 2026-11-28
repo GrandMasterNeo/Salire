@@ -61,8 +61,6 @@ class GridCell(
         possibles = possibles + digit
     }
 
-    fun shouldBeHighlightedInvalid(): Boolean = isUserValueSet && !isUserValueCorrect
-
     fun displayableUserValueOrPossibles() =
         if (isUserValueSet) {
             userValue.toString()

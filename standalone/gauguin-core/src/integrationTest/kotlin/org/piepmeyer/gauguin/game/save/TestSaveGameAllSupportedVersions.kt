@@ -19,12 +19,15 @@ class TestSaveGameAllSupportedVersions :
                 val grid = save.loadGrid().shouldNotBeNull()
                 grid.revealedCellCount shouldBe 1
                 grid.getCell(0).isRevealed shouldBe true
+                save.loadGrid().shouldNotBeNull().puzzleId shouldBe grid.puzzleId
 
                 save.save(grid)
                 val json = file.readText()
                 json.contains("\"revealedCellNumbers\":[0]") shouldBe true
                 json.contains("\"cheatedCellNumbers\"") shouldBe false
-                save.loadGrid().shouldNotBeNull().getCell(0).isRevealed shouldBe true
+                val restored = save.loadGrid().shouldNotBeNull()
+                restored.getCell(0).isRevealed shouldBe true
+                restored.puzzleId shouldBe grid.puzzleId
             }
 
             test("reading saved grid file version $it") {

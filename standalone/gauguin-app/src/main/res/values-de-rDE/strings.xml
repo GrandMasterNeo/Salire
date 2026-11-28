@@ -82,10 +82,6 @@
     <string name="game_setting_new_grid_options_advanced_options">Erweitert</string>
     <string name="load_game_screen_action_load">Laden</string>
     <string name="load_game_screen_action_delete">Löschen</string>
-    <plurals name="game_info_popup_mistakes" tools:ignore="MissingQuantity">
-        <item quantity="one">%d Fehler</item>
-        <item quantity="other">%d Fehler</item>
-    </plurals>
     <string name="new_grid_preview_banner_already_calculated">Vorschau</string>
     <string name="new_grid_preview_banner_still_calculating">Vorschau...</string>
     <string name="setting_pencil_at_start_summary_on">Mit gefüllten möglichen Zahlen beginnen</string>

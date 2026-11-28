@@ -21,13 +21,13 @@ class HumanSolver(
     private val cache = HumanSolverCacheImpl(grid)
     private var changedCells: Collection<GridCell> = emptyList()
 
-    private var revealedCells = 0
     private var usedNishio = false
     private var currentStep = 0
 
     private val difficultyUnsolvedCell = 1000
 
-    fun solveAndCalculateDifficulty(avoidReveal: Boolean = false): HumanSolverResult {
+    @Suppress("UNUSED_PARAMETER")
+    fun solveAndCalculateDifficulty(avoidReveal: Boolean = true): HumanSolverResult {
         var progress: HumanSolverStep
         var success = true
         var difficulty = FillSingleCages().fillCells(grid) * 1
@@ -57,33 +57,13 @@ class HumanSolver(
                 difficulty += difficultyUnsolvedCell
                 success = false
 
-                if (avoidReveal) {
-                    break
-                }
-
-                revealUnsolvedCell()
+                break
             }
         } while (!grid.isSolved())
 
-        logger.info { "Solver finished, difficulty of $difficulty, revealed $revealedCells cells." }
+        logger.info { "Solver finished, difficulty of $difficulty." }
 
         return HumanSolverResult(success, usedNishio, difficulty)
-    }
-
-    private fun revealUnsolvedCell() {
-        logger.debug { "Revealing one cell." }
-        val firstCellWithMinimumPossibles =
-            grid.cells
-                .filter { !it.isUserValueSet }
-                .minByOrNull { it.possibles.size }!!
-
-        changedCells =
-            grid.setUserValueAndRemovePossibles(
-                firstCellWithMinimumPossibles,
-                firstCellWithMinimumPossibles.value,
-            )
-
-        revealedCells++
     }
 
     private fun hasContradictoryCandidates(): Boolean =

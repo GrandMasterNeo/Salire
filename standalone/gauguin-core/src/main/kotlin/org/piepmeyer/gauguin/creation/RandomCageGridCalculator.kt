@@ -5,9 +5,10 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import org.piepmeyer.gauguin.RandomSingleton
 import org.piepmeyer.gauguin.Randomizer
-import org.piepmeyer.gauguin.creation.dlx.DLX
-import org.piepmeyer.gauguin.creation.dlx.MathDokuDLX
 import org.piepmeyer.gauguin.grid.Grid
+import org.piepmeyer.gauguin.math.PublicPuzzle
+import org.piepmeyer.gauguin.math.PuzzleVerification
+import org.piepmeyer.gauguin.math.PuzzleVerifier
 import org.piepmeyer.gauguin.options.GameVariant
 
 private val logger = KotlinLogging.logger {}
@@ -45,7 +46,7 @@ class RandomCageGridCalculator(
         val diagnosticRejectThreshold = Integer.getInteger("gauguin.generation.diagnosticRejectThreshold", 5_000)
         var diagnosticReported = false
         var deepReported = false
-        var grid: Grid
+        lateinit var grid: Grid
 
         try {
         do {
@@ -65,28 +66,23 @@ class RandomCageGridCalculator(
                 println("GENERATION_CHECKPOINT level=deep candidates=$numAttempts elapsedMs=$elapsedMs difficultyRatings=${rejectedDifficultyCounts.toSortedMap()} dlxSolutionCounts=${uniquenessSolutionCounts.toSortedMap()} maxSingleDlxMs=$maxSingleDlxMs")
                 System.out.flush()
             }
-            grid = creator.createRandomizedGridWithCages()
+            dlxNumber = 0
             numAttempts++
-            // Record the actual construction distribution before difficulty filtering.
-            // No gameplay, acceptance, or randomization behavior is changed.
+            grid = try {
+                creator.createRandomizedGridWithCages()
+            } catch (_: ArithmeticException) {
+                invalidCageTargets++
+                continue
+            }
+            if (grid.cages.any { it.result !in -PublicPuzzle.MAX_GENERATED_TARGET..PublicPuzzle.MAX_GENERATED_TARGET }) {
+                invalidCageTargets++
+                continue
+            }
             for (cage in grid.cages) {
                 val shape = cage.cageType.name
                 val operation = cage.action.name
                 cageShapeCounts[shape] = (cageShapeCounts[shape] ?: 0) + 1
                 cageOperationCounts[operation] = (cageOperationCounts[operation] ?: 0) + 1
-                if (cage.cells.size > 1) {
-                    val values = cage.cells.map { it.value }
-                    val expected = when (cage.action) {
-                        org.piepmeyer.gauguin.grid.GridCageAction.ACTION_ADD -> values.sum()
-                        org.piepmeyer.gauguin.grid.GridCageAction.ACTION_MULTIPLY -> values.fold(1) { acc, value -> acc * value }
-                        org.piepmeyer.gauguin.grid.GridCageAction.ACTION_SUBTRACT -> kotlin.math.abs(values[0] - values[1])
-                        org.piepmeyer.gauguin.grid.GridCageAction.ACTION_DIVIDE -> if (values.minOrNull() == 0) 0 else values.maxOrNull()!! / values.minOrNull()!!
-                        else -> null
-                    }
-                    if (expected != cage.result) invalidCageTargets++
-                } else if (cage.cells.single().value != cage.result) {
-                    invalidCageTargets++
-                }
             }
             if (!difficultyGate.isWantedDifficulty(grid)) {
                 difficultyRejects++
@@ -98,11 +94,19 @@ class RandomCageGridCalculator(
                 continue
             }
             val dlxMillis = System.currentTimeMillis()
-            val mdd = MathDokuDLX(grid)
-
-            logger.debug { grid }
-            // Stop solving as soon as we find multiple solutions
-            dlxNumber = mdd.solve(DLX.SolveType.MULTIPLE)
+            val remainingMillis = maxMillis - (System.nanoTime() - startedAt) / 1_000_000
+            val verification = PuzzleVerifier(timeoutMillis = remainingMillis.coerceIn(0, 5_000))
+                .verify(PublicPuzzle.fromGrid(grid))
+            currentCoroutineContext().ensureActive()
+            dlxNumber = when (verification) {
+                is PuzzleVerification.Unique -> {
+                    grid.cells.forEachIndexed { index, cell -> cell.value = verification.solution[index] }
+                    1
+                }
+                PuzzleVerification.Unsatisfiable -> 0
+                PuzzleVerification.Nonunique -> 2
+                else -> -1
+            }
             val dlxDuration = System.currentTimeMillis() - dlxMillis
             sumDLXDuration += dlxDuration
             maxSingleDlxMs = maxOf(maxSingleDlxMs, dlxDuration)

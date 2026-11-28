@@ -4,21 +4,9 @@ class GridNishioLogic(
     private val grid: Grid,
 ) : GridSolutionLogic {
     override fun isValidSolution(): Boolean =
-        grid.cells.all { cell ->
-            when {
-                cell.isUserValueSet -> {
-                    cell.isUserValueCorrect
-                }
-
-                cell.possibles.size == 1 -> {
-                    cell.possibles.first() == cell.value
-                }
-
-                else -> {
-                    false
-                }
-            }
-        }
+        grid.isCompleteAssignment(grid.cells.map { cell ->
+            cell.userValue ?: cell.possibles.singleOrNull()
+        })
 
     override fun isSolutionCheckable(): Boolean =
         grid.cells.all { cell ->

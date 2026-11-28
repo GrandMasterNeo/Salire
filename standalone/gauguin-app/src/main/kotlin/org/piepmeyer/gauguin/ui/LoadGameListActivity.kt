@@ -116,7 +116,7 @@ class LoadGameListActivity : AppCompatActivity() {
     }
 
     private fun deleteSaveGame(filename: File?) {
-        filename!!.delete()
+        filename?.let { savedGamesService.deleteGame(it.name) }
         mAdapter.refreshFiles()
         mAdapter.notifyDataSetChanged()
         numberOfSavedGamesChanged()
@@ -124,7 +124,7 @@ class LoadGameListActivity : AppCompatActivity() {
 
     private fun deleteAllSaveGames() {
         for (file in savedGamesService.savedGameFiles()) {
-            file.delete()
+            savedGamesService.deleteGame(file.name)
         }
         mAdapter.refreshFiles()
         mAdapter.notifyDataSetChanged()
@@ -167,9 +167,9 @@ class LoadGameListActivity : AppCompatActivity() {
     }
 
     suspend fun loadSaveGame(filename: File?) {
-        gameLifecycle.loadGame(File(filename!!.absolutePath))
-
-        setResult(RESULT_OK)
-        finish()
+        if (filename != null && gameLifecycle.loadGame(filename)) {
+            setResult(RESULT_OK)
+            finish()
+        }
     }
 }

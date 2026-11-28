@@ -131,12 +131,6 @@
     <string name="game_grid_cage_math_result_divide_with_operator">%1$s÷</string>
     <string name="statistics_dialog_reset_statistics_title">Сбросить статистику?</string>
     <string name="game_grid_size_info">%1$d × %2$d</string>
-    <plurals name="game_info_popup_mistakes">
-        <item quantity="one">%d ошибка</item>
-        <item quantity="few">%d ошибки</item>
-        <item quantity="many">%d ошибок</item>
-        <item quantity="other">%d ошибок</item>
-    </plurals>
     <string name="setting_maximum_cell_size_title">Максимальный размер ячейки</string>
     <string name="statistics_info_value_average_short">Сред</string>
     <string name="game_grid_cage_math_result_single_cell">%1$s</string>

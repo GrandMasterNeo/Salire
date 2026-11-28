@@ -7,6 +7,7 @@ import kotlinx.serialization.Serializable
 import org.piepmeyer.gauguin.game.save.SavedCage
 import org.piepmeyer.gauguin.game.save.SavedGameVariant
 import org.piepmeyer.gauguin.game.save.SavedGridDifficulty
+import org.piepmeyer.gauguin.game.save.legacyPuzzleId
 import org.piepmeyer.gauguin.grid.Grid
 import org.piepmeyer.gauguin.grid.GridCage
 import org.piepmeyer.gauguin.grid.GridCell
@@ -33,7 +34,7 @@ data class V2SavedGrid(
     val undoSteps: List<V2SavedUndoStep> = emptyList(),
 ) {
     fun toGrid(): Grid {
-        val grid = Grid(variant.toVariant(), savedAtInMilliseconds)
+        val grid = Grid(variant.toVariant(), savedAtInMilliseconds, legacyPuzzleId(variant, cages, savedAtInMilliseconds))
 
         grid.isActive = isActive
         grid.playTime = playTimeInMilliseconds.milliseconds
@@ -47,12 +48,6 @@ data class V2SavedGrid(
             cell.value = it.value
             cell.userValue = if (it.userValue == GridCell.NO_VALUE_SET) null else it.userValue
             cell.possibles = it.possibles
-        }
-
-        if (!grid.isSolved()) {
-            selectedCellNumber?.let {
-                grid.getCell(it).isSelected = true
-            }
         }
 
         invalidCellNumbers.forEach {
@@ -72,6 +67,12 @@ data class V2SavedGrid(
 
                 cage
             }
+
+        if (!grid.isSolved()) {
+            selectedCellNumber?.let {
+                grid.getCell(it).isSelected = true
+            }
+        }
 
         grid.undoSteps.addAll(undoSteps.map { it.toUndoStep(grid) })
 

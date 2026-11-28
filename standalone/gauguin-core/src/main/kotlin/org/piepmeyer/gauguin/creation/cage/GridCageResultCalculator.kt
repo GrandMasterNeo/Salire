@@ -33,6 +33,7 @@ class GridCageResultCalculator(
             if (lower == 0) {
                 return 0
             }
+            if (higher % lower != 0) throw ArithmeticException("Division clue requires an exact integer quotient")
             higher / lower
         } else {
             Math.toIntExact(higher.toLong() - lower)

@@ -22,7 +22,7 @@ class HumanDifficultyCalculatorImpl(
     }
 
     private fun calculateDifficulty(): HumanSolverResult {
-        val newGrid = grid.copyWithEmptyUserValues()
+        val newGrid = grid.copyWithEmptyUserValues(includeSolution = false)
 
         val solver = HumanSolver(newGrid, avoidNishio = avoidNishioAndReveal)
         solver.prepareGrid()

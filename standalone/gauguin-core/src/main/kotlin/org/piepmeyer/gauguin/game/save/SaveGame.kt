@@ -12,6 +12,7 @@ import org.piepmeyer.gauguin.game.save.v1.V1SavedGrid
 import org.piepmeyer.gauguin.game.save.v2.V2SavedGrid
 import org.piepmeyer.gauguin.grid.Grid
 import java.io.File
+import java.io.IOException
 import java.nio.charset.StandardCharsets
 import kotlin.time.measureTime
 
@@ -23,21 +24,25 @@ class SaveGame(
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
     @OptIn(ExperimentalSerializationApi::class)
-    fun save(grid: Grid) {
-        try {
-            val duration =
-                measureTime {
-                    val savedGrid = SavedGrid.fromGrid(grid)
-
-                    file.outputStream().use {
-                        Json.encodeToStream(savedGrid, it)
-                    }
+    fun save(grid: Grid): Boolean {
+        var temporary: File? = null
+        return try {
+            val duration = measureTime {
+                val staged = File.createTempFile(".save-", ".tmp", file.absoluteFile.parentFile)
+                temporary = staged
+                staged.outputStream().use {
+                    Json.encodeToStream(SavedGrid.fromGrid(grid), it)
+                    it.fd.sync()
                 }
-
+                if (!staged.renameTo(file)) throw IOException("Could not replace save")
+            }
             logger.debug { "Saved grid in $duration." }
+            true
         } catch (e: Exception) {
-            logger.error { "Error saving game: " + e.message }
-            return
+            logger.error(e) { "Could not save ${file.name}." }
+            false
+        } finally {
+            temporary?.delete()
         }
     }
 
@@ -55,34 +60,18 @@ class SaveGame(
                 }
 
                 null
+            } catch (e: IOException) {
+                logger.warn(e) { "Could not read ${file.name}." }
+                null
+            } catch (e: IndexOutOfBoundsException) {
+                logger.warn(e) { "Invalid cell reference in ${file.name}." }
+                null
+            } catch (e: IllegalArgumentException) {
+                logger.warn(e) { "Invalid puzzle data in ${file.name}." }
+                null
             }
 
         return grid
-    }
-
-    fun migrateOldSavedGridVersion() {
-        if (file.length() == 0L) {
-            return
-        }
-
-        logger.info { "Checking ${file.name} if migration is needed..." }
-
-        val fileData = file.readText(StandardCharsets.UTF_8)
-
-        val gridVersion =
-            enrichDecodingException(fileData) {
-                jsonIgnoringUnknownKeys.decodeFromString<SavedGridVersion>(fileData)
-            }
-
-        if (isCurrentGridVersion(gridVersion)) {
-            logger.info { "No migration needed." }
-            return
-        }
-
-        val migratedGrid = loadAndMigrate(gridVersion, fileData)
-
-        save(migratedGrid)
-        logger.info { "Finished migration of '${file.name}" }
     }
 
     private fun isCurrentGridVersion(gridVersion: SavedGridVersion): Boolean = gridVersion.version == 3
@@ -143,7 +132,7 @@ class SaveGame(
             }
 
             else -> {
-                error("Unknown version '${gridVersion.version}' of file '${file.name}'")
+                throw SerializationException("Unknown version '${gridVersion.version}' of file '${file.name}'")
             }
         }
     }

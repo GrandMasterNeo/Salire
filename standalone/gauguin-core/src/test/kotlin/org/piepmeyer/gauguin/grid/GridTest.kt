@@ -56,7 +56,7 @@ class GridTest :
             grid.getValidCellAt(1, 1).duplicatedInRowOrColumn shouldBe false
         }
 
-        test("correct and incorrect values in one row should lead to exactly 1 mistake") {
+        test("both entries in a duplicate pair conflict with the published row rule") {
             val grid = smallGrid()
 
             grid.getValidCellAt(0, 0).userValue = 2
@@ -64,7 +64,7 @@ class GridTest :
 
             logger.debug { grid }
 
-            grid.numberOfMistakes() shouldBe 1
+            grid.numberOfMistakes() shouldBe 2
         }
     })
 

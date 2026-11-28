@@ -96,11 +96,6 @@
     <string name="puzzle_solved_type_of_solution_first_game_solved">Vous venez de remporter votre première partie !</string>
     <string name="puzzle_solved_type_of_solution_best_time_of_kind_solved">Nouveau record de temps !</string>
     <string name="main_activity_application_bar_item_show_mistakes">Afficher les fautes</string>
-    <plurals name="game_info_popup_mistakes">
-        <item quantity="one">%d faute</item>
-        <item quantity="many">%d fautes</item>
-        <item quantity="other">%d fautes</item>
-    </plurals>
     <string name="statistics_puzzles_started">Casse-têtes démarrés</string>
     <string name="statistics_puzzles_solved">Casse-têtes résolus</string>
     <string name="dialog_delete_all_games_title">Supprimer toutes les parties ?</string>

@@ -30,7 +30,7 @@ class BalloonHintPopup(
     private val mistakes = game.grid.numberOfMistakes()
     private val text =
         resources.getQuantityString(
-            R.plurals.game_info_popup_mistakes,
+            R.plurals.game_info_popup_conflicts,
             mistakes,
             mistakes,
         )
@@ -77,10 +77,10 @@ class BalloonHintPopup(
             createBalloon(ContextThemeWrapper(context, R.style.BalloonHintPopupTheme)) {
                 iconDrawable =
                     if (mistakes == 0) {
-                        logger.info { "Found 0 mistakes ($mistakes) and will draw a checkbox" }
+                        logger.info { "Found no constraint conflicts ($mistakes) and will draw a checkbox" }
                         ResourcesCompat.getDrawable(resources, R.drawable.checkbox_marked_circle_outline, theme)
                     } else {
-                        logger.info { "Found at least one mistake ($mistakes) and will draw a alert icon" }
+                        logger.info { "Found at least one constraint conflict ($mistakes) and will draw a alert icon" }
                         ResourcesCompat.getDrawable(resources, R.drawable.alert_outline, theme)
                     }
                 text = this@BalloonHintPopup.text

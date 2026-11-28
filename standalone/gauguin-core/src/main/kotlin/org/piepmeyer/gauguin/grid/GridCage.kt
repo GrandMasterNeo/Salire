@@ -1,6 +1,7 @@
 package org.piepmeyer.gauguin.grid
 
 import org.piepmeyer.gauguin.creation.cage.GridCageType
+import org.piepmeyer.gauguin.math.CageArithmetic
 
 class GridCage(
     val id: Int,
@@ -12,78 +13,24 @@ class GridCage(
 
     var result = 0
 
-    private fun isAddMathsCorrect(): Boolean {
-        var total = 0
-        for (cell in cells) {
-            total += cell.userValue ?: return false
-        }
-        return total == result
-    }
+    val disclosedAction: GridCageAction?
+        get() = action.takeIf { showOperators || cells.size == 1 }
 
-    private fun isMultiplyMathsCorrect(): Boolean {
-        var total = 1
-        for (cell in cells) {
-            total *= cell.userValue ?: return false
-        }
-        return total == result
-    }
+    fun isDivideMathsCorrect(): Boolean = matchesUserValues(listOf(GridCageAction.ACTION_DIVIDE))
 
-    fun isDivideMathsCorrect(): Boolean {
-        if (cells.size != 2) {
-            return false
-        }
+    fun isMathsCorrect(): Boolean =
+        matchesUserValues(
+            when {
+                cells.size == 1 && action == GridCageAction.ACTION_SINGLE_ALL_POSSIBLES -> listOf(action)
+                cells.size == 1 -> listOf(GridCageAction.ACTION_NONE)
+                showOperators -> listOf(action)
+                else -> CageArithmetic.arithmeticOperators
+            },
+        )
 
-        val useValueOne = cells[0].userValue ?: return false
-        val useValueTwo = cells[1].userValue ?: return false
-
-        return if (result != 0) {
-            if (useValueOne > useValueTwo) {
-                useValueOne == useValueTwo * result
-            } else {
-                useValueTwo == useValueOne * result
-            }
-        } else {
-            (useValueOne == 0).xor(useValueTwo == 0)
-        }
-    }
-
-    private fun isSubtractMathsCorrect(): Boolean {
-        if (cells.size != 2) {
-            return false
-        }
-
-        val firstValue = cells[0].userValue ?: return false
-        val secondValue = cells[1].userValue ?: return false
-
-        return if (firstValue > secondValue) {
-            firstValue - secondValue == result
-        } else {
-            secondValue - firstValue == result
-        }
-    }
-
-    fun isMathsCorrect(): Boolean {
-        if (cells.size == 1) {
-            return if (action == GridCageAction.ACTION_NONE) {
-                cells[0].isUserValueCorrect
-            } else {
-                true
-            }
-        }
-        return if (showOperators) {
-            when (action) {
-                GridCageAction.ACTION_ADD -> isAddMathsCorrect()
-                GridCageAction.ACTION_MULTIPLY -> isMultiplyMathsCorrect()
-                GridCageAction.ACTION_DIVIDE -> isDivideMathsCorrect()
-                GridCageAction.ACTION_SUBTRACT -> isSubtractMathsCorrect()
-                GridCageAction.ACTION_NONE, GridCageAction.ACTION_SINGLE_ALL_POSSIBLES -> true
-            }
-        } else {
-            isAddMathsCorrect() ||
-                isMultiplyMathsCorrect() ||
-                isDivideMathsCorrect() ||
-                isSubtractMathsCorrect()
-        }
+    private fun matchesUserValues(operators: List<GridCageAction>): Boolean {
+        val values = cells.map { it.userValue ?: return false }.toIntArray()
+        return operators.any { CageArithmetic.matches(it, result, values) }
     }
 
     fun isUserMathCorrect(): Boolean =

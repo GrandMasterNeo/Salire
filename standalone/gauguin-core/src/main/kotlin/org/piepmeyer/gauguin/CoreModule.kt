@@ -36,13 +36,13 @@ class CoreModule(
                     get(),
                     get(),
                     get(),
+                    get(),
                 )
             }
             single {
                 val calculationService =
                     GridCalculationService(
                         initialGrid.variant,
-                        get(),
                         get(),
                         get(),
                     )

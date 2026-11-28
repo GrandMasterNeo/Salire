@@ -36,6 +36,13 @@ class GridCageResultCalculatorTest :
             }
         }
 
+        test("non-integral division does not generate a truncated clue") {
+            val cage = GridCage(0, true, GridCageAction.ACTION_DIVIDE, mockk())
+            cage.addCell(createCellWithValue(5))
+            cage.addCell(createCellWithValue(2))
+            shouldThrow<ArithmeticException> { GridCageResultCalculator(cage).calculateResultFromAction() }
+        }
+
         test("divide with 2 cells, cell sort a") {
             val cage = GridCage(0, true, GridCageAction.ACTION_DIVIDE, mockk())
 

@@ -1,28 +1,20 @@
 package org.piepmeyer.gauguin.calculation
 
-import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Semaphore
-import kotlinx.coroutines.sync.withPermit
-import org.koin.core.annotation.InjectedParam
-import org.koin.core.component.KoinComponent
 import org.piepmeyer.gauguin.DebugVariantService
 import org.piepmeyer.gauguin.creation.GridCalculatorFactory
 import org.piepmeyer.gauguin.difficulty.ensureDifficultyCalculated
 import org.piepmeyer.gauguin.difficulty.human.HumanDifficultyCalculatorFactory
-import org.piepmeyer.gauguin.game.save.SavedGamesService
 import org.piepmeyer.gauguin.grid.Grid
 import org.piepmeyer.gauguin.options.GameVariant
-
-private val logger = KotlinLogging.logger {}
 
 enum class GridCalculationState {
     CALCULATED,
@@ -30,22 +22,31 @@ enum class GridCalculationState {
 }
 
 class GridCalculationService(
-    var variant: GameVariant,
-    @InjectedParam private val savedGamesService: SavedGamesService,
-    @InjectedParam private val humanDifficultyFactory: HumanDifficultyCalculatorFactory,
-    @InjectedParam private val debugService: DebugVariantService,
+    variant: GameVariant,
+    private val humanDifficultyFactory: HumanDifficultyCalculatorFactory,
+    private val debugService: DebugVariantService,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
-) : KoinComponent {
-    private val fileNameNextGrid = "next-grid.json"
-
+    private val calculate: suspend (GameVariant) -> Grid = { GridCalculatorFactory().createCalculator(it).calculate() },
+) {
+    private val lock = Any()
+    private var activeVariant = variant
     private var currentGridJob: Job? = null
-    private var nextGrid: Grid? = null
     private var nextGridJob: Job? = null
-    private val nextGridSemaphore = Semaphore(1)
+    private var currentRequest = 0L
+    private var nextRequest = 0L
+    private var nextGrid: Grid? = null
+
+    var variant: GameVariant
+        get() = synchronized(lock) { activeVariant }
+        set(value) = synchronized(lock) {
+            if (activeVariant != value) {
+                stopCalculations()
+                activeVariant = value
+            }
+        }
 
     private val mutableCurrentGridState = MutableStateFlow(GridCalculationState.CALCULATED)
     private val mutableNextGridState = MutableStateFlow(GridCalculationState.CALCULATED)
-
     val currentGridState: StateFlow<GridCalculationState> = mutableCurrentGridState.asStateFlow()
     val nextGridState: StateFlow<GridCalculationState> = mutableNextGridState.asStateFlow()
 
@@ -53,123 +54,78 @@ class GridCalculationService(
         mutableNextGridState.value = GridCalculationState.CURRENTLY_CALCULATING
     }
 
-    suspend fun calculateCurrentGrid(
-        variant: GameVariant,
-        scope: CoroutineScope,
-        invokeAfterNewGridWasCreated: (Grid) -> Unit,
-    ) {
-        nextGridSemaphore.withPermit {
-            nextGrid = null
-        }
-        this.variant = variant
-        calculateCurrentGrid(scope, invokeAfterNewGridWasCreated)
-    }
-
-    private fun calculateCurrentGrid(
-        scope: CoroutineScope,
-        invokeAfterNewGridWasCreated: (Grid) -> Unit,
-    ) {
-        currentGridJob =
-            scope.launch(dispatcher) {
-                logger.info { "Calculating current grid of $variant" }
-                mutableCurrentGridState.value = GridCalculationState.CURRENTLY_CALCULATING
-
-                logger.info { "Calculating current grid via factory of $variant" }
-                val newGrid = GridCalculatorFactory().createCalculator(variant).calculate()
-                invokeAfterNewGridWasCreated.invoke(newGrid)
-                logger.info { "Finished calculating current grid via factory of $variant" }
-
-                mutableCurrentGridState.value = GridCalculationState.CALCULATED
-                logger.info { "Finished calculating current grid of $variant" }
+    fun calculateCurrentGrid(variant: GameVariant, scope: CoroutineScope, onCreated: (Grid) -> Unit) {
+        synchronized(lock) {
+            stopCalculations()
+            activeVariant = variant
+            val request = ++currentRequest
+            mutableCurrentGridState.value = GridCalculationState.CURRENTLY_CALCULATING
+            currentGridJob = scope.launch(dispatcher) {
+                try {
+                    val grid = calculate(variant)
+                    synchronized(lock) {
+                        ensureActive()
+                        if (request == currentRequest) onCreated(grid)
+                    }
+                } finally {
+                    synchronized(lock) {
+                        if (request == currentRequest) mutableCurrentGridState.value = GridCalculationState.CALCULATED
+                    }
+                }
             }
+        }
     }
 
     fun calculateNextGrid(scope: CoroutineScope) {
-        nextGridJob =
-            scope.launch(dispatcher) {
-                logger.info { "Calculating next grid of $variant" }
-                mutableNextGridState.value = GridCalculationState.CURRENTLY_CALCULATING
-
-                logger.info { "Calculating next grid via factory of $variant" }
-
-                val grid = GridCalculatorFactory().createCalculator(variant).calculate()
-
-                logger.info { "Calculating difficulty of next grid" }
-                grid.ensureDifficultyCalculated()
-
-                if (debugService.isDebuggable()) {
-                    humanDifficultyFactory.createCalculator(grid).ensureDifficultyCalculated()
+        synchronized(lock) {
+            val request = ++nextRequest
+            nextGridJob?.cancel()
+            nextGrid = null
+            val requestedVariant = activeVariant
+            mutableNextGridState.value = GridCalculationState.CURRENTLY_CALCULATING
+            nextGridJob = scope.launch(dispatcher) {
+                try {
+                    val grid = calculate(requestedVariant)
+                    ensureActive()
+                    grid.ensureDifficultyCalculated()
+                    if (debugService.isDebuggable()) humanDifficultyFactory.createCalculator(grid).ensureDifficultyCalculated()
+                    synchronized(lock) {
+                        ensureActive()
+                        if (request == nextRequest) nextGrid = grid
+                    }
+                } finally {
+                    synchronized(lock) {
+                        if (request == nextRequest) mutableNextGridState.value = GridCalculationState.CALCULATED
+                    }
                 }
-
-                nextGridSemaphore.withPermit {
-                    nextGrid = grid
-
-                    saveNextGrid()
-                }
-
-                logger.info { "Finished calculating next grid via factory of $variant" }
-                mutableNextGridState.value = GridCalculationState.CALCULATED
-                logger.info { "Finished calculating next grid of $variant" }
-            }
-    }
-
-    private fun saveNextGrid() {
-        logger.info { "Saving next grid." }
-        savedGamesService.saveGrid(nextGrid!!, fileNameNextGrid)
-    }
-
-    suspend fun loadNextGrid() {
-        val loadedGrid = savedGamesService.loadGrid(fileNameNextGrid)
-
-        nextGridSemaphore.withPermit {
-            if (nextGrid != null) {
-                return@withPermit
-            }
-
-            loadedGrid?.let {
-                logger.info { "Found stored next grid." }
-
-                nextGrid = it
             }
         }
     }
 
-    fun hasCalculatedNextGrid(variantParam: GameVariant): Boolean = nextGrid != null && variantParam == variant
+    fun peekNextGrid(variant: GameVariant): Grid? = synchronized(lock) { nextGrid?.takeIf { it.variant == variant } }
 
-    suspend fun getNextGrid(): Grid {
-        nextGridSemaphore.withPermit {
-            return nextGrid!!
-        }
+    fun consumeNextGrid(variant: GameVariant): Grid? = synchronized(lock) {
+        peekNextGrid(variant)?.also { nextGrid = null }
     }
 
-    suspend fun consumeNextGridIfMatching(gridToBeConsumed: Grid) {
-        nextGridSemaphore.withPermit {
-            if (nextGrid == gridToBeConsumed) {
-                clearNextGrid()
-            }
+    fun consumeNextGridIfMatching(gridToBeConsumed: Grid) {
+        synchronized(lock) {
+            if (nextGrid?.puzzleId == gridToBeConsumed.puzzleId) nextGrid = null
         }
-    }
-
-    suspend fun consumeNextGrid(): Grid {
-        nextGridSemaphore.withPermit {
-            val grid = nextGrid!!
-
-            clearNextGrid()
-
-            return grid
-        }
-    }
-
-    private fun clearNextGrid() {
-        nextGrid = null
-
-        logger.info { "Deleting stored next grid." }
-        savedGamesService.deleteGame(fileNameNextGrid)
     }
 
     fun stopCalculations() {
-        currentGridJob?.cancel(message = "Grid changed.")
-        nextGridJob?.cancel(message = "Grid changed.")
+        synchronized(lock) {
+            currentRequest++
+            nextRequest++
+            currentGridJob?.cancel()
+            nextGridJob?.cancel()
+            currentGridJob = null
+            nextGridJob = null
+            nextGrid = null
+            mutableCurrentGridState.value = GridCalculationState.CALCULATED
+            mutableNextGridState.value = GridCalculationState.CALCULATED
+        }
     }
 
     fun setCurrentGridCalculatingForTest() {

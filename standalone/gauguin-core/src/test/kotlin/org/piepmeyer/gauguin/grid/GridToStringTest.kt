@@ -8,7 +8,7 @@ import org.piepmeyer.gauguin.creation.cage.GridCageType
 class GridToStringTest :
     FunSpec({
 
-        test("print 3x3 grid") {
+        test("print player entries and clues without disclosing the stored answer") {
             val grid =
                 GridBuilder(3)
                     .addCageSubtract(1, GridCageType.DOUBLE_VERTICAL)
@@ -25,9 +25,9 @@ class GridToStringTest :
             val expectedString =
                 """
                 Grid:
-                |  -  - |  3  1 |  -  - |
-                |  -  - |  -  - |  -  - |
-                |  -  - |  -  - |  -  - |
+                |  - |  3 |  - |
+                |  - |  - |  - |
+                |  - |  - |  - |
 
 
                 [48;5;229m    1-  0    [][0m [48;5;194m    3x  1     3[0m [48;5;194m        1    [][0m 

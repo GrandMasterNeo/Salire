@@ -4,32 +4,9 @@ class GridPossibleSolutionLogic(
     private val grid: Grid,
 ) : GridSolutionLogic {
     override fun isValidSolution(): Boolean =
-        grid.cells.all { cell ->
-            when {
-                cell.isUserValueSet -> {
-                    cell.isUserValueCorrect
-                }
-
-                cell.possibles.size == 1 -> {
-                    cell.possibles.first() == cell.value
-                }
-
-                cell.possibles.isEmpty() -> {
-                    (
-                        grid.eachRowContainsEachPossibleValue() &&
-                            grid.getCellsAtSameRow(cell).all { it.isUserValueSet }
-                    ) ||
-                        (
-                            grid.eachColumnContainsEachPossibleValue() &&
-                                grid.getCellsAtSameColumn(cell).all { it.isUserValueSet }
-                        )
-                }
-
-                else -> {
-                    false
-                }
-            }
-        }
+        grid.isCompleteAssignment(grid.cells.map { cell ->
+            cell.userValue ?: cell.possibles.singleOrNull() ?: if (cell.possibles.isEmpty()) userValueFromFilledRowOrColumn(cell) else null
+        })
 
     override fun isSolutionCheckable(): Boolean =
         grid.cells.all { cell ->
@@ -83,7 +60,7 @@ class GridPossibleSolutionLogic(
                 val possiblesLeftOver =
                     grid.variant.possibleDigits - otherCells.map { it.userValue!! }.toSet()
 
-                return possiblesLeftOver.first()
+                return possiblesLeftOver.singleOrNull()
             }
         }
 

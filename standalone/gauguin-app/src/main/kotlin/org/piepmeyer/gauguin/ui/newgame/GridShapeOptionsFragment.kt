@@ -158,7 +158,6 @@ class GridShapeOptionsFragment :
             when (gridPreview) {
                 is GridPreviewState.GridPreviewNoGridAvailableYet -> null
                 is GridPreviewState.GridPreviewStillCalculatingWithoutPreview -> null
-                is GridPreviewState.GridPreviewStillCalculatingWithPreview -> gridPreview.previewGrid
                 is GridPreviewState.GridPreviewCalculated -> gridPreview.grid
             }
 

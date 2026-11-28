@@ -161,12 +161,6 @@
     <string name="main_activity_application_bar_item_current_game_saved">Гра успішно збережена.</string>
     <string name="load_game_screen_title">Завантажити гру</string>
     <string name="load_game_screen_action_load">Завантажити</string>
-    <plurals name="game_info_popup_mistakes">
-        <item quantity="one">%d помилка</item>
-        <item quantity="few">%d помилки</item>
-        <item quantity="many">%d помилок</item>
-        <item quantity="other">%d помилок</item>
-    </plurals>
     <string name="statistics_puzzles_solved_current_streak">Поточна серія</string>
     <string name="statistics_puzzles_longest_streak">Найдовша серія</string>
     <string name="statistics_diagram_streaks">Серії</string>
