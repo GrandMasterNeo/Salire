@@ -3,6 +3,7 @@ package org.piepmeyer.gauguin.difficulty.human
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+import org.piepmeyer.gauguin.creation.fixtureSolution
 import org.piepmeyer.gauguin.creation.MergingCageGridCalculator
 import org.piepmeyer.gauguin.creation.RandomPossibleDigitsShuffler
 import org.piepmeyer.gauguin.creation.SeedRandomizerMock
@@ -54,8 +55,9 @@ class MergingGeneratorComparisonTest :
                 grid.cages.flatMap { it.cells }.map { it.cellNumber }.sorted() shouldBe
                     grid.cells.map { it.cellNumber }.sorted()
             }
+            val solution = grid.fixtureSolution()
             withClue("hidden solution is in the permitted digits") {
-                grid.cells.all { it.value in variant.possibleDigits } shouldBe true
+                grid.cells.all { solution[it.cellNumber] in variant.possibleDigits } shouldBe true
             }
             val classification = GameDifficultyRater().difficulty(grid)
 
@@ -76,10 +78,10 @@ class MergingGeneratorComparisonTest :
             }
             val solved = result!!
             withClue("no incorrect placement in merged puzzle") {
-                working.cells.count { it.isUserValueSet && it.userValue != it.value } shouldBe 0
+                working.cells.count { it.isUserValueSet && it.userValue != solution[it.cellNumber] } shouldBe 0
             }
             withClue("no actual solution candidate erased in merged puzzle") {
-                working.cells.count { !it.isUserValueSet && it.value !in it.possibles } shouldBe 0
+                working.cells.count { !it.isUserValueSet && solution[it.cellNumber] !in it.possibles } shouldBe 0
             }
 
             println(

@@ -5,6 +5,7 @@ import io.kotest.matchers.shouldBe
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.dsl.module
+import org.piepmeyer.gauguin.creation.fixtureSolution
 import org.piepmeyer.gauguin.creation.RandomCageGridCalculator
 import org.piepmeyer.gauguin.creation.RandomPossibleDigitsShuffler
 import org.piepmeyer.gauguin.creation.SeedRandomizerMock
@@ -57,6 +58,7 @@ class BeginnerGateBenchmarkTest : FunSpec({
                     generationNs += generateNs
                     attempts++
                     rater.difficulty(grid!!) shouldBe DifficultySetting.REFINEMENT
+                    val solution = grid!!.fixtureSolution()
                     val working = grid!!.copyWithEmptyUserValues()
                     val solver = HumanSolver(working, validate = true, avoidNishio = true)
                     solver.prepareGrid()
@@ -67,10 +69,10 @@ class BeginnerGateBenchmarkTest : FunSpec({
                     solverNs += solveNs
                     seedSolverNs += solveNs
                     working.cells.count {
-                        it.isUserValueSet && it.userValue != it.value
+                        it.isUserValueSet && it.userValue != solution[it.cellNumber]
                     } shouldBe 0
                     working.cells.count {
-                        !it.isUserValueSet && it.value !in it.possibles
+                        !it.isUserValueSet && solution[it.cellNumber] !in it.possibles
                     } shouldBe 0
                     if (solved!!.success) {
                         working.isSolved() shouldBe true

@@ -3,6 +3,7 @@ package org.piepmeyer.gauguin.difficulty.human
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+import org.piepmeyer.gauguin.creation.fixtureSolution
 import org.piepmeyer.gauguin.creation.MergingCageGridCalculator
 import org.piepmeyer.gauguin.creation.RandomPossibleDigitsShuffler
 import org.piepmeyer.gauguin.creation.SeedRandomizerMock
@@ -41,8 +42,9 @@ class HumanLogicDifficultyMatrixTest :
                     RandomPossibleDigitsShuffler(randomizer.random),
                 ).calculate()
 
+            val solution = grid.fixtureSolution()
             withClue("generated grid has valid stored solutions, size $size") {
-                grid.cells.all { it.value in variant.possibleDigits } shouldBe true
+                grid.cells.all { solution[it.cellNumber] in variant.possibleDigits } shouldBe true
                 grid.cages.flatMap { it.cells }.map { it.cellNumber }.sorted() shouldBe
                     grid.cells.map { it.cellNumber }.sorted()
             }
@@ -58,9 +60,9 @@ class HumanLogicDifficultyMatrixTest :
                 val result = humanSolver.solveAndCalculateDifficulty(avoidReveal = true)
 
                 val incorrectPlacements =
-                    work.cells.filter { it.isUserValueSet && it.userValue != it.value }
+                    work.cells.filter { it.isUserValueSet && it.userValue != solution[it.cellNumber] }
                 val lostSolutionCandidates =
-                    work.cells.filter { !it.isUserValueSet && it.value !in it.possibles }
+                    work.cells.filter { !it.isUserValueSet && solution[it.cellNumber] !in it.possibles }
 
                 println(
                     "LOGIC_MATRIX_RESULT size=$size seed=$seed requested=DISCOVERY " +

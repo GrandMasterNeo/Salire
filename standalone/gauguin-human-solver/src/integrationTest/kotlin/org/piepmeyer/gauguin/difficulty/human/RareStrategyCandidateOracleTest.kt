@@ -101,8 +101,8 @@ class RareStrategyCandidateOracleTest :
                                 "seed=$puzzleSeed variation=$variation strategy=${strategy.name}",
                         ) {
                             work.cells.all {
-                                it.isUserValueSet && it.userValue == it.value ||
-                                    !it.isUserValueSet && it.value in it.possibles
+                                it.isUserValueSet && it.userValue == witness[it.cellNumber] ||
+                                    !it.isUserValueSet && witness[it.cellNumber] in it.possibles
                             } shouldBe true
                         }
 
@@ -125,13 +125,13 @@ class RareStrategyCandidateOracleTest :
                             "invalid number size=$size seed=$puzzleSeed variation=$variation " +
                                 "strategy=${strategy.name}",
                         ) {
-                            work.cells.count { it.isUserValueSet && it.userValue != it.value } shouldBe 0
+                            work.cells.count { it.isUserValueSet && it.userValue != witness[it.cellNumber] } shouldBe 0
                         }
                         withClue(
                             "true value removed size=$size seed=$puzzleSeed variation=$variation " +
                                 "strategy=${strategy.name}",
                         ) {
-                            work.cells.count { !it.isUserValueSet && it.value !in it.possibles } shouldBe 0
+                            work.cells.count { !it.isUserValueSet && witness[it.cellNumber] !in it.possibles } shouldBe 0
                         }
 
                         when (result) {

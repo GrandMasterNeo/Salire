@@ -4,6 +4,7 @@ import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import org.piepmeyer.gauguin.creation.cage.GridCageType
+import org.piepmeyer.gauguin.creation.fixtureSolution
 import org.piepmeyer.gauguin.grid.Grid
 import org.piepmeyer.gauguin.grid.GridCage
 import org.piepmeyer.gauguin.grid.GridCageAction
@@ -76,6 +77,9 @@ class EnumeratedSolutionSoundnessTest :
         }
 
         test("every strategy preserves all feasible solutions in 4x4 enumerated model") {
+            val reference = puzzle().fixtureSolution()
+            allSolutions.any { it.toList() == reference } shouldBe true
+
             var tested = 0
             var validCompletionComparisons = 0
             val fired = mutableMapOf<String, Int>()

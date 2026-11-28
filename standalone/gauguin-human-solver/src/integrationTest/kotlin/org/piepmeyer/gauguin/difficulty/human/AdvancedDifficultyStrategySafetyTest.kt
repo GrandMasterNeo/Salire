@@ -6,6 +6,7 @@ import io.kotest.matchers.shouldBe
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.dsl.module
+import org.piepmeyer.gauguin.creation.fixtureSolution
 import org.piepmeyer.gauguin.creation.RandomCageGridCalculator
 import org.piepmeyer.gauguin.creation.RandomPossibleDigitsShuffler
 import org.piepmeyer.gauguin.creation.SeedRandomizerMock
@@ -89,6 +90,7 @@ class AdvancedDifficultyStrategySafetyTest :
                             MathDokuDLX(puzzle).solve(DLX.SolveType.MULTIPLE) shouldBe 1
                         }
                         println("ADVANCED_UNIQUENESS size=$size level=$level seed=$seed solutions=1")
+                        val solution = puzzle.fixtureSolution()
                         val grid: Grid = puzzle.copyWithEmptyUserValues()
                         grid.cells.forEach {
                             it.possibles = variant.possibleDigits
@@ -128,7 +130,7 @@ class AdvancedDifficultyStrategySafetyTest :
                                     "wrong placement size=$size level=$level seed=$seed " +
                                         "strategy=${strategy.name} step=$steps",
                                 ) {
-                                    grid.cells.count { it.isUserValueSet && it.userValue != it.value } shouldBe 0
+                                    grid.cells.count { it.isUserValueSet && it.userValue != solution[it.cellNumber] } shouldBe 0
                                 }
 
                                 withClue(
@@ -136,7 +138,7 @@ class AdvancedDifficultyStrategySafetyTest :
                                         "seed=$seed strategy=${strategy.name} step=$steps",
                                 ) {
                                     grid.cells.count {
-                                        !it.isUserValueSet && it.value !in it.possibles
+                                        !it.isUserValueSet && solution[it.cellNumber] !in it.possibles
                                     } shouldBe 0
                                 }
 
@@ -190,12 +192,10 @@ class AdvancedDifficultyStrategySafetyTest :
                                 "${cage.id}:${cage.result}:${cage.action}:" +
                                     cage.cells.map { it.cellNumber }.sorted().joinToString(",")
                             }
-                            val solution = puzzle.cells.chunked(10).joinToString("/") { row ->
-                                row.joinToString(",") { it.value.toString() }
-                            }
+                            val formattedSolution = solution.chunked(10).joinToString("/") { it.joinToString(",") }
                             println("VERIFIED_PUZZLE size=10 level=UNIFICATION seed=0 uniqueness=1 deductionSolved=true")
                             println("VERIFIED_CAGES $cageLayout")
-                            println("VERIFIED_SOLUTION $solution")
+                            println("VERIFIED_SOLUTION $formattedSolution")
                         }
                         println(
                             "ADVANCED_CASE size=$size level=$level seed=$seed " +

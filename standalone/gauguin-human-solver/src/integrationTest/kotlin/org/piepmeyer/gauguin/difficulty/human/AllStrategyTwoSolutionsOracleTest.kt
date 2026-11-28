@@ -22,7 +22,7 @@ import kotlin.random.Random
  * solutions in *every* starting candidate state.
  *
  * No deduction may remove A OR B, regardless of which solution happens to be
- * stored in GridCell.value. Earlier tests protected only that stored value.
+ * used by earlier single-witness tests.
  *
  * These tests expose unsound deductions, but passing does not prove general
  * mathematical correctness or measure strategy usefulness.
@@ -49,7 +49,6 @@ class AllStrategyTwoSolutionsOracleTest :
         fun buildGrid(): Grid {
             val variant = GameVariant(GridSize(4, 4), GameOptionsVariant.createClassic())
             val grid = Grid(variant)
-            grid.cells.forEach { it.value = a(it.row, it.column) }
             for (row in 0 until 4) {
                 val cage = GridCage.createWithCells(
                     row,

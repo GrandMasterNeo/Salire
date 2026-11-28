@@ -6,6 +6,7 @@ import io.kotest.matchers.shouldBe
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.dsl.module
+import org.piepmeyer.gauguin.creation.fixtureSolution
 import org.piepmeyer.gauguin.creation.RandomCageGridCalculator
 import org.piepmeyer.gauguin.creation.RandomPossibleDigitsShuffler
 import org.piepmeyer.gauguin.creation.SeedRandomizerMock
@@ -66,6 +67,7 @@ class DefaultDifficultySweepTest :
                         }
 
                         for (avoidNishio in listOf(true, false)) {
+                            val solution = grid.fixtureSolution()
                             val working = grid.copyWithEmptyUserValues()
                             val solver = HumanSolver(working, validate = true, avoidNishio = avoidNishio)
                             solver.prepareGrid()
@@ -73,10 +75,10 @@ class DefaultDifficultySweepTest :
                             // Never reveal stored solution values as a way to finish.
                             val solved = solver.solveAndCalculateDifficulty(avoidReveal = true)
                             val incorrect = working.cells.count {
-                                it.isUserValueSet && it.userValue != it.value
+                                it.isUserValueSet && it.userValue != solution[it.cellNumber]
                             }
                             val trueCandidateLost = working.cells.count {
-                                !it.isUserValueSet && it.value !in it.possibles
+                                !it.isUserValueSet && solution[it.cellNumber] !in it.possibles
                             }
 
                             withClue("incorrect placement size=$size level=$level seed=$seed avoidNishio=$avoidNishio") {

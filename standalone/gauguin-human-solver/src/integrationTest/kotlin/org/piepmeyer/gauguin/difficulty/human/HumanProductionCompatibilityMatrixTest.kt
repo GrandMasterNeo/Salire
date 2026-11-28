@@ -4,6 +4,7 @@ import io.kotest.core.spec.style.FunSpec
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.dsl.module
+import org.piepmeyer.gauguin.creation.fixtureSolution
 import org.piepmeyer.gauguin.creation.RandomCageGridCalculator
 import org.piepmeyer.gauguin.creation.RandomPossibleDigitsShuffler
 import org.piepmeyer.gauguin.creation.SeedRandomizerMock
@@ -35,12 +36,13 @@ class HumanProductionCompatibilityMatrixTest : FunSpec({
             ).calculate()
             val actual = GameDifficultyRater().difficulty(grid)
             check(actual == level) { "Difficulty mismatch expected=$level actual=$actual" }
+            val solution = grid.fixtureSolution()
             val work = grid.copyWithEmptyUserValues()
             val solver = HumanSolver(work, validate = true, avoidNishio = true)
             solver.prepareGrid()
             val result = solver.solveAndCalculateDifficulty(avoidReveal = true)
-            val incorrect = work.cells.count { it.isUserValueSet && it.userValue != it.value }
-            val lost = work.cells.count { !it.isUserValueSet && it.value !in it.possibles }
+            val incorrect = work.cells.count { it.isUserValueSet && it.userValue != solution[it.cellNumber] }
+            val lost = work.cells.count { !it.isUserValueSet && solution[it.cellNumber] !in it.possibles }
             val solved = work.isSolved()
             println("HUMAN_COMPAT size=$size difficulty=$level seed=$seed solved=$solved success=${result.success} usedNishio=${result.usedNishio} incorrect=$incorrect lostTrueCandidates=$lost filled=${work.cells.count { it.isUserValueSet }}/${work.cells.size} score=${result.difficulty}")
             check(incorrect == 0) { "Incorrect placement: $incorrect" }

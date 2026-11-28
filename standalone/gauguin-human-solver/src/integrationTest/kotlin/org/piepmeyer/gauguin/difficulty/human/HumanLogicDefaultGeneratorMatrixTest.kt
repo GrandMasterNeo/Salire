@@ -6,6 +6,7 @@ import io.kotest.matchers.shouldBe
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.dsl.module
+import org.piepmeyer.gauguin.creation.fixtureSolution
 import org.piepmeyer.gauguin.creation.RandomCageGridCalculator
 import org.piepmeyer.gauguin.creation.RandomPossibleDigitsShuffler
 import org.piepmeyer.gauguin.creation.SeedRandomizerMock
@@ -53,8 +54,9 @@ class HumanLogicDefaultGeneratorMatrixTest :
                 withClue("default generator should honor a supported Discovery choice") {
                     assignedDifficulty shouldBe DifficultySetting.DISCOVERY
                 }
+                val solution = grid.fixtureSolution()
                 withClue("generated board has a complete, valid solution") {
-                    grid.cells.all { it.value in variant.possibleDigits } shouldBe true
+                    grid.cells.all { solution[it.cellNumber] in variant.possibleDigits } shouldBe true
                     grid.cages.flatMap { it.cells }.map { it.cellNumber }.sorted() shouldBe
                         grid.cells.map { it.cellNumber }.sorted()
                 }
@@ -66,9 +68,9 @@ class HumanLogicDefaultGeneratorMatrixTest :
 
                     val result = humanSolver.solveAndCalculateDifficulty(avoidReveal = true)
                     val incorrectPlacements =
-                        work.cells.filter { it.isUserValueSet && it.userValue != it.value }
+                        work.cells.filter { it.isUserValueSet && it.userValue != solution[it.cellNumber] }
                     val lostTrueCandidates =
-                        work.cells.filter { !it.isUserValueSet && it.value !in it.possibles }
+                        work.cells.filter { !it.isUserValueSet && solution[it.cellNumber] !in it.possibles }
 
                     println(
                         "DEFAULT_MATRIX_RESULT size=$size seed=$seed requested=DISCOVERY " +

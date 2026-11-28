@@ -6,6 +6,7 @@ import io.kotest.matchers.shouldBe
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.dsl.module
+import org.piepmeyer.gauguin.creation.fixtureSolution
 import org.piepmeyer.gauguin.creation.RandomCageGridCalculator
 import org.piepmeyer.gauguin.creation.RandomPossibleDigitsShuffler
 import org.piepmeyer.gauguin.creation.SeedRandomizerMock
@@ -76,6 +77,7 @@ class StalledPuzzleDiagnosisTest :
                     val rater = GameDifficultyRater()
 
                     fun evaluate(grid: Grid, tag: String): Boolean {
+                        val solution = grid.fixtureSolution()
                         withClue("rating for $tag") {
                             rater.difficulty(grid) shouldBe case.level
                         }
@@ -104,22 +106,22 @@ class StalledPuzzleDiagnosisTest :
 
                         for (work in listOf(noTrialGrid, fullGrid)) {
                             withClue("no incorrect placements for $tag") {
-                                work.cells.count { it.isUserValueSet && it.userValue != it.value } shouldBe 0
+                                work.cells.count { it.isUserValueSet && it.userValue != solution[it.cellNumber] } shouldBe 0
                             }
                             withClue("preserve every true candidate for $tag") {
-                                work.cells.count { !it.isUserValueSet && it.value !in it.possibles } shouldBe 0
+                                work.cells.count { !it.isUserValueSet && solution[it.cellNumber] !in it.possibles } shouldBe 0
                             }
                         }
 
                         // A solver success flag is not sufficient evidence of a completed
                         // correct puzzle. Verify both modes independently against every
-                        // stored solution value, without using that value to make deductions.
+                        // fixture solution value, without using that value to make deductions.
                         for ((mode, work, outcome) in listOf(
                             Triple("deduction-only", noTrialGrid, withoutTrial),
                             Triple("trial-enabled", fullGrid, result),
                         )) {
                             val completeAndCorrect = work.cells.all {
-                                it.isUserValueSet && it.userValue == it.value
+                                it.isUserValueSet && it.userValue == solution[it.cellNumber]
                             }
                             withClue("solver success must match complete correct grid: $mode $tag") {
                                 outcome.success shouldBe completeAndCorrect
@@ -159,8 +161,8 @@ class StalledPuzzleDiagnosisTest :
                                 }
                                 val afterFilled = probe.cells.count { it.isUserValueSet }
                                 val afterCandidates = probe.cells.filter { !it.isUserValueSet }.sumOf { it.possibles.size }
-                                val incorrect = probe.cells.count { it.isUserValueSet && it.userValue != it.value }
-                                val trueCandidatesLost = probe.cells.count { !it.isUserValueSet && it.value !in it.possibles }
+                                val incorrect = probe.cells.count { it.isUserValueSet && it.userValue != solution[it.cellNumber] }
+                                val trueCandidatesLost = probe.cells.count { !it.isUserValueSet && solution[it.cellNumber] !in it.possibles }
                                 println(
                                     "STALL_STRATEGY_FRONTIER board=${case.size} level=${case.level} seed=${case.seed} " +
                                         "strategy=${strategy.name} nishio=${strategy.isNishio} " +
@@ -292,7 +294,7 @@ class StalledPuzzleDiagnosisTest :
                         // Hard stall fail this diagnostic test: it is evidence to investigate.
                         val deductionOnlyCompliant = withoutTrial.success &&
                             noTrialGrid.cells.all { it.isUserValueSet } &&
-                            noTrialGrid.cells.none { it.userValue != it.value }
+                            noTrialGrid.cells.none { it.userValue != solution[it.cellNumber] }
                         println(
                             "STALL_DEDUCTION_COMPLIANCE tag=$tag board=${case.size} level=${case.level} " +
                                 "seed=${case.seed} requiredForAllLevels=true " +

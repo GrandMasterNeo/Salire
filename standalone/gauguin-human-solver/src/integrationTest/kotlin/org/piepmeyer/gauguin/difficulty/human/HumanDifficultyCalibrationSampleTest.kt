@@ -4,6 +4,7 @@ import io.kotest.core.spec.style.FunSpec
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.dsl.module
+import org.piepmeyer.gauguin.creation.fixtureSolution
 import org.piepmeyer.gauguin.difficulty.GameDifficultyRatingService
 import org.piepmeyer.gauguin.creation.GridCreator
 import org.piepmeyer.gauguin.creation.RandomPossibleDigitsShuffler
@@ -79,6 +80,7 @@ class HumanDifficultyCalibrationSampleTest : FunSpec({
             }
             unique[level] = (unique[level] ?: 0) + 1
             val humanStart = System.nanoTime()
+            val solution = grid.fixtureSolution()
             val work = grid.copyWithEmptyUserValues()
             val solver = HumanSolver(work, validate = true, avoidNishio = true)
             solver.prepareGrid()
@@ -89,7 +91,7 @@ class HumanDifficultyCalibrationSampleTest : FunSpec({
             val fraction = filled.toDouble() / work.cells.size
             progress.getOrPut(level) { mutableListOf() }.add(fraction)
             humanScores.getOrPut(level) { mutableListOf() }.add(result.difficulty)
-            val compliant = result.success && filled == work.cells.size && work.cells.none { it.userValue != it.value }
+            val compliant = result.success && filled == work.cells.size && work.cells.none { it.userValue != solution[it.cellNumber] }
             if (compliant) solved[level] = (solved[level] ?: 0) + 1
             println("CAL_CASE size=$size seed=$seed index=$attempted classical=$level score=${grid.ensureDifficultyCalculated()} solutions=1 filled=$filled total=${work.cells.size} progress=$fraction humanScore=${result.difficulty} deductionOnly=$compliant")
         }
