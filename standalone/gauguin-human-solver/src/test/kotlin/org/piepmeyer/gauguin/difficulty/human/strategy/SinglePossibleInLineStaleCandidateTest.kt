@@ -40,6 +40,6 @@ class SinglePossibleInLineStaleCandidateTest :
             (result is HumanSolverStrategyResult.NothingChanged) shouldBe true
             stale.userValue shouldBe null
             alreadyPlaced.userValue shouldBe 1
-            grid.cells.count { it.isUserValueSet && it.userValue != it.value } shouldBe 0
+            grid.cells.map { it.userValue } shouldBe (listOf(1) + List(15) { null })
         }
     })

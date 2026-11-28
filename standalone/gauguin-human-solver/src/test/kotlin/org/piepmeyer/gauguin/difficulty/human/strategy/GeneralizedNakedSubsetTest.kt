@@ -55,8 +55,9 @@ class GeneralizedNakedSubsetTest : FunSpec({
             repeat(30) { variation ->
                 val board = grid(size)
                 val random = Random(size * 1000 + variation)
+                val solution = board.cells.map { ((it.row + it.column + variation) % size) + 1 }
                 board.cells.forEach { cell ->
-                    val witness = ((cell.row + cell.column + variation) % size) + 1
+                    val witness = solution[cell.cellNumber]
                     cell.possibles = (1..size).filter { digit ->
                         digit == witness || random.nextBoolean()
                     }.toSet()
@@ -70,7 +71,7 @@ class GeneralizedNakedSubsetTest : FunSpec({
                         }
                         is HumanSolverStrategyResult.NothingChanged -> return@repeat
                     }
-                    board.cells.all { it.value in it.possibles } shouldBe true
+                    board.cells.all { solution[it.cellNumber] in it.possibles } shouldBe true
                 }
             }
         }

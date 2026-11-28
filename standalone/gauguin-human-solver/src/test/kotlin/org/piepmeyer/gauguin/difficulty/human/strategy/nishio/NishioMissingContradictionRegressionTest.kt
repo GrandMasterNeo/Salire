@@ -62,7 +62,7 @@ class NishioMissingContradictionRegressionTest :
             grid.getValidCellAt(0, 1).possibles = setOf(2, 3)
 
             // The known true 2,3 cage values remain possible.
-            grid.cells.all { it.value in it.possibles } shouldBe true
+            grid.cells.all { (it.row + it.column + 1) % grid.variant.width + 1 in it.possibles } shouldBe true
             val cache = HumanSolverCacheImpl.createValidatedCache(grid)
             val core = NishioCore(
                 grid, PossiblesCacheByCageNumber(grid, cache),
@@ -83,7 +83,7 @@ class NishioMissingContradictionRegressionTest :
             }
 
             // Real Latin square stays feasible before the assumption: 0,0=2.
-            grid.cells.all { it.value in it.possibles } shouldBe true
+            grid.cells.all { (it.row + it.column + 1) % grid.variant.width + 1 in it.possibles } shouldBe true
             val cache = HumanSolverCacheImpl.createValidatedCache(grid)
             val core = NishioCore(
                 grid, PossiblesCacheByCageNumber(grid, cache),

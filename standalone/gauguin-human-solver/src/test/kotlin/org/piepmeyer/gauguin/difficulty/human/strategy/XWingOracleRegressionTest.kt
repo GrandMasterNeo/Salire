@@ -23,6 +23,7 @@ class XWingOracleRegressionTest :
             test("XWing preserves a valid solution, row-pair mode=$samePairOnRows") {
                 val variant = GameVariant(GridSize(4, 4), GameOptionsVariant.createClassic())
                 val grid = Grid(variant)
+                val solution = grid.cells.map { (it.row + it.column) % 4 + 1 }
                 grid.cells.forEach { cell ->
                     cell.possibles = variant.possibleDigits
                 }
@@ -43,7 +44,7 @@ class XWingOracleRegressionTest :
                     bottomLeft.possibles = setOf(1, 2)
                 }
 
-                grid.cells.all { it.value in it.possibles } shouldBe true
+                grid.cells.all { solution[it.cellNumber] in it.possibles } shouldBe true
 
                 val before = grid.cells.map { it.possibles.toSet() }
                 // The targeted strategy does not use the cage combination cache.
@@ -61,8 +62,8 @@ class XWingOracleRegressionTest :
 
                 // All 16 cells still allow their true value; every removal
                 // is therefore consistent with the known complete solution.
-                grid.cells.all { it.value in it.possibles } shouldBe true
-                grid.cells.none { it.isUserValueSet && it.userValue != it.value } shouldBe true
+                grid.cells.all { solution[it.cellNumber] in it.possibles } shouldBe true
+                grid.cells.none { it.isUserValueSet && it.userValue != solution[it.cellNumber] } shouldBe true
             }
         }
     })
