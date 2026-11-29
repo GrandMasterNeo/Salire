@@ -31,7 +31,7 @@ class PositiveProofVerifier {
             state.checkConsistency()
             ProofReplayResult(DeductionStatus.VerifiedPrefix, 1)
         } catch (interrupted: DeductionInterrupted) {
-            ProofReplayResult(interrupted.status, 0, interrupted.message)
+            ProofReplayResult(interrupted.status, 0, interrupted.message, interrupted.limitReached)
         }
     }
 
@@ -59,7 +59,7 @@ class PositiveProofVerifier {
             val status = if (state.isDeduced()) DeductionStatus.Deduced else DeductionStatus.VerifiedPrefix
             ProofReplayResult(status, verified)
         } catch (interrupted: DeductionInterrupted) {
-            ProofReplayResult(interrupted.status, verified, interrupted.message)
+            ProofReplayResult(interrupted.status, verified, interrupted.message, interrupted.limitReached)
         }
     }
 }
@@ -242,7 +242,9 @@ class ProofSession private constructor(
 
     private fun commit(witness: DeductionWitness) {
         budget.check()
-        if (steps >= budget.limits.maxSteps) throw DeductionInterrupted(DeductionStatus.Inconclusive, "Proof step budget exhausted")
+        if (steps >= budget.limits.maxSteps) {
+            throw DeductionInterrupted(DeductionStatus.Inconclusive, "Proof step budget exhausted", limitReached = true)
+        }
         for ((cell, after) in witness.domainsAfter) {
             domains[cell] = after
             lastChange[cell] = steps
@@ -435,7 +437,7 @@ class ProofSession private constructor(
     }
 
     private fun assignmentLimit(): Nothing =
-        throw DeductionInterrupted(DeductionStatus.Inconclusive, "Positional assignment budget exhausted")
+        throw DeductionInterrupted(DeductionStatus.Inconclusive, "Positional assignment budget exhausted", limitReached = true)
 
     private fun contradiction(reason: String): Nothing = throw DeductionInterrupted(DeductionStatus.Contradictory, reason)
 }

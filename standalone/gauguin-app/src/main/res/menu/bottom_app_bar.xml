@@ -14,6 +14,15 @@
         android:icon="@drawable/outline_clear_24"
         app:showAsAction="ifRoom" />
 
+    <item android:id="@+id/redo"
+        android:title="@string/main_activity_application_bar_item_redo"
+        android:visible="false"
+        app:showAsAction="never" />
+
+    <item android:id="@+id/menu_solve_next_step"
+        android:title="@string/main_activity_application_bar_item_solve_next_step"
+        app:showAsAction="never" />
+
     <item android:id="@+id/menu_show_mistakes"
         android:title="@string/main_activity_application_bar_item_show_mistakes"
         app:showAsAction="never" />

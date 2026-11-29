@@ -17,7 +17,11 @@ data class DeductionLimits(
     }
 }
 
-class DeductionInterrupted internal constructor(val status: DeductionStatus, message: String) :
+class DeductionInterrupted internal constructor(
+    val status: DeductionStatus,
+    message: String,
+    val limitReached: Boolean = false,
+) :
     RuntimeException(message, null, false, false)
 
 class ProofBudget private constructor(
@@ -32,7 +36,7 @@ class ProofBudget private constructor(
     fun check() {
         if (canceled()) throw DeductionInterrupted(DeductionStatus.Canceled, "Deduction canceled")
         if (elapsedMillis >= limits.timeoutMillis || checkpoints >= limits.maxWork) {
-            throw DeductionInterrupted(DeductionStatus.Inconclusive, "Deduction time or work budget exhausted")
+            throw DeductionInterrupted(DeductionStatus.Inconclusive, "Deduction time or work budget exhausted", limitReached = true)
         }
         checkpoints++
     }

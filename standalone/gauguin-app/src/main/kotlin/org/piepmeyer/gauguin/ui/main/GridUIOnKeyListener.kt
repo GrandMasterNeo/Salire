@@ -18,11 +18,18 @@ class GridUIOnKeyListener(
         keyCode: Int,
         event: KeyEvent,
     ): Boolean {
-        if (!game.grid.isActive || event.action != KeyEvent.ACTION_DOWN) {
+        if (event.action != KeyEvent.ACTION_DOWN) {
             return false
         }
 
+        if (event.keyCode == KeyEvent.KEYCODE_DEL && game.canUndo()) {
+            game.undoOneStep()
+            return true
+        }
+        if (!game.grid.isActive) return false
+
         when {
+            event.keyCode == KeyEvent.KEYCODE_DEL -> return true
             (event.keyCode == KeyEvent.KEYCODE_0 || event.number != '0') && event.number.isDigit() -> {
                 val number = event.number.digitToInt()
 
@@ -43,16 +50,8 @@ class GridUIOnKeyListener(
                 game.longClickOnSelectedCell()
                 return true
             }
-            event.keyCode == KeyEvent.KEYCODE_DEL -> {
-                if (game.undoManager.undoPossible()) {
-                    game.undoOneStep()
-                    game.gridUI.invalidate()
-                }
-                return true
-            }
             event.keyCode == KeyEvent.KEYCODE_FORWARD_DEL -> {
-                game.grid.selectedCell?.clearPossibles()
-                game.gridUI.invalidate()
+                game.clearSelectedPencilMarks()
                 return true
             }
             event.unicodeChar == '?'.code -> {

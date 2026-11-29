@@ -10,6 +10,7 @@ data class SavedUndoStep(
     val userValue: Int?,
     val possibles: Set<Int>,
     val isBatch: Boolean,
+    val deductionPlacement: Boolean = false,
 ) {
     fun toUndoStep(grid: Grid) =
         UndoStep(
@@ -17,6 +18,7 @@ data class SavedUndoStep(
             userValue = userValue,
             possibles = possibles,
             isBatch = isBatch,
+            deductionPlacement = deductionPlacement,
         )
 
     companion object {
@@ -26,6 +28,7 @@ data class SavedUndoStep(
                 userValue = undoStep.userValue,
                 possibles = undoStep.possibles,
                 isBatch = undoStep.isBatch,
+                deductionPlacement = undoStep.deductionPlacement,
             )
     }
 }

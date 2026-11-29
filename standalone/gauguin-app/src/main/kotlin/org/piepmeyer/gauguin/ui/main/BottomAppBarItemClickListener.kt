@@ -26,6 +26,7 @@ import java.lang.ref.WeakReference
 class BottomAppBarItemClickListener(
     context: Context,
     private val lifecycleScope: CoroutineScope,
+    private val requestNextStep: () -> Unit,
 ) : Toolbar.OnMenuItemClickListener,
     KoinComponent {
     private val game: Game by inject()
@@ -44,6 +45,10 @@ class BottomAppBarItemClickListener(
                 game.undoOneStep()
             }
 
+            R.id.redo -> {
+                game.redoOneStep()
+            }
+
             R.id.eraser -> {
                 game.eraseSelectedCell()
             }
@@ -54,6 +59,10 @@ class BottomAppBarItemClickListener(
 
             R.id.menu_reveal_cell -> {
                 confirmCellReveal(context)
+            }
+
+            R.id.menu_solve_next_step -> {
+                requestNextStep()
             }
 
             R.id.menu_debug_recalculate_difficulty -> {

@@ -20,6 +20,7 @@ class SavedGamesService(
     private var listeners = mutableListOf<SavedGamesListener>()
     private val lock = Any()
     private val pendingLoads = mutableMapOf<String, MutableSet<Deferred<Grid?>>>()
+    private val deletionListeners = mutableListOf<(String) -> Unit>()
 
     fun savedGameFiles(): List<File> =
         filesDir
@@ -70,12 +71,18 @@ class SavedGamesService(
 
     fun deleteGame(fileName: String): Boolean = synchronized(lock) {
         val gameFile = File(filesDir, fileName)
-        if (gameFile.exists() && !gameFile.delete()) {
+        val exists = gameFile.exists()
+        if (exists && !gameFile.delete()) {
             logger.warn { "The save game file $fileName could not be deleted." }
             return@synchronized false
         }
         cancelLoads(fileName)
+        if (exists) deletionListeners.forEach { it(fileName) }
         true
+    }
+
+    internal fun addDeletionListener(listener: (String) -> Unit) = synchronized(lock) {
+        deletionListeners.add(listener)
     }
 
     private fun cancelLoads(fileName: String) {

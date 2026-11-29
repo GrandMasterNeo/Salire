@@ -77,6 +77,7 @@ class MainViewModel(
         }
 
         game.addGameSolvedHandler(this)
+        game.addGameReopenedHandler(::restartedGame)
     }
 
     private fun updateKeepScreenOn() {

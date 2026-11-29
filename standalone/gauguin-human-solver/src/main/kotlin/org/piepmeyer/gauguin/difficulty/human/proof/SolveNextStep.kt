@@ -32,13 +32,13 @@ sealed interface NextStepEffect {
 
 sealed interface NextStepResult {
     data class Ready(val deduction: ProposedDeduction) : NextStepResult
-    data class Unavailable(val status: DeductionStatus, val reason: String) : NextStepResult
+    data class Unavailable(val status: DeductionStatus, val reason: String, val limitReached: Boolean = false) : NextStepResult
 }
 
 class ProposedDeduction internal constructor(
     val strategyId: String,
     val premise: DeductionPremise,
-    val relevantCells: Set<Int>,
+    val premiseDomains: Map<Int, Set<Int>>,
     val relevantCages: Set<Int>,
     val assumedEntries: Map<Int, Int>,
     val justification: String,
@@ -46,6 +46,8 @@ class ProposedDeduction internal constructor(
     private val puzzleHash: String,
     private val state: PlayerDeductionState,
 ) {
+    val relevantCells: Set<Int> get() = premiseDomains.keys
+
     /** The application must call this again at authorization time. This API never applies the effect. */
     fun isCurrent(puzzle: PublicPuzzle, player: PlayerDeductionState): Boolean =
         puzzle.proofIdentity() == puzzleHash && player == state
@@ -76,21 +78,21 @@ class SolveNextStep {
             val witness = session.proof().witnesses.single()
             val replay = PositiveProofVerifier().verifyPlayerStep(puzzle, snapshot.entries, witness, limits, canceled)
             if (replay.status != DeductionStatus.VerifiedPrefix) {
-                return NextStepResult.Unavailable(replay.status, replay.detail ?: "The deduction could not be replayed")
+                return NextStepResult.Unavailable(replay.status, replay.detail ?: "The deduction could not be replayed", replay.limitReached)
             }
             val effect = checkNotNull(offeredEffect(witness, snapshot))
-            val assumptions = witness.domainsBefore.keys.mapNotNull { cell ->
-                snapshot.entries[cell]?.let { cell to it }
+            val assumptions = snapshot.entries.mapIndexedNotNull { cell, entry ->
+                entry?.let { cell to it }
             }.toMap()
             NextStepResult.Ready(
                 ProposedDeduction(
-                    witness.strategyId, witness.premise, witness.domainsBefore.keys, witness.cageAssignments.keys,
+                    witness.strategyId, witness.premise, witness.domainsBefore, witness.cageAssignments.keys,
                     Collections.unmodifiableMap(assumptions), reasoning(witness.premise),
                     effect, puzzle.proofIdentity(), snapshot,
                 ),
             )
         } catch (interrupted: DeductionInterrupted) {
-            NextStepResult.Unavailable(interrupted.status, interrupted.message ?: "Deduction interrupted")
+            NextStepResult.Unavailable(interrupted.status, interrupted.message ?: "Deduction interrupted", interrupted.limitReached)
         }
     }
 
@@ -103,16 +105,16 @@ class SolveNextStep {
         }
         for ((cell, after) in changes) {
             val excluded = player.pencilMarks[cell].intersect(witness.domainsBefore.getValue(cell) - after)
-            if (excluded.isNotEmpty()) return NextStepEffect.Exclude(cell, Collections.unmodifiableSet(excluded))
+            excluded.minOrNull()?.let { return NextStepEffect.Exclude(cell, setOf(it)) }
         }
         return null
     }
 
     private fun reasoning(premise: DeductionPremise): String = when (premise) {
         is DeductionPremise.Singleton -> "Only one digit remains for the selected cell."
-        is DeductionPremise.FixedPeer -> "The forced digit already occupies a cell in this line."
-        is DeductionPremise.CageSupport -> "The excluded digits occur in none of the feasible assignments at this cage position."
-        is DeductionPremise.LineSingle -> "The required digit has only one supported position in this full line."
+        is DeductionPremise.FixedPeer -> "A digit already assigned in a row or column cannot also appear in another cell in that line."
+        is DeductionPremise.CageSupport -> "Only digits supported by a feasible arithmetic assignment can appear at this cage position."
+        is DeductionPremise.LineSingle -> "The required digit has only one supported position in this line."
         is DeductionPremise.NakedSubset -> "These cells must occupy every digit in their shared domain."
         is DeductionPremise.HiddenSubset -> "These required digits can occur only in their reserved cells."
         is DeductionPremise.CageForcesLineDigit -> "Every feasible cage assignment uses the digit in this line segment."

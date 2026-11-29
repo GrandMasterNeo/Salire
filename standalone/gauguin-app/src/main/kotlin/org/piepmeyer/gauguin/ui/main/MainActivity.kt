@@ -43,6 +43,9 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var bottomAppBarService: MainBottomAppBarService
+    private val nextStepDialog by lazy { SolveNextStepDialog(this, game) { viewModel.gameStateWithGrid.value.state == GameState.PLAYING } }
+
+    internal fun requestNextStep() = nextStepDialog.request()
 
     private var keepScreenOn: Boolean = false
 
@@ -160,6 +163,7 @@ class MainActivity : AppCompatActivity() {
         logger.debug { "game state: $state" }
 
         runOnUiThread {
+            if (state != GameState.PLAYING) nextStepDialog.close(R.string.next_step_state_changed)
             bottomAppBarService.updateAppBarState(state)
 
             when (state) {
@@ -229,6 +233,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStop() {
         logger.debug { "Stopping main activity..." }
+        nextStepDialog.close()
         gameLifecycle.saveCurrentGame()
 
         super.onStop()

@@ -20,7 +20,8 @@ class GameLifecycleTest :
             val game =
                 mockk<Game> {
                     every { addGameVipSolvedHandler(any()) } just runs
-                    every { grid.addPossiblesAtNewGame() } just runs
+                    every { addGameReopenedHandler(any()) } just runs
+                    every { addPencilsAtNewGame() } just runs
                 }
 
             val lifecircle =
@@ -36,7 +37,7 @@ class GameLifecycleTest :
             lifecircle.prepareNewGrid()
 
             verify {
-                game.grid.addPossiblesAtNewGame()
+                game.addPencilsAtNewGame()
             }
         }
 
@@ -50,7 +51,8 @@ class GameLifecycleTest :
             val game =
                 mockk<Game> {
                     every { addGameVipSolvedHandler(any()) } just runs
-                    every { grid.addPossiblesAtNewGame() } just runs
+                    every { addGameReopenedHandler(any()) } just runs
+                    every { addPencilsAtNewGame() } just runs
                 }
 
             val lifecircle =
@@ -66,7 +68,7 @@ class GameLifecycleTest :
             lifecircle.prepareNewGrid()
 
             verify(exactly = 0) {
-                game.grid.addPossiblesAtNewGame()
+                game.addPencilsAtNewGame()
             }
         }
 
@@ -80,6 +82,7 @@ class GameLifecycleTest :
             val game =
                 mockk<Game> {
                     every { addGameVipSolvedHandler(any()) } just runs
+                    every { addGameReopenedHandler(any()) } just runs
                     every { fillSingleCagesInNewGrid() } just runs
                 }
 
@@ -110,6 +113,7 @@ class GameLifecycleTest :
             val game =
                 mockk<Game> {
                     every { addGameVipSolvedHandler(any()) } just runs
+                    every { addGameReopenedHandler(any()) } just runs
                     every { fillSingleCagesInNewGrid() } just runs
                 }
 

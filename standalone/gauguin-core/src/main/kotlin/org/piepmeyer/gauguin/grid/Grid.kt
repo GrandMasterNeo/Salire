@@ -26,6 +26,7 @@ class Grid(
 
     var startedToBePlayed = false
     var isActive = false
+    internal var deductionCompletionRecorded = false
     var creationDate: Long = 0
         private set
 
@@ -245,7 +246,7 @@ class Grid(
     val revealedCellCount: Int
         get() = cells.count { it.isRevealed }
 
-    fun hasCellsWithSinglePossibles(): Boolean = cells.any { it.possibles.size == 1 }
+    fun hasCellsWithSinglePossibles(): Boolean = cells.any { !it.isUserValueSet && it.possibles.size == 1 }
 
     fun getCellsAtSameRow(cell: GridCell): List<GridCell> = cells.filter { it.row == cell.row && it != cell }
 

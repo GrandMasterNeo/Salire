@@ -146,7 +146,12 @@ enum class DeductionStatus {
     Deduced, Stalled, Contradictory, Canceled, Inconclusive, InvalidProof, VerifiedPrefix,
 }
 
-data class ProofReplayResult(val status: DeductionStatus, val verifiedSteps: Int, val detail: String? = null)
+data class ProofReplayResult(
+    val status: DeductionStatus,
+    val verifiedSteps: Int,
+    val detail: String? = null,
+    val limitReached: Boolean = false,
+)
 
 data class DeductionMetrics(
     val initialCandidates: Int,

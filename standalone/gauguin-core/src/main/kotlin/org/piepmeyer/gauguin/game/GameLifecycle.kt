@@ -33,12 +33,18 @@ class GameLifecycle(
     private var playTimeListeners = mutableListOf<PlayTimeListener>()
     private var playTimer: Job? = null
     private var pendingLoad: Job? = null
+    @Volatile
+    private var activeNamedSave: String? = null
 
     val gridState get() = game.gridState
 
     init {
         game.addGameVipSolvedHandler {
             gameSolved()
+        }
+        game.addGameReopenedHandler { gameWasLoaded() }
+        savedGamesService.addDeletionListener { deleted ->
+            if (activeNamedSave == deleted) game.invalidateDeduction()
         }
     }
 
@@ -82,7 +88,6 @@ class GameLifecycle(
     }
 
     private fun startNewGrid() {
-        game.grid.isActive = true
         prepareNewGrid()
 
         starttime = System.currentTimeMillis()
@@ -90,13 +95,8 @@ class GameLifecycle(
     }
 
     fun prepareNewGrid() {
-        if (applicationPreferences.addPencilsAtStart()) {
-            game.grid.addPossiblesAtNewGame()
-        }
-
-        if (applicationPreferences.fillSingleCagesAtStart()) {
-            game.fillSingleCagesInNewGrid()
-        }
+        if (applicationPreferences.addPencilsAtStart()) game.addPencilsAtNewGame()
+        if (applicationPreferences.fillSingleCagesAtStart()) game.fillSingleCagesInNewGrid()
     }
 
     private fun startGameTimer() {
@@ -179,6 +179,7 @@ class GameLifecycle(
         try {
             savedGamesService.loadGrid(saveGameFile.name) {
                 ensureActive()
+                activeNamedSave = saveGameFile.name
                 game.useGrid(it)
                 gameWasLoaded()
             }
@@ -189,6 +190,7 @@ class GameLifecycle(
 
     fun startNewGame(grid: Grid) {
         cancelPendingLoad()
+        activeNamedSave = null
         calculationService.stopCalculations()
         stopGameTimer()
         grid.isActive = true
@@ -214,6 +216,7 @@ class GameLifecycle(
 
     fun restartGame() {
         cancelPendingLoad()
+        activeNamedSave = null
         calculationService.stopCalculations()
         stopGameTimer()
         game.useGrid(game.grid)
@@ -223,6 +226,6 @@ class GameLifecycle(
     }
 
     fun endCurrentGame() {
-        statisticsManager.endCurrentGame(game.grid)
+        if (!game.grid.deductionCompletionRecorded) statisticsManager.endCurrentGame(game.grid)
     }
 }

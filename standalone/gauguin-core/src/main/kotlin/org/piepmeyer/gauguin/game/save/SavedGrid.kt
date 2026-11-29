@@ -29,6 +29,7 @@ data class SavedGrid(
     val cages: List<SavedCage>,
     val undoSteps: List<SavedUndoStep> = emptyList(),
     val puzzleId: String? = null,
+    val deductionCompletionRecorded: Boolean = false,
 ) {
     fun toGrid(): Grid {
         val grid = Grid(variant.toVariant(), savedAtInMilliseconds, puzzleId ?: legacyPuzzleId(variant, cages, savedAtInMilliseconds))
@@ -36,6 +37,7 @@ data class SavedGrid(
         grid.isActive = isActive
         grid.playTime = playTimeInMilliseconds.milliseconds
         grid.startedToBePlayed = startedToBePlayed
+        grid.deductionCompletionRecorded = deductionCompletionRecorded
         grid.description = description
         grid.difficulty = difficulty.toDifficulty()
 
@@ -97,6 +99,7 @@ data class SavedGrid(
                 savedAtInMilliseconds = System.currentTimeMillis(),
                 playTimeInMilliseconds = grid.playTime.inWholeMilliseconds,
                 startedToBePlayed = grid.startedToBePlayed,
+                deductionCompletionRecorded = grid.deductionCompletionRecorded,
                 description = grid.description,
                 difficulty = SavedGridDifficulty.fromDifficulty(grid.difficulty),
                 isActive = grid.isActive,

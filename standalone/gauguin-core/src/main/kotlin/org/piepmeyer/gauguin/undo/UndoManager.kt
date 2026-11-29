@@ -7,12 +7,19 @@ interface UndoManager {
 
     fun clear()
 
+    fun clearRedo()
+
     fun saveUndo(
         cell: GridCell,
         batch: Boolean,
+        deductionPlacement: Boolean = false,
     )
 
     fun restoreUndo()
 
     fun undoPossible(): Boolean
+
+    fun restoreRedo()
+
+    fun redoPossible(): Boolean
 }

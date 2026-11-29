@@ -43,12 +43,15 @@ class Game(
 ) {
     private var vipSolvedListeners = mutableListOf<GameSolvedListener>()
     private var solvedListeners = mutableListOf<GameSolvedListener>()
+    private val reopenedListeners = mutableListOf<() -> Unit>()
 
     private val mutableGridState = MutableStateFlow(initalGrid)
     private val mutableFastFinishingModeState = MutableStateFlow(FastFinishingModeState.Regular)
+    private val mutableDeductionRevision = MutableStateFlow(0L)
 
     val gridState: StateFlow<Grid> = mutableGridState.asStateFlow()
     val fastFinishingModeState: StateFlow<FastFinishingModeState> = mutableFastFinishingModeState.asStateFlow()
+    val deductionRevision: StateFlow<Long> = mutableDeductionRevision.asStateFlow()
 
     private var gameMode: GameMode = RegularGameMode(this, applicationPreferences)
 
@@ -59,6 +62,46 @@ class Game(
 
     var lastPossibles = emptySet<Int>()
     private var pendingReveal: Job? = null
+
+    @Synchronized
+    fun invalidateDeduction() {
+        mutableDeductionRevision.value++
+    }
+
+    @Synchronized
+    fun deductionBoard(): DeductionBoard? {
+        if (!grid.isActive) return null
+        val puzzle = PublicPuzzle.fromGrid(grid) ?: return null
+        return DeductionBoard(
+            puzzle,
+            grid.puzzleId,
+            deductionRevision.value,
+            grid.cells.map { it.userValue },
+            grid.cells.map { it.possibles.toSet() },
+        )
+    }
+
+    /** Recheck the verified preview against live state in the same transaction as its one-cell edit. */
+    @Synchronized
+    fun applyDeduction(edit: DeductionEdit, isCurrent: (DeductionBoard) -> Boolean): Boolean {
+        val board = deductionBoard() ?: return false
+        if (!isCurrent(board) || edit.digit !in board.puzzle.digits) return false
+        val cell = grid.cells.getOrNull(edit.cell) ?: return false
+        if (cell.isUserValueSet) return false
+        when (edit) {
+            is DeductionEdit.Place -> enterNumber(edit.digit, cell, updatePeerPencils = false, revealed = false, deduction = true)
+            is DeductionEdit.Exclude -> {
+                if (!cell.isPossible(edit.digit)) return false
+                gridHasBeenPlayed()
+                clearLastModified()
+                undoManager.saveUndo(cell, false)
+                cell.removePossible(edit.digit)
+                invalidateDeduction()
+                gridUI.invalidate()
+            }
+        }
+        return true
+    }
 
     fun enterFastFinishingMode() {
         gameMode = FastFinishingGameMode(this)
@@ -83,6 +126,8 @@ class Game(
         logger.info { "Updating grid, old grid: ${grid.detailedToString()}" }
         logger.info { "Updating grid, new grid: ${newGrid.detailedToString()}" }
         grid = newGrid
+        undoManager.clearRedo()
+        invalidateDeduction()
         gridUI.grid = grid
 
         ensureNotInFastFinishingMode()
@@ -94,6 +139,7 @@ class Game(
         logger.info { "Updated grid to: ${grid.detailedToString()}" }
     }
 
+    @Synchronized
     fun enterNumber(
         number: Int,
         cell: GridCell? = null,
@@ -105,6 +151,7 @@ class Game(
         cell: GridCell?,
         updatePeerPencils: Boolean,
         revealed: Boolean,
+        deduction: Boolean = false,
     ) {
         val cellToEnterNumber = cell ?: grid.selectedCell ?: return
 
@@ -115,25 +162,31 @@ class Game(
         gridHasBeenPlayed()
 
         clearLastModified()
-        undoManager.saveUndo(cellToEnterNumber, false)
+        undoManager.saveUndo(cellToEnterNumber, false, deductionPlacement = deduction)
         if (revealed) cellToEnterNumber.isRevealed = true
-        cellToEnterNumber.setUserValueExtern(number)
+        if (deduction) {
+            cellToEnterNumber.setUserValueIntern(number)
+            cellToEnterNumber.isInvalidHighlight = false
+        } else {
+            cellToEnterNumber.setUserValueExtern(number)
+        }
 
         if (updatePeerPencils && applicationPreferences.removePencils()) {
             removePossibles(cellToEnterNumber)
         }
 
         if (grid.isSolved()) {
-            gridHasJustBeenSolved()
+            gridHasJustBeenSolved(deduction)
         }
 
+        invalidateDeduction()
         userValueChanged()
 
         gridUI.requestFocus()
         gridUI.invalidate()
     }
 
-    private fun gridHasJustBeenSolved() {
+    private fun gridHasJustBeenSolved(deduction: Boolean) {
         grid.isActive = false
 
         grid.selectedCell = null
@@ -141,8 +194,10 @@ class Game(
 
         ensureNotInFastFinishingMode()
 
-        statisticsManager.gridSolvedByEnteringNumber(grid)
-
+        if (!grid.deductionCompletionRecorded) {
+            statisticsManager.gridSolvedByEnteringNumber(grid)
+            grid.deductionCompletionRecorded = deduction
+        }
 
         vipSolvedListeners.forEach { it.puzzleSolved() }
         solvedListeners.forEach { it.puzzleSolved() }
@@ -210,6 +265,11 @@ class Game(
         solvedListeners.add(listener)
     }
 
+    fun addGameReopenedHandler(listener: () -> Unit) {
+        reopenedListeners.add(listener)
+    }
+
+    @Synchronized
     fun enterPossibleNumber(number: Int) {
         val selectedCell = grid.selectedCell ?: return
         if (!grid.isActive) {
@@ -224,7 +284,8 @@ class Game(
         gridUI.invalidate()
     }
 
-    fun enterPossibleNumberCore(
+    @Synchronized
+    internal fun enterPossibleNumberCore(
         selectedCell: GridCell,
         number: Int,
     ) {
@@ -237,6 +298,7 @@ class Game(
         }
         selectedCell.togglePossible(number)
         lastPossibles = selectedCell.possibles.toSet()
+        invalidateDeduction()
     }
 
     private fun gridHasBeenPlayed() {
@@ -282,6 +344,7 @@ class Game(
         cell.isSelected = true
     }
 
+    @Synchronized
     fun eraseSelectedCell() {
         val selectedCell = grid.selectedCell ?: return
 
@@ -294,8 +357,20 @@ class Game(
             undoManager.saveUndo(selectedCell, false)
             selectedCell.clearUserValue()
             selectedCell.clearPossibles()
+            invalidateDeduction()
             userValueChanged()
         }
+    }
+
+    @Synchronized
+    fun clearSelectedPencilMarks() {
+        val cell = grid.selectedCell ?: return
+        if (!grid.isActive || cell.possibles.isEmpty()) return
+        clearLastModified()
+        undoManager.saveUndo(cell, false)
+        cell.clearPossibles()
+        invalidateDeduction()
+        gridUI.invalidate()
     }
 
     fun longClickOnSelectedCell(): Boolean {
@@ -310,10 +385,12 @@ class Game(
         return true
     }
 
-    fun copyPossiblesFromLastEnteredCell(selectedCell: GridCell) {
+    @Synchronized
+    internal fun copyPossiblesFromLastEnteredCell(selectedCell: GridCell) {
         if (lastPossibles.isNotEmpty()) {
             undoManager.saveUndo(selectedCell, false)
             selectedCell.possibles = lastPossibles
+            invalidateDeduction()
             gridUI.invalidate()
         }
     }
@@ -336,13 +413,36 @@ class Game(
         gridUI.invalidate()
     }
 
+    @Synchronized
+    fun canUndo(): Boolean = undoManager.undoPossible() &&
+        (grid.isActive || (grid.deductionCompletionRecorded && grid.undoSteps.last().deductionPlacement))
+
+    @Synchronized
     fun undoOneStep() {
+        if (!canUndo()) return
         ensureNotInFastFinishingMode()
 
         clearLastModified()
         undoManager.restoreUndo()
+        if (!grid.isActive) {
+            grid.isActive = true
+            reopenedListeners.forEach { it() }
+        }
+        invalidateDeduction()
         userValueChanged()
 
+        gridUI.invalidate()
+    }
+
+    @Synchronized
+    fun redoOneStep() {
+        if (!grid.isActive || !undoManager.redoPossible()) return
+        ensureNotInFastFinishingMode()
+        clearLastModified()
+        undoManager.restoreRedo()
+        if (grid.isSolved()) gridHasJustBeenSolved(grid.undoSteps.last().deductionPlacement)
+        invalidateDeduction()
+        userValueChanged()
         gridUI.invalidate()
     }
 
@@ -361,6 +461,8 @@ class Game(
         }
         grid.selectedCell = null
         grid.isActive = true
+        grid.deductionCompletionRecorded = false
+        invalidateDeduction()
     }
 
     fun clearUndoList() {
@@ -369,6 +471,13 @@ class Game(
 
     fun isInFastFinishingMode(): Boolean = gameMode.isFastFinishingMode()
 
+    @Synchronized
+    internal fun addPencilsAtNewGame() {
+        grid.addPossiblesAtNewGame()
+        invalidateDeduction()
+    }
+
+    @Synchronized
     fun fillSingleCagesInNewGrid() {
         val singletons = grid.cages
             .filter { it.cageType == GridCageType.SINGLE && it.action == GridCageAction.ACTION_NONE }
@@ -383,5 +492,6 @@ class Game(
                 removePossibles(cell, false)
             }
         }
+        if (singletons.isNotEmpty()) invalidateDeduction()
     }
 }

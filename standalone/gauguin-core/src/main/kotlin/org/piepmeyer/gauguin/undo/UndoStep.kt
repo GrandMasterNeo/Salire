@@ -7,4 +7,5 @@ data class UndoStep(
     val userValue: Int?,
     val possibles: Set<Int>,
     val isBatch: Boolean,
+    val deductionPlacement: Boolean = false,
 )

@@ -156,7 +156,7 @@ class MainNavigationViewService(
         binding.mainNavigationView.onDrawerItemClickListener = createDrawerClickListener()
 
         binding.mainBottomAppBar.setOnMenuItemClickListener(
-            BottomAppBarItemClickListener(binding.mainBottomAppBar.context, mainActivity.lifecycleScope),
+            BottomAppBarItemClickListener(binding.mainBottomAppBar.context, mainActivity.lifecycleScope, mainActivity::requestNextStep),
         )
         binding.mainBottomAppBar.setNavigationOnClickListener { binding.container.open() }
 
