@@ -15,6 +15,8 @@ import org.piepmeyer.gauguin.creation.RandomPossibleDigitsShuffler
 import org.piepmeyer.gauguin.creation.SeedRandomizerMock
 import org.piepmeyer.gauguin.difficulty.GameDifficultyRater
 import org.piepmeyer.gauguin.difficulty.GameDifficultyRatingService
+import org.piepmeyer.gauguin.game.save.SavedGameVariant
+import org.piepmeyer.gauguin.game.save.SavedGrid
 import org.piepmeyer.gauguin.grid.GridSize
 import org.piepmeyer.gauguin.math.PublicPuzzle
 import org.piepmeyer.gauguin.math.PuzzleVerification
@@ -90,7 +92,14 @@ class GenerationCheckpointMatrixTest : FunSpec({
             val mergingGrid = MergingCageGridCalculator(
                 merging.variant, mergingRandom, RandomPossibleDigitsShuffler(mergingRandom.random()),
             ).calculate()
-            acceptance.evaluate(merging, mergingGrid) shouldBe GeneratedPuzzleDecision.DifficultyMismatch
+            val ratedTier = checkNotNull(ratings.difficultyOfGrid(mergingGrid))
+            val otherTier = DifficultySetting.entries.first { it != ratedTier }
+            val mismatchedRequest = request(6, otherTier, merging = true)
+            val mismatchedGrid = SavedGrid.fromGrid(mergingGrid)
+                .copy(variant = SavedGameVariant.fromVariant(mismatchedRequest.variant)).toGrid()
+            ratings.difficultyOfGrid(mismatchedGrid) shouldBe ratedTier
+            PuzzleVerifier().verify(PublicPuzzle.fromGrid(mismatchedGrid)) shouldBe PuzzleVerification.Unique
+            acceptance.evaluate(mismatchedRequest, mismatchedGrid) shouldBe GeneratedPuzzleDecision.DifficultyMismatch
         } finally {
             stopKoin()
         }

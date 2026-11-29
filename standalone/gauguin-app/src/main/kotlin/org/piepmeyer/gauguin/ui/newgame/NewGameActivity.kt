@@ -37,16 +37,16 @@ class NewGameActivity : AppCompatActivity() {
 
         activityUtils.configureFullscreen(this)
 
-        binding.startnewgame.isEnabled = viewModel.gameVariantState.value.selectedDifficulty != null
+        binding.startnewgame.isEnabled = viewModel.canStart(viewModel.gameVariantState.value)
         binding.startnewgame.setOnClickListener {
-            if (viewModel.gameVariantState.value.selectedDifficulty != null) {
+            if (viewModel.canStart(viewModel.gameVariantState.value)) {
                 binding.startnewgame.isEnabled = false
                 lifecycleScope.launch { startNewGame() }
             }
         }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.gameVariantState.collect { binding.startnewgame.isEnabled = it.selectedDifficulty != null }
+                viewModel.gameVariantState.collect { binding.startnewgame.isEnabled = viewModel.canStart(it) }
             }
         }
 

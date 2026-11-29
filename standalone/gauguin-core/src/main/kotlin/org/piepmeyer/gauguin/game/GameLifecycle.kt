@@ -143,8 +143,10 @@ class GameLifecycle(
             variant.options.digitSetting != DigitSetting.FIRST_DIGIT_ONE ||
             variant.options.numeralSystem != NumeralSystem.Decimal
         ) return false
+        val request = GridGenerationRequest(variant, !variant.gridSize.isSquare || applicationPreferences.mergingCageAlgorithm)
+        if (calculationService.configurationIssue(request) != null) return false
         cancelPendingLoad()
-        startFromRequest(GridGenerationRequest(variant, !variant.gridSize.isSquare || applicationPreferences.mergingCageAlgorithm))
+        startFromRequest(request)
         return true
     }
 

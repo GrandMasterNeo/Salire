@@ -13,12 +13,18 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import org.piepmeyer.gauguin.creation.CandidateConstructionException
+import org.piepmeyer.gauguin.creation.GenerationStageTimings
 import org.piepmeyer.gauguin.creation.GridCalculatorFactory
 import org.piepmeyer.gauguin.creation.GridGenerationBudgetExceeded
 import org.piepmeyer.gauguin.creation.GridGenerationRequest
 import org.piepmeyer.gauguin.grid.Grid
 
 private val logger = KotlinLogging.logger {}
+private val exactOrProofRejections = setOf(
+    GeneratedPuzzleDecision.Nonunique, GeneratedPuzzleDecision.Unsatisfiable,
+    GeneratedPuzzleDecision.UniquenessUnverified, GeneratedPuzzleDecision.ProofUnavailable,
+)
 
 enum class GridCalculationState {
     CALCULATED,
@@ -26,17 +32,38 @@ enum class GridCalculationState {
     UNAVAILABLE,
 }
 
-enum class GeneratedPuzzleDecision { Accepted, DifficultyMismatch, SingletonCountOutsideProfile, PublicConstraintsUnavailable, ProofUnavailable }
+enum class GeneratedPuzzleDecision {
+    Accepted, DifficultyMismatch, SingletonCountOutsideProfile, PublicConstraintsUnavailable,
+    InvalidArithmetic, Nonunique, Unsatisfiable, UniquenessUnverified, ProofUnavailable,
+}
+
+enum class GenerationConfigurationIssue { BoardSize, NumberDomain, DifficultySelection, SingletonConflict, Uncalibrated }
+
+data class GenerationAttempt(
+    val outcome: String,
+    val timings: GenerationStageTimings,
+    val shapes: Map<String, Int>,
+    val singletons: Int?,
+)
 
 fun interface GeneratedPuzzleAcceptance {
+    fun configurationIssue(request: GridGenerationRequest): GenerationConfigurationIssue? = null
+
     suspend fun evaluate(request: GridGenerationRequest, grid: Grid): GeneratedPuzzleDecision
+
+    suspend fun evaluateMeasured(
+        request: GridGenerationRequest,
+        grid: Grid,
+        timings: GenerationStageTimings?,
+    ): GeneratedPuzzleDecision = evaluate(request, grid)
 }
 
 class GridCalculationService(
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
     private val acceptance: GeneratedPuzzleAcceptance,
     private val currentBudgetMillis: Long = 30_000,
-    private val calculate: suspend (GridGenerationRequest) -> Grid = { GridCalculatorFactory().createCalculator(it).calculate() },
+    private val observeAttempt: ((GenerationAttempt) -> Unit)? = null,
+    private val calculate: (suspend (GridGenerationRequest) -> Grid)? = null,
 ) {
     private val lock = Any()
     private var currentGridJob: Job? = null
@@ -120,17 +147,51 @@ class GridCalculationService(
         return generateWithinBudget(request, 3_000)
     }
 
+    fun configurationIssue(request: GridGenerationRequest): GenerationConfigurationIssue? =
+        acceptance.configurationIssue(request)
+
     private suspend fun generateWithinBudget(request: GridGenerationRequest, budgetMillis: Long): Grid? {
-        val rejected = mutableMapOf<GeneratedPuzzleDecision, Int>()
+        val issue = configurationIssue(request)
+        if (issue != null) {
+            logger.debug { "Generation configuration unavailable: $issue" }
+            observeAttempt?.invoke(GenerationAttempt(issue.name, GenerationStageTimings(), emptyMap(), null))
+            return null
+        }
+        val rejected = mutableMapOf<String, Int>()
         val grid = try {
             withTimeoutOrNull(budgetMillis) {
-                repeat(128) {
+                val calculator = if (calculate == null) GridCalculatorFactory().createCalculator(request) else null
+                var qualifyingCandidates = 0
+                // The previous service capped certified candidates at 128. The Classic
+                // builder had its own bounded budget for the much cheaper rejected layouts.
+                repeat(100_000) {
                     ensureActive()
-                    val candidate = calculate(request)
-                    ensureActive()
-                    val decision = acceptance.evaluate(request, candidate)
-                    if (decision == GeneratedPuzzleDecision.Accepted) return@withTimeoutOrNull candidate
-                    rejected[decision] = rejected.getOrDefault(decision, 0) + 1
+                    val timings = observeAttempt?.let { GenerationStageTimings() }
+                    var outcome = "CanceledOrTimedOut"
+                    try {
+                        val candidate = calculate?.invoke(request) ?: checkNotNull(calculator).constructCandidate(timings)
+                        ensureActive()
+                        val decision = acceptance.evaluateMeasured(request, candidate, timings)
+                        ensureActive()
+                        outcome = decision.name
+                        if (decision == GeneratedPuzzleDecision.Accepted) return@withTimeoutOrNull candidate
+                        if (decision in exactOrProofRejections) qualifyingCandidates++
+                    } catch (failure: CandidateConstructionException) {
+                        outcome = failure.reason.name
+                    } finally {
+                        if (timings != null) {
+                            val layout = timings.layout
+                            observeAttempt.invoke(
+                                GenerationAttempt(
+                                    outcome, timings,
+                                    layout?.groupingBy { it.type.name }?.eachCount().orEmpty(),
+                                    layout?.count { it.type.coordinates.size == 1 },
+                                ),
+                            )
+                        }
+                    }
+                    rejected[outcome] = rejected.getOrDefault(outcome, 0) + 1
+                    if (qualifyingCandidates == 128) return@withTimeoutOrNull null
                 }
                 null
             }

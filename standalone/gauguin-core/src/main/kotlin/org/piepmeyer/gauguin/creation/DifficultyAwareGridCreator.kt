@@ -5,7 +5,6 @@ import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import org.piepmeyer.gauguin.RandomSingleton
 import org.piepmeyer.gauguin.Randomizer
-import org.piepmeyer.gauguin.creation.cage.CagePlacementExhausted
 import org.piepmeyer.gauguin.difficulty.GameDifficultyRatingService
 import org.piepmeyer.gauguin.grid.Grid
 import org.piepmeyer.gauguin.options.DifficultySetting
@@ -39,7 +38,7 @@ class DifficultyAwareGridCreator(
             attempts++
             val newGrid = try {
                 coreCreator.createRandomizedGridWithCages()
-            } catch (_: CagePlacementExhausted) {
+            } catch (_: CandidateConstructionException) {
                 continue
             }
             if (isWantedDifficulty(newGrid)) {
@@ -58,10 +57,6 @@ class DifficultyAwareGridCreator(
             return true
         }
         val service = ratingService()
-        return if (!service.isSupported(grid.variant)) {
-            true
-        } else {
-            service.difficultyOfGrid(grid) in variant.options.difficultiesSetting
-        }
+        return service.difficultyOfGrid(grid) in variant.options.difficultiesSetting
     }
 }

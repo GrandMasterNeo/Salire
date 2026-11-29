@@ -271,4 +271,7 @@
     <string name="new_game_shape_square">Square board</string>
     <string name="new_game_shape_rectangular">Rectangular board</string>
     <string name="difficulty_unrated">Unrated puzzle</string>
+    <string name="generation_singleton_conflict">An 11 × 11 puzzle requires three to seven single-cell cages. Choose a different single-cell setting.</string>
+    <string name="generation_uncalibrated">This combination of puzzle options has no verified difficulty thresholds. Choose a different configuration.</string>
+    <string name="generation_invalid_options">This configuration is unavailable for new puzzles.</string>
 </resources>

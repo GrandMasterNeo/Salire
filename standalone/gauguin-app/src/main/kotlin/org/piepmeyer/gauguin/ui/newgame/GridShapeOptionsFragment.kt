@@ -14,6 +14,7 @@ import org.koin.androidx.viewmodel.ext.android.activityViewModel
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import org.piepmeyer.gauguin.R
+import org.piepmeyer.gauguin.calculation.GenerationConfigurationIssue
 import org.piepmeyer.gauguin.calculation.GridPreviewState
 import org.piepmeyer.gauguin.databinding.FragmentNewGameGridShapeOptionsBinding
 import org.piepmeyer.gauguin.preferences.ApplicationPreferences
@@ -171,9 +172,18 @@ class GridShapeOptionsFragment :
                         visibility = View.VISIBLE
                     }
                     is GridPreviewState.GridPreviewNoGridAvailableYet -> {
-                        setText(R.string.preview_choose_difficulty)
+                        val state = viewModel.gameVariantState.value
+                        val message = if (state.selectedDifficulty == null) R.string.preview_choose_difficulty else
+                            when (viewModel.configurationIssue(state)) {
+                                GenerationConfigurationIssue.SingletonConflict -> R.string.generation_singleton_conflict
+                                GenerationConfigurationIssue.Uncalibrated -> R.string.generation_uncalibrated
+                                GenerationConfigurationIssue.BoardSize, GenerationConfigurationIssue.NumberDomain,
+                                GenerationConfigurationIssue.DifficultySelection -> R.string.generation_invalid_options
+                                null -> null
+                            }
                         isClickable = false
-                        visibility = if (viewModel.gameVariantState.value.selectedDifficulty == null) View.VISIBLE else View.GONE
+                        visibility = if (message == null) View.GONE else View.VISIBLE
+                        message?.let(::setText)
                     }
                     else -> visibility = View.GONE
                 }

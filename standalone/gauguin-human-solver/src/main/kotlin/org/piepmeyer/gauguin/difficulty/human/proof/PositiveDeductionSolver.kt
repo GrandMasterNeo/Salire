@@ -1,5 +1,6 @@
 package org.piepmeyer.gauguin.difficulty.human.proof
 
+import org.piepmeyer.gauguin.creation.GenerationStageTimings
 import org.piepmeyer.gauguin.math.PublicPuzzle
 import org.piepmeyer.gauguin.math.proof.DeductionInterrupted
 import org.piepmeyer.gauguin.math.proof.DeductionLimits
@@ -13,6 +14,8 @@ import org.piepmeyer.gauguin.math.proof.ProofBudget
 import org.piepmeyer.gauguin.math.proof.ProofLine
 import org.piepmeyer.gauguin.math.proof.ProofSession
 import org.piepmeyer.gauguin.math.proof.TotalRelation
+
+import kotlin.time.measureTimedValue
 
 enum class DeductionTraversal { Forward, Reverse }
 
@@ -29,6 +32,14 @@ class PositiveDeductionSolver {
         limits: DeductionLimits = DeductionLimits(),
         traversal: DeductionTraversal,
         canceled: () -> Boolean = { false },
+    ): DeductionResult = solveMeasured(puzzle, limits, traversal, canceled)
+
+    internal suspend fun solveMeasured(
+        puzzle: PublicPuzzle,
+        limits: DeductionLimits = DeductionLimits(),
+        traversal: DeductionTraversal = DeductionTraversal.Forward,
+        canceled: () -> Boolean = { false },
+        timings: GenerationStageTimings? = null,
     ): DeductionResult {
         val budget = ProofBudget.start(limits, canceled)
         var session: ProofSession? = null
@@ -47,7 +58,8 @@ class PositiveDeductionSolver {
             }
             val proof = state.proof()
             val metrics = state.metrics()
-            val replay = PositiveProofVerifier().replay(puzzle, proof, limits, canceled)
+            val (replay, elapsed) = measureTimedValue { PositiveProofVerifier().replay(puzzle, proof, limits, canceled) }
+            timings?.replay = elapsed
             DeductionResult(replay.status, proof, metrics, replay.detail)
         } catch (interrupted: DeductionInterrupted) {
             DeductionResult(interrupted.status, session?.proof(), session?.metrics(), interrupted.message)

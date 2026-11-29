@@ -5,7 +5,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import org.piepmeyer.gauguin.RandomSingleton
 import org.piepmeyer.gauguin.Randomizer
-import org.piepmeyer.gauguin.creation.cage.CagePlacementExhausted
+import org.piepmeyer.gauguin.creation.cage.CageRepertoire
 import org.piepmeyer.gauguin.grid.Grid
 import org.piepmeyer.gauguin.math.PublicPuzzle
 import org.piepmeyer.gauguin.math.PuzzleVerification
@@ -18,7 +18,16 @@ class RandomCageGridCalculator(
     private val variant: GameVariant,
     private val randomizer: Randomizer = RandomSingleton.instance,
     private val shuffler: PossibleDigitsShuffler = RandomPossibleDigitsShuffler(randomizer.random()),
+    private val repertoire: CageRepertoire = CageRepertoire.Existing,
+    private val arithmeticRandomizer: Randomizer? = null,
 ) : GridCalculator {
+    private val creator = GridCreator(variant, randomizer, shuffler, repertoire, arithmeticRandomizer)
+
+    override suspend fun constructCandidate(timings: GenerationStageTimings?): Grid {
+        val context = currentCoroutineContext()
+        return creator.createRandomizedGridWithCages(timings) { context.ensureActive() }
+    }
+
     override suspend fun calculate(): Grid {
         var dlxNumber = 0
         var numAttempts = 0
@@ -32,9 +41,7 @@ class RandomCageGridCalculator(
         val cageOperationCounts = mutableMapOf<String, Int>()
         var invalidCageTargets = 0
         var cagePlacementRejects = 0
-        val generationContext = currentCoroutineContext()
         val startedAt = System.nanoTime()
-        val creator = GridCreator(variant, randomizer, shuffler)
         val difficultyGate = DifficultyAwareGridCreator(variant, randomizer, shuffler)
         // Load calibration once; diagnostics must not reload it for every rejected candidate.
         val diagnosticDifficultyRater = org.piepmeyer.gauguin.difficulty.GameDifficultyRater()
@@ -72,12 +79,9 @@ class RandomCageGridCalculator(
             dlxNumber = 0
             numAttempts++
             grid = try {
-                creator.createRandomizedGridWithCages { generationContext.ensureActive() }
-            } catch (_: CagePlacementExhausted) {
-                cagePlacementRejects++
-                continue
-            } catch (_: ArithmeticException) {
-                invalidCageTargets++
+                constructCandidate()
+            } catch (rejected: CandidateConstructionException) {
+                if (rejected.reason == ConstructionRejection.Placement) cagePlacementRejects++ else invalidCageTargets++
                 continue
             }
             if (grid.cages.any { it.result !in -PublicPuzzle.MAX_GENERATED_TARGET..PublicPuzzle.MAX_GENERATED_TARGET }) {

@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.InjectedParam
 import org.koin.core.component.KoinComponent
+import org.piepmeyer.gauguin.calculation.GenerationConfigurationIssue
 import org.piepmeyer.gauguin.calculation.GridCalculationService
 import org.piepmeyer.gauguin.calculation.GridPreviewCalculationService
 import org.piepmeyer.gauguin.calculation.GridPreviewState
@@ -97,6 +98,11 @@ class NewGameViewModel(
         }
     }
 
+    fun configurationIssue(state: GridVariantState): GenerationConfigurationIssue? =
+        state.generationRequest()?.let(calculationService::configurationIssue)
+
+    fun canStart(state: GridVariantState) = state.selectedDifficulty != null && configurationIssue(state) == null
+
     suspend fun startNewGame(): Grid? {
         val request = checkNotNull(gridVariantState().generationRequest())
         val grid = previewService.consumeGrid(request)
@@ -124,6 +130,10 @@ class NewGameViewModel(
 
     private fun refreshPreview(state: GridVariantState) {
         val request = state.generationRequest()
-        if (request == null) previewService.clearGrids() else previewService.calculateGrid(request)
+        if (request == null || calculationService.configurationIssue(request) != null) {
+            previewService.clearGrids()
+        } else {
+            previewService.calculateGrid(request)
+        }
     }
 }

@@ -1,178 +1,69 @@
 package org.piepmeyer.gauguin.creation.cage
 
-import io.github.oshai.kotlinlogging.KotlinLogging
 import org.piepmeyer.gauguin.Randomizer
-import org.piepmeyer.gauguin.grid.Grid
-import org.piepmeyer.gauguin.grid.GridCage
-import org.piepmeyer.gauguin.grid.GridCageAction
-import org.piepmeyer.gauguin.grid.GridCell
-import org.piepmeyer.gauguin.options.GridCageOperation
+import org.piepmeyer.gauguin.creation.CandidateConstructionException
+import org.piepmeyer.gauguin.creation.ConstructionRejection
+import org.piepmeyer.gauguin.grid.GridSize
 import org.piepmeyer.gauguin.options.SingleCageUsage
 import kotlin.math.sqrt
 
-private val logger = KotlinLogging.logger {}
 private const val MAX_LAYOUT_ATTEMPTS = 4_096
 
-internal class CagePlacementExhausted : IllegalStateException("Cage layout attempt limit reached")
-
+/** Construction receives no tier, operation set or clue targets. */
 class GridCageCreator(
     private val randomizer: Randomizer,
-    private val grid: Grid,
+    private val size: GridSize,
+    private val singletonUsage: SingleCageUsage,
     private val witness: IntArray,
+    repertoire: CageRepertoire = CageRepertoire.Existing,
 ) {
-    fun createCages(checkCanceled: () -> Unit = {}) {
+    private val shapes = repertoire.classic.filter { it != GridCageType.SINGLE }
+
+    fun createLayout(checkpoint: () -> Unit = {}): List<CagePlacement> {
         repeat(MAX_LAYOUT_ATTEMPTS) {
-            checkCanceled()
-            if (placeCages(checkCanceled)) return
+            checkpoint()
+            val layout = placeCages(checkpoint)
+            if (layout != null) return layout
         }
-        throw CagePlacementExhausted()
+        throw CandidateConstructionException(ConstructionRejection.Placement)
     }
 
-    private fun placeCages(checkCanceled: () -> Unit): Boolean {
-        var cageId = 0
-        if (grid.options.singleCageUsage == SingleCageUsage.FIXED_NUMBER) {
-            cageId = createSingleCages()
+    private fun placeCages(checkpoint: () -> Unit): List<CagePlacement>? {
+        val layout = mutableListOf<CagePlacement>()
+        val occupied = BooleanArray(size.surfaceArea)
+        if (singletonUsage == SingleCageUsage.FIXED_NUMBER) {
+            val count = (sqrt(size.surfaceArea.toDouble()) / 2).toInt()
+            for (index in fixedSingletons(size, witness, count, randomizer)) {
+                layout.add(CagePlacement(index, GridCageType.SINGLE))
+                occupied[index] = true
+            }
         }
 
-        for (cell in grid.cells) {
-            checkCanceled()
-            if (cell.cellInAnyCage()) {
-                continue
-            }
-
-            logger.trace { "Calculating cage type..." }
-            var cageType: GridCageType? = calculateCageType(cell)
-            logger.trace { "Calculating cage type finished." }
-
-            if (cageType == null) {
-                // Only possible cage is a single
-                if (grid.options.singleCageUsage == SingleCageUsage.DYNAMIC) {
-                    cageType = GridCageType.SINGLE
-                } else {
-                    grid.clearAllCages()
-                    logger.trace { "Clearing cages." }
-                    return false
+        for (index in occupied.indices) {
+            checkpoint()
+            if (occupied[index]) continue
+            val row = index / size.width
+            val column = index % size.width
+            val candidates = shapes.toMutableList()
+            var selected: GridCageType? = null
+            while (candidates.isNotEmpty()) {
+                val type = candidates.random(randomizer.random())
+                if (type.coordinates.all { (dx, dy) ->
+                        val x = column + dx
+                        val y = row + dy
+                        x in 0 until size.width && y in 0 until size.height && !occupied[y * size.width + x]
+                    }) {
+                    selected = type
+                    break
                 }
+                candidates.remove(type)
             }
-
-            logger.trace { "Calculating cage arithmetic..." }
-            val cage = calculateCageArithmetic(cageId++, cell, cageType, grid.options.cageOperation)
-            grid.addCage(cage)
-            logger.trace { "Calculated cage arithmetic." }
+            val type = selected ?: if (singletonUsage == SingleCageUsage.DYNAMIC) GridCageType.SINGLE else return null
+            val placement = CagePlacement(index, type)
+            placement.indices(size.width).forEach { occupied[it] = true }
+            layout.add(placement)
         }
-
-        return true
-    }
-
-    private fun calculateCageType(cell: GridCell): GridCageType? {
-        val cagesToTry = mutableListOf<GridCageType>()
-        cagesToTry += GridCageType.classicCageTypes()
-        cagesToTry -= GridCageType.SINGLE
-
-        // Historical 9x9 Mastery geometry bias: favor larger cages to
-        // counter the observed surplus of low-scoring, high-cage-count grids.
-        // Every chosen shape must still satisfy the original geometry checks.
-        // All other sizes and difficulty settings retain their prior selection.
-        val preferLarge = grid.gridSize.width == 9 &&
-            grid.gridSize.height == 9 &&
-            grid.options.difficultiesSetting ==
-                setOf(org.piepmeyer.gauguin.options.DifficultySetting.MASTERY)
-        if (preferLarge && randomizer.nextInt(4) != 0) {
-            val larger = cagesToTry.filter { it.coordinates.size == 4 }
-                .filter { isValidCageType(it, cell, grid) }
-            if (larger.isNotEmpty()) {
-                return larger.random(randomizer.random())
-            }
-        }
-
-        while (cagesToTry.isNotEmpty()) {
-            val cageType = cagesToTry.random(randomizer.random())
-
-            if (isValidCageType(cageType, cell, grid)) {
-                return cageType
-            }
-
-            cagesToTry -= cageType
-        }
-
-        return null
-    }
-
-    private fun createSingleCages(): Int {
-        val singles = (sqrt(grid.gridSize.surfaceArea.toDouble()) / 2).toInt()
-        val rowUsed = BooleanArray(grid.gridSize.height)
-        val colUsed = BooleanArray(grid.gridSize.width)
-        val valUsed = BooleanArray(grid.gridSize.amountOfNumbers)
-
-        for (cageId in 0 until singles) {
-            // Select from eligible cells rather than retrying indefinitely when
-            // a randomizer repeatedly chooses an occupied row/column/value.
-            val eligible = grid.cells.filter { cell ->
-                val digitIndex = grid.options.digitSetting.indexOf(witness[cell.cellNumber])
-                digitIndex >= 0 &&
-                    !rowUsed[cell.row] &&
-                    !colUsed[cell.column] &&
-                    !valUsed[digitIndex] &&
-                    !cell.cellInAnyCage()
-            }
-            check(eligible.isNotEmpty()) {
-                "No eligible cell for fixed single cage $cageId of $singles"
-            }
-            val cell = eligible[randomizer.nextInt(eligible.size)]
-            val cellIndex = grid.options.digitSetting.indexOf(witness[cell.cellNumber])
-
-            colUsed[cell.column] = true
-            rowUsed[cell.row] = true
-            valUsed[cellIndex] = true
-            val cage = GridCage.createWithSingleCellArithmetic(cageId, grid, cell, witness[cell.cellNumber])
-            grid.addCage(cage)
-        }
-        return singles
-    }
-
-    private fun isValidCageType(
-        cageType: GridCageType,
-        origin: GridCell,
-        grid: Grid,
-    ) = cageType.coordinates
-        .any {
-            val col = origin.column + it.first
-            val row = origin.row + it.second
-            val c = grid.getCellAt(row, col)
-
-            c == null || c.cellInAnyCage()
-        }.not()
-
-    private fun cellsFromCoordinates(
-        origin: GridCell,
-        cageType: GridCageType,
-    ): List<GridCell> =
-        cageType.coordinates.toList().map {
-            val col = origin.column + it.first
-            val row = origin.row + it.second
-
-            grid.getValidCellAt(row, col)
-        }
-
-    private fun calculateCageArithmetic(
-        id: Int,
-        origin: GridCell,
-        cageType: GridCageType,
-        operationSet: GridCageOperation,
-    ): GridCage {
-        val values = cellsFromCoordinates(origin, cageType).map { witness[it.cellNumber] }
-
-        val decider = GridCageOperationDecider(randomizer, values, operationSet)
-        val operation = decider.decideOperation()
-
-        return if (operation == GridCageAction.ACTION_NONE) {
-            GridCage.createWithSingleCellArithmetic(id, grid, origin, witness[origin.cellNumber])
-        } else {
-            val cage = GridCage.createWithCells(id, grid, operation, origin, cageType)
-
-            cage.result = GridCageResultCalculator(operation, values).calculateResultFromAction()
-
-            cage
-        }
+        val count = layout.count { it.type == GridCageType.SINGLE }
+        return if (size.width == 11 && size.height == 11 && count !in 3..7) null else layout
     }
 }
