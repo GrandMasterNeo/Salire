@@ -111,7 +111,7 @@ class LunarLoadingView(
     private companion object {
         const val FRAME_COUNT = 16
 
-        // The Foundational APK used 16 × 110 ms. At 108.75% speed this rounds to 1,618 ms.
-        const val CYCLE_MILLIS = 1618L
+        // Three quarters of the previous playback speed gives a 1,618 / 0.75 ms cycle.
+        const val CYCLE_MILLIS = 2157L
     }
 }

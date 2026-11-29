@@ -121,7 +121,7 @@ class GridCellUI(
                     1 -> (averageCellLength * 3f / 4)
                     2 -> (averageCellLength * 5f / 8)
                     else -> (averageCellLength * 7f / 6 / number.length)
-                }
+                } * BOARD_TEXT_SCALE
 
             paint.textSize = textSize
             paint.textAlign = Paint.Align.CENTER

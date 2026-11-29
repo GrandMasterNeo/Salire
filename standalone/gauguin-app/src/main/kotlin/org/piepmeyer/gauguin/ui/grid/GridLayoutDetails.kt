@@ -6,6 +6,8 @@ import org.piepmeyer.gauguin.grid.Grid
 import org.piepmeyer.gauguin.grid.GridCage
 import kotlin.math.max
 
+internal const val BOARD_TEXT_SCALE = 0.85f
+
 class GridLayoutDetails(
     private val cellSize: Pair<Float, Float>,
     private val painterHolder: GridPaintHolder,
@@ -74,7 +76,7 @@ class GridLayoutDetails(
 
     fun cageTextMarginY(): Int = max(10f / 119f * averageLengthOfCell(), 1f).toInt()
 
-    fun cageTextSize(): Float = averageLengthOfCell() / 3.5f
+    fun cageTextSize(): Float = averageLengthOfCell() / 3.5f * BOARD_TEXT_SCALE
 
     fun cageTextStrokeWidth(): Float = averageLengthOfCell() / 25f
 

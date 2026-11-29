@@ -38,7 +38,7 @@ class GridCellOptionsFragment :
 
     private lateinit var binding: FragmentNewGameOptionsBinding
 
-    private lateinit var singleDifficultyIdMap: Map<Int, Set<DifficultySetting>>
+    private lateinit var difficultyByChipId: Map<Int, DifficultySetting>
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -210,14 +210,13 @@ class GridCellOptionsFragment :
     }
 
     private fun createDifficultyChips() {
-        singleDifficultyIdMap =
+        difficultyByChipId =
             mapOf(
-                binding.chipDifficultyAny.id to DifficultySetting.all(),
-                binding.chipDifficultyDiscovery.id to setOf(DifficultySetting.DISCOVERY),
-                binding.chipDifficultyRefinement.id to setOf(DifficultySetting.REFINEMENT),
-                binding.chipDifficultyImplementation.id to setOf(DifficultySetting.IMPLEMENTATION),
-                binding.chipDifficultyUnification.id to setOf(DifficultySetting.UNIFICATION),
-                binding.chipDifficultyMastery.id to setOf(DifficultySetting.MASTERY),
+                binding.chipDifficultyDiscovery.id to DifficultySetting.DISCOVERY,
+                binding.chipDifficultyRefinement.id to DifficultySetting.REFINEMENT,
+                binding.chipDifficultyImplementation.id to DifficultySetting.IMPLEMENTATION,
+                binding.chipDifficultyUnification.id to DifficultySetting.UNIFICATION,
+                binding.chipDifficultyMastery.id to DifficultySetting.MASTERY,
             )
 
         binding.difficultyChipGroup.setOnCheckedStateChangeListener(difficultyChangelistener())
@@ -231,13 +230,7 @@ class GridCellOptionsFragment :
 
     private fun difficultyChangelistener() =
         ChipGroup.OnCheckedStateChangeListener { _, newCheckedChipIds ->
-            val digitdifficulties =
-                (binding.difficultyChipGroup.checkedChipIds + newCheckedChipIds)
-                    .flatMap { singleDifficultyIdMap[it]!! }
-                    .toSet()
-
-            applicationPreferences.difficultiesSetting = digitdifficulties
-
+            applicationPreferences.difficultiesSetting = newCheckedChipIds.map(difficultyByChipId::getValue).toSet()
             viewModel.calculateGrid()
         }
 
@@ -247,24 +240,11 @@ class GridCellOptionsFragment :
         binding.difficultyChipGroup.setOnCheckedStateChangeListener(null)
 
         binding.difficultyChipGroup.isSingleSelection = !multiSelection
-        binding.chipDifficultyAny.visibility = if (multiSelection) View.GONE else View.VISIBLE
         binding.difficultyMultiSelectionSwitch.isChecked = multiSelection
 
-        if (multiSelection) {
-            binding.chipDifficultyDiscovery.isChecked = DifficultySetting.DISCOVERY in applicationPreferences.difficultiesSetting
-            binding.chipDifficultyRefinement.isChecked = DifficultySetting.REFINEMENT in applicationPreferences.difficultiesSetting
-            binding.chipDifficultyImplementation.isChecked = DifficultySetting.IMPLEMENTATION in applicationPreferences.difficultiesSetting
-            binding.chipDifficultyUnification.isChecked = DifficultySetting.UNIFICATION in applicationPreferences.difficultiesSetting
-            binding.chipDifficultyMastery.isChecked = DifficultySetting.MASTERY in applicationPreferences.difficultiesSetting
-        } else {
-            val chipId =
-                singleDifficultyIdMap
-                    .filterValues { it == applicationPreferences.difficultiesSetting }
-                    .keys
-                    .first()
-
-            binding.difficultyChipGroup.check(chipId)
-        }
+        binding.difficultyChipGroup.clearCheck()
+        val selected = applicationPreferences.difficultiesSetting
+        difficultyByChipId.filterValues { it in selected }.keys.forEach(binding.difficultyChipGroup::check)
 
         binding.difficultyChipGroup.setOnCheckedStateChangeListener(difficultyChangelistener())
     }

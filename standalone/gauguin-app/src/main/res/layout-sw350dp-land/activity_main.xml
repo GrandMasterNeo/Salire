@@ -20,7 +20,7 @@
             android:id="@+id/mainConstraintLayout"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_marginBottom="84dp">
+            android:layout_marginBottom="72dp">
 
             <FrameLayout
                 android:id="@+id/gameTopFrame"
@@ -36,8 +36,8 @@
                 android:id="@+id/gridview"
                 android:layout_width="0dp"
                 android:layout_height="0dp"
-                android:layout_marginTop="8dp"
-                android:layout_marginBottom="8dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="4dp"
                 android:transitionName="grid"
                 app:layout_constraintDimensionRatio="1:1"
                 app:layout_constraintTop_toBottomOf="@+id/gameTopFrame"

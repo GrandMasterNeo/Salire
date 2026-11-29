@@ -86,13 +86,6 @@
                 >
 
                 <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_difficulty_any"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:text="@string/game_setting_difficulty_random"/>
-
-                <com.google.android.material.chip.Chip
                     android:id="@+id/chip_difficulty_discovery"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"

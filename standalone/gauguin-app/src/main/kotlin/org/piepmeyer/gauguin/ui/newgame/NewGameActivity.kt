@@ -1,8 +1,6 @@
 package org.piepmeyer.gauguin.ui.newgame
 
-import android.content.Intent
 import android.os.Bundle
-import android.view.View
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -14,15 +12,12 @@ import com.google.android.material.sidesheet.SideSheetBehavior
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
-import org.piepmeyer.gauguin.DebugVariantService
 import org.piepmeyer.gauguin.R
 import org.piepmeyer.gauguin.databinding.ActivityNewgameBinding
 import org.piepmeyer.gauguin.ui.ActivityUtils
-import org.piepmeyer.gauguin.ui.challenge.ChooseChallengeActivity
 
 class NewGameActivity : AppCompatActivity() {
     private val activityUtils: ActivityUtils by inject()
-    private val debugVariant: DebugVariantService by inject()
 
     private lateinit var binding: ActivityNewgameBinding
     private val viewModel: NewGameViewModel by viewModel()
@@ -41,14 +36,6 @@ class NewGameActivity : AppCompatActivity() {
         activityUtils.configureFullscreen(this)
 
         binding.startnewgame.setOnClickListener { viewModel.viewModelScope.launch { startNewGame() } }
-        binding.showChallenges.setOnClickListener { showChallenges() }
-
-        binding.showChallenges.visibility =
-            if (debugVariant.isDebuggable()) {
-                View.VISIBLE
-            } else {
-                View.GONE
-            }
 
         shapeOptionsFragment = GridShapeOptionsFragment()
 
@@ -128,13 +115,5 @@ class NewGameActivity : AppCompatActivity() {
         } else {
             finish()
         }
-    }
-
-    private fun showChallenges() {
-        val intent = Intent(this, ChooseChallengeActivity::class.java)
-
-        this.startActivity(intent)
-
-        finishAfterTransition()
     }
 }

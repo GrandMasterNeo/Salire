@@ -49,6 +49,12 @@ class NewGameViewModel(
     private val previewService =
         GridPreviewCalculationService(calculationService, viewModelScope)
 
+    init {
+        if (applicationPreferences.difficultiesSetting.isEmpty()) {
+            applicationPreferences.difficultiesSetting = setOf(DifficultySetting.REFINEMENT)
+        }
+    }
+
     private val mutableGameVariantState = MutableStateFlow(gridVariantState())
     private val mutableDifficultySelectionState = MutableStateFlow(initialDifficultySelectionState())
 
@@ -78,7 +84,7 @@ class NewGameViewModel(
     }
 
     private fun initialDifficultySelectionState(): DifficultySelectionState =
-        if (DifficultySetting.isApplicableToSingleSelection(applicationPreferences.difficultiesSetting)) {
+        if (applicationPreferences.difficultiesSetting.size == 1) {
             DifficultySelectionState.SINGLE_SELECTION
         } else {
             DifficultySelectionState.MULTI_SELECTION
@@ -122,10 +128,17 @@ class NewGameViewModel(
     fun singleCellOptionsAvailable(): Boolean = mutableGameVariantState.value.calculationAlgorithm == GridCalculationAlgorithm.RandomGrid
 
     fun updateDifficultyMultiSelection(value: DifficultySelectionState) {
-        if (value == DifficultySelectionState.SINGLE_SELECTION) {
-            if (!DifficultySetting.isApplicableToSingleSelection(applicationPreferences.difficultiesSetting)) {
-                applicationPreferences.difficultiesSetting = DifficultySetting.all()
-            }
+        if (mutableDifficultySelectionState.value == value) return
+
+        val selected = applicationPreferences.difficultiesSetting
+        if (value == DifficultySelectionState.SINGLE_SELECTION && selected.size != 1) {
+            applicationPreferences.difficultiesSetting = setOf(
+                if (DifficultySetting.REFINEMENT in selected) {
+                    DifficultySetting.REFINEMENT
+                } else {
+                    DifficultySetting.entries.firstOrNull { it in selected } ?: DifficultySetting.REFINEMENT
+                },
+            )
         }
 
         mutableDifficultySelectionState.value = value

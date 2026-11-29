@@ -92,7 +92,7 @@ class GridCellUIPossibleNumbersDrawer(
         val averageLengthOfCell = (cellSize.first + cellSize.second) / 2
 
         for (textDivider in listOf(4f, 4.25f, 4.5f, 4.75f, 5f, 5.25f, 5.5f, 5.75f)) {
-            paint.textSize = (averageLengthOfCell / textDivider).toInt().toFloat()
+            paint.textSize = averageLengthOfCell / textDivider * BOARD_TEXT_SCALE
             val possiblesLines =
                 calculatePossibleLines(
                     paint,
@@ -107,7 +107,7 @@ class GridCellUIPossibleNumbersDrawer(
             }
         }
 
-        paint.textSize = (averageLengthOfCell / 6.0f).toInt().toFloat()
+        paint.textSize = averageLengthOfCell / 6f * BOARD_TEXT_SCALE
         return calculatePossibleLines(paint, invalidPossibles, cellSize, layoutDetails, numeralSystem)
     }
 
@@ -163,7 +163,7 @@ class GridCellUIPossibleNumbersDrawer(
         layoutDetails: GridLayoutDetails,
         numeralSystem: NumeralSystem,
     ) {
-        paint.textSize = (layoutDetails.averageLengthOfCell() / 4.75).toInt().toFloat()
+        paint.textSize = layoutDetails.averageLengthOfCell() / 4.75f * BOARD_TEXT_SCALE
         val xOffset = layoutDetails.possibleNumbersMarginX() * 2
 
         val yOffset =

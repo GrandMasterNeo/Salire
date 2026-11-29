@@ -305,10 +305,8 @@ class GridUI :
         previewPath.lineTo(distanceFromEdge, 0f)
         previewPath.lineTo(distanceFromEdge, 0f)
         previewPath.lineTo(0f, distanceFromEdge)
-        val cageTextSize = (distanceFromEdge / 3).toInt()
-
         val textPaint = paintHolder.previewBannerTextPaint()
-        textPaint.textSize = cageTextSize.toFloat()
+        textPaint.textSize = distanceFromEdge / 3 * BOARD_TEXT_SCALE
 
         val previewText =
             if (previewStillCalculating) {
