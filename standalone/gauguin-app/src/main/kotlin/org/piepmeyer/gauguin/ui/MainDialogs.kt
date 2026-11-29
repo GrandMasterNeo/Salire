@@ -4,9 +4,9 @@ import android.app.ActivityOptions
 import android.content.DialogInterface
 import android.content.Intent
 import android.text.InputType
+import android.view.View
 import android.widget.EditText
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.mikepenz.materialdrawer.widget.MaterialDrawerSliderView
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import org.piepmeyer.gauguin.R
@@ -89,12 +89,12 @@ class MainDialogs(
         }
     }
 
-    fun openAboutDialog(drawerLayout: MaterialDrawerSliderView) {
+    fun openAboutDialog(artwork: View) {
         val intent = Intent(mainActivity, AboutActivity::class.java)
         val options =
             ActivityOptions.makeSceneTransitionAnimation(
                 mainActivity,
-                drawerLayout.stickyHeaderView!!.findViewById(R.id.navigation_drawer_picture),
+                artwork,
                 "app_picture_navigation_and_about_dialog",
             )
         mainActivity.startActivity(intent, options.toBundle())

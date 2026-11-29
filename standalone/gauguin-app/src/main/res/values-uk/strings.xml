@@ -6,7 +6,6 @@
     <string name="main_menu_item_show_statistics">Статистика</string>
     <string name="main_menu_item_open_settings">Налаштування</string>
     <string name="main_menu_item_show_help">Допомога</string>
-    <string name="main_menu_item_open_github_issues">Зворотній зв\'язок</string>
     <string name="main_activity_application_bar_item_show_mistakes">Показати помилки</string>
     <string name="main_activity_application_bar_item_reveal_cell">Розкрити клітинку</string>
     <string name="main_activity_application_bar_item_erase_selected_cell">Стерти клітинку</string>
@@ -34,14 +33,7 @@
     <string name="help_rules_title">Правила</string>
     <string name="help_rules_summary">Заповніть кожен рядок і стовпець наявними числами. Числа можуть бути використані лише один раз у кожному рядку та стовпці.\n\nЖирні лінії вказують на «області» (cages), у кожній з яких є математична головоломка, яку потрібно розв\'язати. Наприклад, «5+» означає, що сума всіх чисел у цій області повинна дорівнювати 5.\n\nЧисла можуть використовуватися в одній області більше ніж один раз, за умови, що кожне число зустрічається лише один раз у кожному рядку або стовпці.</string>
     <string name="help_instructions_title">Як грати</string>
-    <string name="help_instructions_summary">Заповніть клітинки сітки, використовуючи кнопки з числами. Щоб ввести число в обрану клітинку, натисніть і утримуйте кнопку з числом. Щоб додати або видалити можливе число, просто натисніть кнопку з числом.\n\nВикористовуйте знак питання, щоб перевірити, чи є помилки в заповнених клітинках.\n\nGauguin автоматично збереже вашу гру, якщо вам потрібно перерватися.</string>
-    <string name="about_version_title">Версія</string>
-    <string name="about_license_title">Ліцензія</string>
-    <string name="about_website_summary">Відвідайте нашу домашню сторінку <a href="https://gauguin.app">https://gauguin.app</a>\nПовідомляйте про будь-які помилки чи пропозиції <a href="https://github.com/meikpiep/gauguin">https://github.com/meikpiep/gauguin</a></string>
-    <string name="about_developers_title">Розробник</string>
-    <string name="about_developers_summary">Мейк Пайпмайєр\n\nФорк від HoloKenMod 1.6.1 від Адама Квелера\n\nФорк від Holoken 1.1.1 від Аманди Чоу, з великою подякою Бену Бакстону та Стівену Лі з Mathdoku</string>
-    <string name="about_changelog_title">Журнал змін</string>
-    <string name="about_changelog_summary">Дивіться <a href="https://github.com/meikpiep/gauguin/releases">https://github.com/meikpiep/gauguin/releases</a></string>
+    <string name="help_instructions_summary">Заповніть клітинки сітки, використовуючи кнопки з числами. Щоб ввести число в обрану клітинку, натисніть і утримуйте кнопку з числом. Щоб додати або видалити можливе число, просто натисніть кнопку з числом.\n\nВикористовуйте знак питання, щоб перевірити, чи є помилки в заповнених клітинках.\n\nSalīre автоматично збереже вашу гру, якщо вам потрібно перерватися.</string>
     <string name="dialog_restart_current_game_title">Перезапустити гру?</string>
     <string name="dialog_restart_current_game_message">Гру буде перезапущено.</string>
     <string name="dialog_restart_current_game_cancel_button">Скасувати</string>
@@ -122,7 +114,7 @@
     <string name="setting_theme_entry_light">Світла</string>
     <string name="setting_theme_entry_dark">Темна</string>
     <string name="setting_theme_entry_system">Системна</string>
-    <string name="setting_theme_entry_gauguin_own_theme">Поль Гоген</string>
+    <string name="setting_theme_entry_gauguin_own_theme">Тема Salīre</string>
     <string name="setting_theme_entry_dynamic_colors">Динамічні кольори</string>
     <string name="setting_theme_entry_monochrome_theme">Монохромна</string>
     <string name="setting_theme_switch_use_plain_black_as_background">Використовувати повністю чорний фон</string>
@@ -147,10 +139,7 @@
     <string name="setting_maximum_cell_size_summary">Максимальний розмір клітинки в \"dp\"</string>
     <string name="setting_grid_takes_remaining_space_if_necessary_summary_on">Використовувати прямокутні клітинки, якщо сітка дуже велика (довжина 10 або більше), а простір екрана обмежений.</string>
     <string name="setting_grid_takes_remaining_space_if_necessary_summary_off">Завжди використовувати клітинки квадратної форми</string>
-    <string name="about_quote_paul_gauguin_text">\"Мистецтво — це або плагіат, або революція.\"</string>
-    <string name="about_quote_paul_gauguin_meta_data">Поль Гоген\n(1848-1903)</string>
     <string name="about_button_close">Закрити</string>
-    <string name="about_button_share_application_log">Надіслати лог програми…</string>
     <string name="statistics_diagram_duration_and_scatter_plot_button_scatter_plot">Діаграма розсіювання</string>
     <string name="statistics_diagram_duration_and_scatter_plot_button_duration_only">Лише тривалість</string>
     <string name="statistics_diagram_scatter_plot_label_difficulty">Складність</string>
@@ -167,7 +156,6 @@
     <string name="statistics_diagram_threshold_average_value">В середньому</string>
     <string name="statistics_dialog_reset_statistics_ok_button">Так</string>
     <string name="help_dismiss_dialog_button">Гаразд</string>
-    <string name="about_website_title">Сторінка проєкту</string>
     <string name="dialog_restart_current_game_ok_button">Так</string>
     <string name="dialog_save_current_game_with_comment_ok_button">Гаразд</string>
     <string name="dialog_delete_game_ok_button">Так</string>

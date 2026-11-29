@@ -7,7 +7,6 @@
     <string name="main_menu_item_load_game">Wczytaj</string>
     <string name="main_menu_item_save_game_with_comment">Zapisz z komentarzami</string>
     <string name="main_menu_item_restart_game">Zrestartuj grę</string>
-    <string name="main_menu_item_open_github_issues">Błędy i sugestie</string>
     <string name="main_activity_application_bar_item_show_mistakes">Pokaż błędy</string>
     <string name="main_activity_application_bar_item_reveal_cell">Otwórz komórkę</string>
     <string name="main_activity_application_bar_item_erase_selected_cell">Wymaż komórkę</string>

@@ -5,9 +5,7 @@ import android.content.Intent
 import android.view.View
 import android.widget.Button
 import androidx.appcompat.view.ContextThemeWrapper
-import androidx.core.net.toUri
 import androidx.drawerlayout.widget.DrawerLayout
-import androidx.fragment.app.commit
 import com.mikepenz.materialdrawer.holder.StringHolder
 import com.mikepenz.materialdrawer.model.DividerDrawerItem
 import com.mikepenz.materialdrawer.model.PrimaryDrawerItem
@@ -84,13 +82,6 @@ class MainNavigationViewService(
             identifier = 8
             iconRes = R.drawable.outline_help_24
         }
-    private val bugsAndFeaturesItem =
-        SecondaryDrawerItem().apply {
-            nameRes = R.string.main_menu_item_open_github_issues
-            identifier = 9
-            iconRes = R.drawable.outline_bug_report_24
-        }
-
     fun initialize() {
         val savedGamesListener =
             SavedGamesListener {
@@ -125,7 +116,6 @@ class MainNavigationViewService(
             statisticsItem,
             settingsItem,
             helpItem,
-            bugsAndFeaturesItem,
         )
 
         val header =
@@ -140,12 +130,13 @@ class MainNavigationViewService(
 
         binding.mainNavigationView.stickyHeaderView = header
         header.setBackgroundResource(0)
-        header.setOnClickListener {
-            mainActivity.supportFragmentManager.commit {
-                binding.mainNavigationView.drawerLayout?.close()
-                MainDialogs(mainActivity).openAboutDialog(binding.mainNavigationView)
-            }
+        val artwork = header.findViewById<View>(R.id.navigation_drawer_picture)
+        val openAbout = View.OnClickListener {
+            binding.mainNavigationView.drawerLayout?.close()
+            MainDialogs(mainActivity).openAboutDialog(artwork)
         }
+        header.setOnClickListener(openAbout)
+        artwork.setOnClickListener(openAbout)
 
         /*
          * Avoid dragging the menu. This would potentially interfere with the user interacting with
@@ -229,12 +220,6 @@ class MainNavigationViewService(
 
                 helpItem -> {
                     MainDialogs(mainActivity).openHelpDialog()
-                }
-
-                bugsAndFeaturesItem -> {
-                    val intent = Intent(Intent.ACTION_VIEW)
-                    intent.data = "https://github.com/meikpiep/gauguin/issues".toUri()
-                    mainActivity.startActivity(intent)
                 }
             }
             binding.container.close()

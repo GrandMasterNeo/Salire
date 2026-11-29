@@ -58,7 +58,6 @@
     <string name="main_menu_item_save_game_with_comment">Сохранить с комментарием</string>
     <string name="main_activity_application_bar_item_current_game_saved">Игра сохранена успешно.</string>
     <string name="statistics_info_value_maximum_short">Макс</string>
-    <string name="about_changelog_title">Журнал изменений</string>
     <string name="dialog_save_current_game_with_comment_message">Пожалуйста, введите свой комментарий ниже.</string>
     <string name="dialog_save_current_game_with_comment_ok_button">ОК</string>
     <string name="game_setting_digits_padovan">Падован</string>
@@ -71,12 +70,8 @@
     <string name="setting_show_timer_title">Отображать таймер</string>
     <string name="setting_maximum_cell_size_summary">Максимальный размер ячейки в \"dp\"</string>
     <string name="setting_grid_takes_remaining_space_if_necessary_title">Использовать всё пространство для огромных сеток</string>
-    <string name="about_quote_paul_gauguin_text">„Искусство – это либо плагиат, либо революция“</string>
-    <string name="about_button_share_application_log">Поделиться журналом приложения…</string>
     <string name="statistics_diagram_duration_and_scatter_plot_button_duration_only">Только длительность</string>
-    <string name="about_quote_paul_gauguin_meta_data">Поль Гоген\n(1848–1903)</string>
     <string name="setting_flag_use_fast_finishing_mode_title">Использовать режим быстрого завершения</string>
-    <string name="main_menu_item_open_github_issues">Обратная связь</string>
     <string name="load_game_screen_no_saved_games_found">Нет сохранённых игр.</string>
     <string name="load_game_screen_title">Загрузить игру</string>
     <string name="load_game_screen_delete_all_button">Удалить всё</string>
@@ -95,12 +90,6 @@
     <string name="help_overall_title">Помощь</string>
     <string name="help_rules_title">Правила</string>
     <string name="help_dismiss_dialog_button">ОК</string>
-    <string name="about_version_title">Версия</string>
-    <string name="about_license_title">Лицензия</string>
-    <string name="about_website_title">Домашняя страница проекта</string>
-    <string name="about_developers_title">Разработчик</string>
-    <string name="about_developers_summary">Meik Piepmeyer\n\nОснован на HoloKenMod 1.6.1 от Adam Queler\n\nОснован на Holoken 1.1.1 от Amanda Chow, с большим вкладом Ben Buxton и Stephen Lee из Mathdoku</string>
-    <string name="about_changelog_summary">См. <a href="https://github.com/meikpiep/gauguin/releases">https://github.com/meikpiep/gauguin/releases</a></string>
     <string name="game_setting_single_cages_dynamic">Динамично</string>
     <string name="game_setting_new_grid_shape_rectangular">Прямоугольник</string>
     <string name="game_setting_new_grid_options_advanced_options">Расширенные</string>
@@ -135,7 +124,6 @@
     <string name="statistics_info_value_average_short">Сред</string>
     <string name="game_grid_cage_math_result_single_cell">%1$s</string>
     <string name="statistics_puzzles_solved_current_streak">Текущая серия решений</string>
-    <string name="about_website_summary">Сообщайте о любых ошибках или предложениях по адресу <a href="https://github.com/meikpiep/gauguin">https://github.com/meikpiep/gauguin</a></string>
     <string name="main_activity_application_bar_item_undo_one_step">Отменить</string>
     <string name="statistics_diagram_streaks">Серии решений</string>
     <string name="main_activity_application_bar_item_reveal_cell">Раскрыть ячейку</string>
@@ -150,7 +138,7 @@
     <string name="statistics_diagram_threshold_average_value">Средняя</string>
     <string name="statistics_info_value_minimum_short">Мин</string>
     <string name="game_grid_cage_math_result_no_operator_shown">%1$s</string>
-    <string name="help_instructions_summary">Заполните ячейки сетки с помощью числовых кнопок. Чтобы ввести число в выбранную ячейку, нажмите и удерживайте числовую кнопку. Чтобы добавить или удалить вероятное число, просто нажмите числовую кнопку.\n\nИспользуйте вопросительный знак, чтобы проверить, нет ли ошибок в заполненных ячейках.\n\nGauguin автоматически сохранит вашу игру, если вам нужно будет остановиться.</string>
+    <string name="help_instructions_summary">Заполните ячейки сетки с помощью числовых кнопок. Чтобы ввести число в выбранную ячейку, нажмите и удерживайте числовую кнопку. Чтобы добавить или удалить вероятное число, просто нажмите числовую кнопку.\n\nИспользуйте вопросительный знак, чтобы проверить, нет ли ошибок в заполненных ячейках.\n\nSalīre автоматически сохранит вашу игру, если вам нужно будет остановиться.</string>
     <string name="dialog_restart_current_game_title">Перезапустить игру?</string>
     <string name="dialog_restart_current_game_message">Игра будет перезапущена.</string>
     <string name="new_grid_preview_banner_still_calculating">Превью...</string>
@@ -166,7 +154,7 @@
     <string name="main_menu_item_restart_game">Перезапустить игру</string>
     <string name="setting_group_assistance">Помощь в игре</string>
     <string name="setting_night_mode_title">Режим цвета</string>
-    <string name="setting_theme_entry_gauguin_own_theme">Тема Gauguin</string>
+    <string name="setting_theme_entry_gauguin_own_theme">Тема Salīre</string>
     <string name="game_difficulty_level_unknown_bound_at_start_or_end_of_range">–</string>
     <string name="setting_theme_entry_monochrome_theme">Монохромная</string>
     <string name="setting_theme_switch_use_plain_black_as_background">Использовать полностью чёрный фон</string>

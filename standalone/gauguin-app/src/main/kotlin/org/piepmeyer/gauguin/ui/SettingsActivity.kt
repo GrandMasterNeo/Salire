@@ -6,7 +6,9 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.commit
+import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import org.koin.android.ext.android.inject
 import org.piepmeyer.gauguin.R
 
@@ -58,6 +60,15 @@ class SettingsActivity : AppCompatActivity() {
             rootKey: String?,
         ) {
             setPreferencesFromResource(R.xml.root_preferences, rootKey)
+            findPreference<Preference>("licenses")?.setOnPreferenceClickListener {
+                val license = resources.openRawResource(R.raw.gpl_v3).bufferedReader().use { it.readText() }
+                MaterialAlertDialogBuilder(requireContext())
+                    .setTitle(R.string.setting_licenses_title)
+                    .setMessage(getString(R.string.setting_licenses_notice) + "\n\n" + license)
+                    .setPositiveButton(R.string.about_button_close, null)
+                    .show()
+                true
+            }
         }
     }
 }

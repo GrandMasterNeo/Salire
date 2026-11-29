@@ -99,4 +99,8 @@
             android:summaryOff="@string/setting_fill_single_cages_at_start_summary_off"
             android:defaultValue="false" />
     </PreferenceCategory>
+    <Preference
+        android:key="licenses"
+        android:title="@string/setting_licenses_title"
+        android:persistent="false" />
 </PreferenceScreen>

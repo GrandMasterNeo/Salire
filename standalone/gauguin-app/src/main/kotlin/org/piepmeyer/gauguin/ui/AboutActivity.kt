@@ -1,6 +1,5 @@
 package org.piepmeyer.gauguin.ui
 
-import android.content.Intent
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -34,9 +33,9 @@ class AboutActivity : AppCompatActivity() {
                         or WindowInsetsCompat.Type.displayCutout(),
                 )
             v.setPadding(
-                0,
-                0,
-                0,
+                innerPadding.left,
+                innerPadding.top,
+                innerPadding.right,
                 innerPadding.bottom,
             )
 
@@ -45,40 +44,6 @@ class AboutActivity : AppCompatActivity() {
 
         binding.aboutClose.setOnClickListener {
             finishAfterTransition()
-        }
-
-        binding.aboutShareApplicationLog.setOnClickListener {
-            val reversedLines =
-                Runtime
-                    .getRuntime()
-                    .exec("logcat -d")
-                    .inputStream
-                    .bufferedReader()
-                    .readLines()
-                    .reversed()
-                    .toMutableList()
-
-            var logLength = 0
-            val logLines = mutableListOf<String>()
-
-            while (reversedLines.isNotEmpty() && logLength < 100_000) {
-                logLines += reversedLines.first()
-                logLength += reversedLines.first().length
-
-                reversedLines.removeAt(0)
-            }
-
-            val logText = logLines.reversed().joinToString(separator = System.lineSeparator())
-
-            val sendIntent: Intent =
-                Intent().apply {
-                    action = Intent.ACTION_SEND
-                    putExtra(Intent.EXTRA_TEXT, logText)
-                    type = "text/plain"
-                }
-
-            val shareIntent = Intent.createChooser(sendIntent, null)
-            startActivity(shareIntent)
         }
     }
 }

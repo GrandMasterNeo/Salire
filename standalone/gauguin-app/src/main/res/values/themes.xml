@@ -83,7 +83,7 @@
         <item name="colorGridValue">@color/md_theme_light_onBackground</item>
         <item name="colorGridSelected">@color/md_theme_light_secondary</item>
         <item name="colorGridSelectedText">@color/md_theme_light_onSecondary</item>
-        <item name="colorGridCage">#512f36</item>
+        <item name="colorGridCage">@color/md_theme_light_secondary</item>
         <item name="colorGridCageText">@color/md_theme_light_primary</item>
         <item name="colorGridWarningText">?colorError</item>
     </style>
@@ -154,8 +154,8 @@
         <item name="colorMainHintPopupErrorsForeground">#221b00</item>
         <item name="colorMainHintPopupErrorsBackground">#ffe171</item>
         <item name="colorGridValue">@color/md_theme_dark_onBackground</item>
-        <item name="colorGridSelected">@color/CustomColor1</item>
-        <item name="colorGridSelectedText">@color/md_theme_dark_shadow</item>
+        <item name="colorGridSelected">@color/md_theme_dark_tertiary</item>
+        <item name="colorGridSelectedText">@color/md_theme_dark_onTertiary</item>
         <item name="colorGridCage">@color/md_theme_dark_secondary</item>
         <item name="colorGridCageText">@color/md_theme_dark_primary</item>
         <item name="colorGridWarningText">?colorError</item>

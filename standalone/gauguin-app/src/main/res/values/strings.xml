@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Gauguin</string>
+    <string name="app_name" translatable="false">Salīre</string>
     <string name="main_menu_item_new">New Game</string>
     <string name="main_menu_item_load_game">Load</string>
     <string name="main_menu_item_save_game">Save</string>
@@ -9,7 +9,6 @@
     <string name="main_menu_item_show_statistics">Statistics</string>
     <string name="main_menu_item_open_settings">Settings</string>
     <string name="main_menu_item_show_help">Help</string>
-    <string name="main_menu_item_open_github_issues">Bugs and Features</string>
     <string name="main_activity_application_bar_item_show_mistakes">Show mistakes</string>
     <string name="main_activity_application_bar_item_reveal_cell">Reveal Cell</string>
     <string name="main_activity_reveal_cell_unavailable">Salīre could not verify a unique solution for this puzzle.</string>
@@ -97,18 +96,8 @@
     <string name="help_rules_title">Rules</string>
     <string name="help_rules_summary">Fill in each row and column with the available numbers. Numbers may only be used once per row and column.\n\nThick lines indicate \'cages\', where each cage has a math puzzle to be solved. For example, \'5+\' means all numbers in that cage must add up to 5.\n\nNumbers may be used more than once per cage, as long as there is only one of each number per row or column.</string>
     <string name="help_instructions_title">How to play</string>
-    <string name="help_instructions_summary">Fill up the grid cells using the number buttons. To enter a number to the selected cell, long-press the number button. To add or remove a possible number, just press the number button.\n\nUse the question mark to see if there are any mistakes in the filled cells.\n\nGauguin will auto-save your game if you need to stop.</string>
+    <string name="help_instructions_summary">Fill up the grid cells using the number buttons. To enter a number to the selected cell, long-press the number button. To add or remove a possible number, just press the number button.\n\nUse the question mark to see if there are any mistakes in the filled cells.\n\nSalīre will autosave your game if you need to stop.</string>
     <string name="help_dismiss_dialog_button">OK</string>
-    <string name="about_version_title">Version</string>
-    <string name="about_version_name" translatable="false">@string/versionName</string>
-    <string name="about_license_title">License</string>
-    <string name="about_license_summary">GNU General Public License v3</string>
-    <string name="about_website_title">Project Home</string>
-    <string name="about_website_summary">Visit our Homepage at <a href="https://gauguin.app">https://gauguin.app</a>\nReport any bugs or suggestions at <a href="https://github.com/meikpiep/gauguin">https://github.com/meikpiep/gauguin</a></string>
-    <string name="about_developers_title">Developer</string>
-    <string name="about_developers_summary">Meik Piepmeyer\n \nForked from HoloKenMod 1.6.1 by Adam Queler\n\nForked from Holoken 1.1.1 by Amanda Chow, with much credit to Ben Buxton and Stephen Lee of Mathdoku</string>
-    <string name="about_changelog_title">Changelog</string>
-    <string name="about_changelog_summary">See <a href="https://github.com/meikpiep/gauguin/releases">https://github.com/meikpiep/gauguin/releases</a></string>
     <string name="dialog_restart_current_game_title">Restart game?</string>
     <string name="dialog_restart_current_game_message">This game will be restarted.</string>
     <string name="dialog_restart_current_game_ok_button">OK</string>
@@ -196,7 +185,7 @@
     <string name="setting_theme_entry_light">Light</string>
     <string name="setting_theme_entry_dark">Dark</string>
     <string name="setting_theme_entry_system">System Default</string>
-    <string name="setting_theme_entry_gauguin_own_theme">Gauguin Theme</string>
+    <string name="setting_theme_entry_gauguin_own_theme">Salīre Theme</string>
     <string name="setting_theme_entry_dynamic_colors">Dynamic Colors</string>
     <string name="setting_theme_entry_monochrome_theme">Monochrome</string>
     <string name="setting_theme_switch_use_plain_black_as_background">Use plain black as background</string>
@@ -227,10 +216,14 @@
     <string name="setting_use_broader_grid_cage_frames_to_enhance_visibility_title">Draw broad cage frames</string>
     <string name="setting_use_broader_grid_cage_frames_to_enhance_visibility_summary_on">Use broader frames around grid cages and the selected cell. Should enhance readability.</string>
     <string name="setting_use_broader_grid_cage_frames_to_enhance_visibility_summary_off">Use default, narrow farmes around grid cages and the selected cell.</string>
-    <string name="about_quote_paul_gauguin_text">“Art is either plagiarism or revolution.”</string>
-    <string name="about_quote_paul_gauguin_meta_data">Paul Gauguin\n(1848–1903)</string>
     <string name="about_button_close">Close</string>
-    <string name="about_button_share_application_log">Share Application Log…</string>
+    <string name="about_salire_label">About Salīre</string>
+    <string name="about_salire_subtitle">The Art of Logical Mastery</string>
+    <string name="about_salire_description">Salīre takes its name from the Latin word for “to leap.” It is an arithmetic Latin-square puzzle. Place numbers without repeating them in any row or column, and use the arithmetic clues in each outlined cage to work out where the numbers belong.</string>
+    <string name="about_salire_ethics_title">Independent discovery</string>
+    <string name="about_salire_ethics">Salīre is designed to help you build confidence in your own reasoning. The rules are public, your pencil marks belong to you, and you choose what to explore and in what order. Solve Next Step explains a deduction and waits for your approval before making a change. The aim is to practice solving problems through reasoning you can justify.</string>
+    <string name="setting_licenses_title">License and attribution</string>
+    <string name="setting_licenses_notice">Salīre modifies Gauguin by Meik Piepmeyer, with upstream work from HoloKenMod by Adam Queler, Holoken by Amanda Chow, and Mathdoku by Ben Buxton and Stephen Lee. The application is licensed under the GNU General Public License, version 3, and comes without warranty.</string>
     <string name="statistics_diagram_duration_and_scatter_plot_button_scatter_plot">Scatter plot</string>
     <string name="statistics_diagram_duration_and_scatter_plot_button_duration_only">Duration only</string>
     <string name="statistics_diagram_scatter_plot_label_difficulty">Difficulty</string>

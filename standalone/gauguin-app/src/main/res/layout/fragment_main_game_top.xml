@@ -21,10 +21,9 @@
 
             <ImageView
                 android:id="@+id/appicon"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                app:srcCompat="@drawable/gauguin_g_title"
-                app:tint="?colorMainTopPanelForeground"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                app:srcCompat="@drawable/salire_artwork"
                 android:layout_marginStart="8dp"
                 android:layout_marginTop="8dp"
                 android:layout_marginBottom="8dp"

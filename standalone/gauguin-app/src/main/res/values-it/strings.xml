@@ -9,7 +9,6 @@
     <string name="main_activity_application_bar_item_reveal_cell">Rivela casella</string>
     <string name="main_menu_item_load_game">Carica</string>
     <string name="main_menu_item_restart_game">Ricomincia partita</string>
-    <string name="main_menu_item_open_github_issues">Problemi e Funzionalità</string>
     <string name="main_activity_application_bar_item_erase_selected_cell">Cancella casella</string>
     <string name="main_activity_application_bar_item_undo_one_step">Annulla</string>
     <string name="main_activity_application_bar_item_current_game_saved">Partita salvata con successo.</string>
