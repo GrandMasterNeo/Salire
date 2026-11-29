@@ -11,6 +11,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.core.component.KoinComponent
@@ -43,6 +44,7 @@ class GameTopFragment :
     private val difficultyService: GameDifficultyRatingService by inject()
 
     private lateinit var binding: FragmentMainGameTopBinding
+    private var diagnosticJob: Job? = null
     var tinyMode = false
 
     private val showtimer = applicationPreferences.showTimer()
@@ -104,6 +106,8 @@ class GameTopFragment :
         lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.gameStateWithGrid.collect {
+                    diagnosticJob?.cancel()
+                    diagnosticJob = null
                     if (it.state == GameState.CALCULATING_NEW_GRID) {
                         if (!tinyMode) {
                             binding.difficulty.visibility = View.INVISIBLE
@@ -121,6 +125,12 @@ class GameTopFragment :
                 }
             }
         }
+    }
+
+    override fun onDestroyView() {
+        diagnosticJob?.cancel()
+        diagnosticJob = null
+        super.onDestroyView()
     }
 
     private fun updateTimerVisibility(state: GameState) {
@@ -163,37 +173,35 @@ class GameTopFragment :
             binding.playtime.text = Utils.displayableGameDuration(game.grid.playTime)
         }
 
+        binding.chiliRating.visibility = View.GONE
         if (resources.getBoolean(R.bool.debuggable)) {
-            val rowColumnDifficulties = AlternativeGridDifficultyCalculator(game.grid).calculate()
+            val grid = game.grid
 
-            lifecycleScope.launch(Dispatchers.Default) {
-                withContext(Dispatchers.Main) {
-                    val formattedDifficulty = DecimalFormat("###0.0").format(rowColumnDifficulties)
-                    binding.difficulty.text =
-                        "${binding.difficulty.text} - $formattedDifficulty"
-                }
-                HumanDifficultyCalculatorImpl(game.grid).ensureDifficultyCalculated()
-
-                withContext(Dispatchers.Main) {
-                    if (!binding.difficulty.text.contains('(')) {
-                        val text = binding.difficulty.text as String + " (${game.grid.difficulty.humanDifficultyDisplayable()})"
-
-                        binding.difficulty.text = text
-
-                        if (game.grid.difficulty.solvedViaHumanDifficulty == false) {
-                            binding.chiliRating.setImageResource(R.drawable.chili_hot)
-                        } else if (game.grid.difficulty.solvedViaHumanDifficultyIncludingNishio == true) {
-                            binding.chiliRating.setImageResource(R.drawable.chili_mild)
-                        } else {
-                            binding.chiliRating.setImageResource(R.drawable.chili_off)
-                        }
-
-                        binding.chiliRating.visibility = View.VISIBLE
+            diagnosticJob = viewLifecycleOwner.lifecycleScope.launch {
+                try {
+                    val (rowColumnDifficulty, analysis) = withContext(Dispatchers.Default) {
+                        val working = grid.copyWithEmptyUserValues()
+                        working.difficulty = grid.difficulty
+                        val estimate = AlternativeGridDifficultyCalculator(working).calculate()
+                        HumanDifficultyCalculatorImpl(working).ensureDifficultyCalculated()
+                        estimate to working.difficulty
                     }
+                    if (game.grid !== grid) return@launch
+
+                    val estimate = DecimalFormat("###0.0").format(rowColumnDifficulty)
+                    binding.difficulty.text = "${binding.difficulty.text} - $estimate (${analysis.humanDifficultyDisplayable()})"
+
+                    val icon = when {
+                        analysis.solvedViaHumanDifficulty == false -> R.drawable.chili_hot
+                        analysis.solvedViaHumanDifficultyIncludingNishio == true -> R.drawable.chili_mild
+                        else -> R.drawable.chili_off
+                    }
+                    binding.chiliRating.setImageResource(icon)
+                    binding.chiliRating.visibility = View.VISIBLE
+                } finally {
+                    if (diagnosticJob === coroutineContext[Job]) diagnosticJob = null
                 }
             }
-        } else {
-            binding.chiliRating.visibility = View.GONE
         }
     }
 

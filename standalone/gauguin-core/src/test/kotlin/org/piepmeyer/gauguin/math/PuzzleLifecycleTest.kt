@@ -8,8 +8,11 @@ import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.withTimeout
 import org.piepmeyer.gauguin.calculation.GridCalculationService
 import org.piepmeyer.gauguin.calculation.GridPreviewCalculationService
@@ -46,28 +49,74 @@ class PuzzleLifecycleTest :
             file.exists() shouldBe false
         }
 
-        test("deleting and recreating the same filename invalidates an outstanding load") {
+        test("deleting and recreating a filename cancels its load and rejects a non-cooperative result") {
             withTimeout(5_000) {
                 coroutineScope {
                     val file = tempfile()
                     val old = singletonGrid(3)
                     val replacement = singletonGrid(3)
-                    val read = CompletableDeferred<Unit>()
-                    val release = CompletableDeferred<Unit>()
+                    val read = CompletableDeferred<Job>()
+                    val release = CompletableDeferred<Continuation<Grid?>>()
                     val service = SavedGamesService(file.parentFile) {
                         val snapshot = SaveGame(it).loadGrid()
-                        read.complete(Unit)
-                        release.await()
-                        snapshot
+                        val job = currentCoroutineContext()[Job]!!
+                        if (read.complete(job)) suspendCoroutine { release.complete(it) } else snapshot
                     }
                     service.saveGrid(old, file.name) shouldBe true
                     val pending = async { service.loadGrid(file.name) { error("Stale save was published") } }
-                    read.await()
-                    service.deleteGame(file.name) shouldBe true
-                    service.saveGrid(replacement, file.name) shouldBe true
-                    release.complete(Unit)
+                    val readJob = read.await()
+                    val finish = release.await()
+                    try {
+                        service.deleteGame(file.name) shouldBe true
+                        readJob.isCancelled shouldBe true
+                        service.saveGrid(replacement, file.name) shouldBe true
+                    } finally {
+                        finish.resume(old)
+                    }
                     pending.await() shouldBe false
                     service.loadGrid(file.name) { it.puzzleId shouldBe replacement.puzzleId } shouldBe true
+                }
+            }
+        }
+
+        test("deleting one snapshot cancels its cooperative read and leaves another snapshot's read in flight") {
+            withTimeout(5_000) {
+                coroutineScope {
+                    val directory = tempdir()
+                    val selected = "game_0.yml"
+                    val sibling = "game_1.yml"
+                    val original = singletonGrid(3)
+                    val selectedStarted = CompletableDeferred<Unit>()
+                    val selectedStopped = CompletableDeferred<Unit>()
+                    val siblingStarted = CompletableDeferred<Unit>()
+                    val releaseSibling = CompletableDeferred<Unit>()
+                    val service = SavedGamesService(directory) { file ->
+                        if (file.name == selected) {
+                            try {
+                                selectedStarted.complete(Unit)
+                                awaitCancellation()
+                            } finally {
+                                selectedStopped.complete(Unit)
+                            }
+                        } else {
+                            siblingStarted.complete(Unit)
+                            releaseSibling.await()
+                            SaveGame(file).loadGrid()
+                        }
+                    }
+
+                    service.saveGrid(original, selected) shouldBe true
+                    service.saveGrid(original, sibling) shouldBe true
+                    val selectedLoad = async { service.loadGrid(selected) { error("Deleted snapshot was published") } }
+                    val siblingLoad = async { service.loadGrid(sibling) { it.puzzleId shouldBe original.puzzleId } }
+                    selectedStarted.await()
+                    siblingStarted.await()
+                    service.deleteGame(selected) shouldBe true
+                    selectedStopped.await()
+                    selectedLoad.await() shouldBe false
+                    siblingLoad.isActive shouldBe true
+                    releaseSibling.complete(Unit)
+                    siblingLoad.await() shouldBe true
                 }
             }
         }

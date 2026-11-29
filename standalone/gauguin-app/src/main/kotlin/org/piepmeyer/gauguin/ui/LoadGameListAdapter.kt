@@ -12,7 +12,7 @@ import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import org.piepmeyer.gauguin.R
 import org.piepmeyer.gauguin.Utils
-import org.piepmeyer.gauguin.game.save.SaveGame
+import org.piepmeyer.gauguin.grid.Grid
 import org.piepmeyer.gauguin.game.save.SavedGamesService
 import org.piepmeyer.gauguin.ui.grid.GridUI
 import org.piepmeyer.gauguin.ui.grid.displayableName
@@ -55,20 +55,25 @@ class LoadGameListAdapter(
         position: Int,
     ) {
         val saveFile = mGameFiles[position]
-        val saver = SaveGame(saveFile)
+        holder.clearPreview()
+        holder.deleteButton.setOnClickListener { context.deleteGameDialog(saveFile) }
         try {
-            val grid = runBlocking { saver.loadGrid() }
-            grid?.let {
-                holder.gridUI.grid = it
-                it.isActive = false
+            runBlocking {
+                savedGamesService.loadGrid(saveFile.name) { grid ->
+                    showPreview(holder, grid)
+                    holder.loadButton.isEnabled = true
+                    holder.loadButton.setOnClickListener { runBlocking { context.loadSaveGame(saveFile) } }
+                }
             }
         } catch (e: Exception) {
-            // Error, delete the file.
-            // saveFile.delete()
             logger.error(e) { "Could not load game from file ${saveFile.name}, error message: ${e.message}" }
-            return
         }
-        val grid = holder.gridUI.grid
+    }
+
+    private fun showPreview(holder: ViewHolder, grid: Grid) {
+        grid.isActive = false
+        holder.gridUI.grid = grid
+        holder.gridUI.visibility = View.VISIBLE
         holder.gridUI.updateTheme()
         for (cell in grid.cells) {
             cell.isSelected = false
@@ -89,8 +94,12 @@ class LoadGameListAdapter(
             DateFormat.getTimeInstance(DateFormat.SHORT).format(
                 grid.creationDate,
             )
-        holder.loadButton.setOnClickListener { runBlocking { context.loadSaveGame(saveFile) } }
-        holder.deleteButton.setOnClickListener { context.deleteGameDialog(saveFile) }
+    }
+
+    override fun onViewRecycled(holder: ViewHolder) {
+        holder.clearPreview()
+        holder.deleteButton.setOnClickListener(null)
+        super.onViewRecycled(holder)
     }
 
     // total number of rows
@@ -112,6 +121,18 @@ class LoadGameListAdapter(
 
         init {
             itemView.setOnClickListener(this)
+        }
+
+        fun clearPreview() {
+            gridUI.clearPreviewGrid()
+            gridUI.visibility = View.INVISIBLE
+            gametitle.text = null
+            date.text = null
+            time.text = null
+            description.text = null
+            duration.text = null
+            loadButton.isEnabled = false
+            loadButton.setOnClickListener(null)
         }
 
         override fun onClick(view: View) {

@@ -1,8 +1,12 @@
 package org.piepmeyer.gauguin.game.save
 
 import io.github.oshai.kotlinlogging.KotlinLogging
-import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.supervisorScope
 import org.koin.core.component.KoinComponent
 import org.piepmeyer.gauguin.grid.Grid
 import java.io.File
@@ -15,7 +19,7 @@ class SavedGamesService(
 ) : KoinComponent {
     private var listeners = mutableListOf<SavedGamesListener>()
     private val lock = Any()
-    private val pendingLoads = mutableMapOf<String, MutableSet<Any>>()
+    private val pendingLoads = mutableMapOf<String, MutableSet<Deferred<Grid?>>>()
 
     fun savedGameFiles(): List<File> =
         filesDir
@@ -27,31 +31,37 @@ class SavedGamesService(
 
     fun saveGrid(grid: Grid, fileName: String): Boolean = synchronized(lock) {
         SaveGame(File(filesDir, fileName)).save(grid).also { saved ->
-            if (saved) pendingLoads.remove(fileName)
+            if (saved) cancelLoads(fileName)
         }
     }
 
-    suspend fun loadGrid(fileName: String, onLoaded: (Grid) -> Unit): Boolean {
+    suspend fun loadGrid(fileName: String, onLoaded: (Grid) -> Unit): Boolean = supervisorScope {
         val file = File(filesDir, fileName)
-        val token = Any()
-        synchronized(lock) {
-            if (!file.isFile) return false
-            pendingLoads.getOrPut(fileName) { mutableSetOf() }.add(token)
+        val load = synchronized(lock) {
+            if (!file.isFile) return@supervisorScope false
+            async(start = CoroutineStart.LAZY) { readGrid(file) }.also {
+                pendingLoads.getOrPut(fileName) { mutableSetOf() }.add(it)
+            }
         }
 
         try {
-            val grid = readGrid(file) ?: return false
-            val context = currentCoroutineContext()
-            return synchronized(lock) {
-                context.ensureActive()
-                if (pendingLoads[fileName]?.contains(token) != true || !file.isFile) return@synchronized false
+            val grid = try {
+                load.await()
+            } catch (canceled: CancellationException) {
+                ensureActive()
+                if (synchronized(lock) { pendingLoads[fileName]?.contains(load) == true }) throw canceled
+                return@supervisorScope false
+            } ?: return@supervisorScope false
+            synchronized(lock) {
+                ensureActive()
+                if (pendingLoads[fileName]?.contains(load) != true || !file.isFile) return@synchronized false
                 onLoaded(grid)
                 true
             }
         } finally {
             synchronized(lock) {
                 pendingLoads[fileName]?.let { pending ->
-                    pending.remove(token)
+                    pending.remove(load)
                     if (pending.isEmpty()) pendingLoads.remove(fileName)
                 }
             }
@@ -64,8 +74,12 @@ class SavedGamesService(
             logger.warn { "The save game file $fileName could not be deleted." }
             return@synchronized false
         }
-        pendingLoads.remove(fileName)
+        cancelLoads(fileName)
         true
+    }
+
+    private fun cancelLoads(fileName: String) {
+        pendingLoads.remove(fileName)?.forEach { it.cancel() }
     }
 
     fun countOfSavedGames(): Int = savedGameFiles().count()
