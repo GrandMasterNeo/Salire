@@ -46,6 +46,7 @@ class MainViewModel(
     val fastFinishingModeState: StateFlow<FastFinishingModeState> = game.fastFinishingModeState
     val keepScreenOnState: StateFlow<Boolean> = mutableKeepScreenOnState.asStateFlow()
 
+    val currentGridState: StateFlow<GridCalculationState> = calculationService.currentGridState
     val nextGridState: StateFlow<GridCalculationState>
 
     init {
@@ -54,7 +55,7 @@ class MainViewModel(
                 logger.debug { "Current grid calculation state: $it" }
 
                 when (it) {
-                    GridCalculationState.CALCULATED -> {
+                    GridCalculationState.CALCULATED, GridCalculationState.UNAVAILABLE -> {
                         mutableGameStateWithGrid.value = calculateGameStateWithGridFromCurrentGrid()
                     }
 
@@ -86,10 +87,10 @@ class MainViewModel(
 
     private fun calculateGameStateWithGridFromCurrentGrid() =
         GameStateWithGrid(
-            if (game.grid.isSolved()) {
-                GameState.ALREADY_SOLVED
-            } else {
-                GameState.PLAYING
+            when {
+                calculationService.currentGridState.value == GridCalculationState.CURRENTLY_CALCULATING -> GameState.CALCULATING_NEW_GRID
+                game.grid.isSolved() -> GameState.ALREADY_SOLVED
+                else -> GameState.PLAYING
             },
             game.grid,
         )

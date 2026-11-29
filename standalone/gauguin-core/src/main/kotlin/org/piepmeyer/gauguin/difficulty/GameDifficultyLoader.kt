@@ -14,7 +14,7 @@ class GameDifficultyLoader private constructor() {
             this::class.java
                 .getResourceAsStream("/org/piepmeyer/gauguin/difficulty/difficulty-ratings.yml")!!
 
-        ratings = Json.decodeFromStream<List<GameDifficultyRating>>(ratingFileStream)
+        ratings = ratingFileStream.use { Json.decodeFromStream<List<GameDifficultyRating>>(it) }
     }
 
     fun byVariant(variant: GameVariant): GameDifficultyRating? {
@@ -26,6 +26,8 @@ class GameDifficultyLoader private constructor() {
     fun isSupported(variant: GameVariant): Boolean = byVariant(variant) != null
 
     companion object {
-        fun loadDifficulties(): GameDifficultyLoader = GameDifficultyLoader()
+        private val instance by lazy { GameDifficultyLoader() }
+
+        fun loadDifficulties(): GameDifficultyLoader = instance
     }
 }

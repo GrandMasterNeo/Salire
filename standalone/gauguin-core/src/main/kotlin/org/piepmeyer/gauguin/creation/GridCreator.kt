@@ -14,13 +14,13 @@ class GridCreator(
     private val randomizer: Randomizer = RandomSingleton.instance,
     private val shuffler: PossibleDigitsShuffler = RandomPossibleDigitsShuffler(randomizer.random()),
 ) {
-    fun createRandomizedGridWithCages(): Grid {
+    fun createRandomizedGridWithCages(checkCanceled: () -> Unit = {}): Grid {
         val grid = Grid(variant)
 
         logger.debug { "Randomizing grid..." }
-        val witness = GridRandomizer(shuffler, variant).createGridValues()
+        val witness = GridRandomizer(shuffler, variant).createGridValues(checkCanceled)
         logger.debug { "Creating cages..." }
-        GridCageCreator(randomizer, grid, witness).createCages()
+        GridCageCreator(randomizer, grid, witness).createCages(checkCanceled)
 
         return grid
     }

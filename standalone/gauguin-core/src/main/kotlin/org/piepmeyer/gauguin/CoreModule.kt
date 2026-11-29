@@ -44,7 +44,7 @@ class CoreModule(
                     get(),
                 )
             }
-            single { GridCalculationService(get(), get()) }
+            single { GridCalculationService(acceptance = get()) }
             single {
                 SavedGamesService(filesDir)
             }

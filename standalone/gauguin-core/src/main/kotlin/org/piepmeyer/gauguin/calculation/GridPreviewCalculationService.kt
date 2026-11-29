@@ -5,12 +5,12 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import org.piepmeyer.gauguin.creation.GridCalculatorFactory
 import org.piepmeyer.gauguin.creation.GridGenerationRequest
 import org.piepmeyer.gauguin.grid.Grid
 
@@ -21,6 +21,8 @@ sealed class GridPreviewState(
 
     class GridPreviewStillCalculatingWithoutPreview : GridPreviewState(true)
 
+    class GridPreviewUnavailable : GridPreviewState(false)
+
     class GridPreviewCalculated(
         val grid: Grid,
     ) : GridPreviewState(false)
@@ -30,7 +32,8 @@ class GridPreviewCalculationService(
     private val calculationService: GridCalculationService,
     private val scope: CoroutineScope,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
-    private val calculate: suspend (GridGenerationRequest) -> Grid = { GridCalculatorFactory().createCalculator(it).calculate() },
+    private val debounceMillis: Long = 0,
+    private val calculate: suspend (GridGenerationRequest) -> Grid? = calculationService::calculatePreviewGrid,
 ) {
     private val lock = Any()
     private var generation: Job? = null
@@ -49,7 +52,7 @@ class GridPreviewCalculationService(
 
     fun calculateGrid(request: GridGenerationRequest) {
         val id = synchronized(lock) {
-            if (activeRequest == request) return
+            if (activeRequest == request && mutablePreviewGridState.value !is GridPreviewState.GridPreviewUnavailable) return
             clearGrids()
             activeRequest = request
             mutablePreviewGridState.value = GridPreviewState.GridPreviewStillCalculatingWithoutPreview()
@@ -66,10 +69,17 @@ class GridPreviewCalculationService(
             }
 
             scope.launch(dispatcher, start = CoroutineStart.LAZY) {
+                delay(debounceMillis)
                 val grid = calculate(request)
                 synchronized(lock) {
                     ensureActive()
-                    if (id == generationId) mutablePreviewGridState.value = GridPreviewState.GridPreviewCalculated(grid)
+                    if (id == generationId) {
+                        mutablePreviewGridState.value = if (grid != null) {
+                            GridPreviewState.GridPreviewCalculated(grid)
+                        } else {
+                            GridPreviewState.GridPreviewUnavailable()
+                        }
+                    }
                 }
             }.also {
                 generation = it

@@ -5,6 +5,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import org.piepmeyer.gauguin.RandomSingleton
 import org.piepmeyer.gauguin.Randomizer
+import org.piepmeyer.gauguin.creation.cage.CagePlacementExhausted
 import org.piepmeyer.gauguin.grid.Grid
 import org.piepmeyer.gauguin.math.PublicPuzzle
 import org.piepmeyer.gauguin.math.PuzzleVerification
@@ -30,6 +31,8 @@ class RandomCageGridCalculator(
         val cageShapeCounts = mutableMapOf<String, Int>()
         val cageOperationCounts = mutableMapOf<String, Int>()
         var invalidCageTargets = 0
+        var cagePlacementRejects = 0
+        val generationContext = currentCoroutineContext()
         val startedAt = System.nanoTime()
         val creator = GridCreator(variant, randomizer, shuffler)
         val difficultyGate = DifficultyAwareGridCreator(variant, randomizer, shuffler)
@@ -53,7 +56,7 @@ class RandomCageGridCalculator(
             currentCoroutineContext().ensureActive()
             val elapsedMs = (System.nanoTime() - startedAt) / 1_000_000
             if (numAttempts >= maxAttempts || elapsedMs >= maxMillis) {
-                error("Generation budget exhausted: attempts=$numAttempts difficultyRejected=$difficultyRejects uniquenessRejected=$uniquenessRejects dlxMs=$sumDLXDuration elapsedMs=$elapsedMs maxAttempts=$maxAttempts maxMillis=$maxMillis difficultyRatings=${rejectedDifficultyCounts.toSortedMap()} dlxSolutionCounts=${uniquenessSolutionCounts.toSortedMap()} maxSingleDlxMs=$maxSingleDlxMs invalidCageTargets=$invalidCageTargets cageShapes=${cageShapeCounts.toSortedMap()} cageOperations=${cageOperationCounts.toSortedMap()}")
+                throw GridGenerationBudgetExceeded("Generation budget exhausted: attempts=$numAttempts difficultyRejected=$difficultyRejects uniquenessRejected=$uniquenessRejects dlxMs=$sumDLXDuration elapsedMs=$elapsedMs maxAttempts=$maxAttempts maxMillis=$maxMillis difficultyRatings=${rejectedDifficultyCounts.toSortedMap()} dlxSolutionCounts=${uniquenessSolutionCounts.toSortedMap()} maxSingleDlxMs=$maxSingleDlxMs invalidCageTargets=$invalidCageTargets cagePlacementRejected=$cagePlacementRejects cageShapes=${cageShapeCounts.toSortedMap()} cageOperations=${cageOperationCounts.toSortedMap()}")
             }
 
             if (!diagnosticReported && (elapsedMs >= diagnosticStartMs || difficultyRejects >= diagnosticRejectThreshold)) {
@@ -69,7 +72,10 @@ class RandomCageGridCalculator(
             dlxNumber = 0
             numAttempts++
             grid = try {
-                creator.createRandomizedGridWithCages()
+                creator.createRandomizedGridWithCages { generationContext.ensureActive() }
+            } catch (_: CagePlacementExhausted) {
+                cagePlacementRejects++
+                continue
             } catch (_: ArithmeticException) {
                 invalidCageTargets++
                 continue

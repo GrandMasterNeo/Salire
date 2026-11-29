@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 import org.piepmeyer.gauguin.R
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import org.piepmeyer.gauguin.calculation.GridCalculationState
 import org.piepmeyer.gauguin.databinding.ActivityMainBinding
 import org.piepmeyer.gauguin.game.Game
@@ -48,6 +49,7 @@ class MainActivity : AppCompatActivity() {
     internal fun requestNextStep() = nextStepDialog.request()
 
     private var keepScreenOn: Boolean = false
+    private var generationUnavailableDialog: androidx.appcompat.app.AlertDialog? = null
 
     public override fun onCreate(savedInstanceState: Bundle?) {
         logger.debug { "Creating activity..." }
@@ -144,6 +146,19 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.currentGridState.collect { state ->
+                    if (state == GridCalculationState.UNAVAILABLE) {
+                        showGenerationUnavailable()
+                    } else {
+                        generationUnavailableDialog?.dismiss()
+                        generationUnavailableDialog = null
+                    }
+                }
+            }
+        }
+
         resources.configuration.apply {
             logger.debug {
                 "MainActivity configuration change," +
@@ -159,6 +174,22 @@ class MainActivity : AppCompatActivity() {
         logger.debug { "Finished creating activity." }
     }
 
+    private fun showGenerationUnavailable() {
+        if (generationUnavailableDialog?.isShowing == true) return
+        generationUnavailableDialog = MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.generation_unavailable_title)
+            .setMessage(R.string.generation_unavailable_message)
+            .setNegativeButton(android.R.string.cancel) { _, _ -> gameLifecycle.cancelNewGame() }
+            .setPositiveButton(R.string.generation_retry) { _, _ -> gameLifecycle.retryNewGame() }
+            .setOnCancelListener { gameLifecycle.cancelNewGame() }
+            .show()
+    }
+
+    override fun onDestroy() {
+        generationUnavailableDialog?.dismiss()
+        super.onDestroy()
+    }
+
     private fun reactOnGameState(state: GameState) {
         logger.debug { "game state: $state" }
 
@@ -166,16 +197,14 @@ class MainActivity : AppCompatActivity() {
             if (state != GameState.PLAYING) nextStepDialog.close(R.string.next_step_state_changed)
             bottomAppBarService.updateAppBarState(state)
 
+            val generating = state == GameState.CALCULATING_NEW_GRID
+            binding.gridview.visibility = if (generating) View.INVISIBLE else View.VISIBLE
+            binding.lunarLoadingView.visibility = if (generating) View.VISIBLE else View.INVISIBLE
+
             when (state) {
-                GameState.CALCULATING_NEW_GRID -> {
-                    binding.gridview.visibility = View.INVISIBLE
-                    binding.lunarLoadingView.visibility = View.VISIBLE
-                }
+                GameState.CALCULATING_NEW_GRID -> Unit
 
                 GameState.PLAYING -> {
-                    binding.gridview.visibility = View.VISIBLE
-
-                    binding.lunarLoadingView.visibility = View.INVISIBLE
 
                     if (applicationPreferences.stopConfettiImmediatelyWhenStartingNewGame) {
                         binding.konfettiView.reset()

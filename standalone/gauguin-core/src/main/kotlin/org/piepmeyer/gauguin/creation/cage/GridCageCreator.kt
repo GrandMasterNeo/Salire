@@ -11,26 +11,31 @@ import org.piepmeyer.gauguin.options.SingleCageUsage
 import kotlin.math.sqrt
 
 private val logger = KotlinLogging.logger {}
+private const val MAX_LAYOUT_ATTEMPTS = 4_096
+
+internal class CagePlacementExhausted : IllegalStateException("Cage layout attempt limit reached")
 
 class GridCageCreator(
     private val randomizer: Randomizer,
     private val grid: Grid,
     private val witness: IntArray,
 ) {
-    fun createCages() {
-        var restart: Boolean
-        do {
-            restart = createOneCage()
-        } while (restart)
+    fun createCages(checkCanceled: () -> Unit = {}) {
+        repeat(MAX_LAYOUT_ATTEMPTS) {
+            checkCanceled()
+            if (placeCages(checkCanceled)) return
+        }
+        throw CagePlacementExhausted()
     }
 
-    private fun createOneCage(): Boolean {
+    private fun placeCages(checkCanceled: () -> Unit): Boolean {
         var cageId = 0
         if (grid.options.singleCageUsage == SingleCageUsage.FIXED_NUMBER) {
             cageId = createSingleCages()
         }
 
         for (cell in grid.cells) {
+            checkCanceled()
             if (cell.cellInAnyCage()) {
                 continue
             }
@@ -46,7 +51,7 @@ class GridCageCreator(
                 } else {
                     grid.clearAllCages()
                     logger.trace { "Clearing cages." }
-                    return true
+                    return false
                 }
             }
 
@@ -56,7 +61,7 @@ class GridCageCreator(
             logger.trace { "Calculated cage arithmetic." }
         }
 
-        return false
+        return true
     }
 
     private fun calculateCageType(cell: GridCell): GridCageType? {
@@ -64,7 +69,7 @@ class GridCageCreator(
         cagesToTry += GridCageType.classicCageTypes()
         cagesToTry -= GridCageType.SINGLE
 
-        // Experimental 9x9 Very Hard geometry bias: favor larger cages to
+        // Historical 9x9 Mastery geometry bias: favor larger cages to
         // counter the observed surplus of low-scoring, high-cage-count grids.
         // Every chosen shape must still satisfy the original geometry checks.
         // All other sizes and difficulty settings retain their prior selection.

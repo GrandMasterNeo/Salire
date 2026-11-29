@@ -47,7 +47,7 @@ class NewGameViewModel(
 ) : ViewModel(),
     KoinComponent {
     private val previewService =
-        GridPreviewCalculationService(calculationService, viewModelScope)
+        GridPreviewCalculationService(calculationService, viewModelScope, debounceMillis = 180)
 
     init {
         if (applicationPreferences.difficultiesSetting.isEmpty()) {
@@ -117,6 +117,8 @@ class NewGameViewModel(
 
         return grid
     }
+
+    fun retryPreview() = previewService.calculateGrid(mutableGameVariantState.value.generationRequest())
 
     fun clearGrids() {
         previewService.clearGrids()

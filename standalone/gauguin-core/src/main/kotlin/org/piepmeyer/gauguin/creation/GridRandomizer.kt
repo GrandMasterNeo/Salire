@@ -18,9 +18,9 @@ class GridRandomizer(
             FillMode.HORIZONTAL
         }
 
-    fun createGridValues(): IntArray {
+    fun createGridValues(checkCanceled: () -> Unit = {}): IntArray {
         val values = IntArray(variant.surfaceArea) { Int.MAX_VALUE }
-        check(createCells(0, 0, values)) { "Could not construct a Latin grid" }
+        check(createCells(0, 0, values, checkCanceled)) { "Could not construct a Latin grid" }
         return values
     }
 
@@ -28,7 +28,9 @@ class GridRandomizer(
         column: Int,
         row: Int,
         values: IntArray,
+        checkCanceled: () -> Unit,
     ): Boolean {
+        checkCanceled()
         if (column == variant.gridSize.width ||
             row == variant.gridSize.height
         ) {
@@ -54,7 +56,7 @@ class GridRandomizer(
                     nextColumn++
                 }
             }
-            if (createCells(nextColumn, nextRow, values)) {
+            if (createCells(nextColumn, nextRow, values, checkCanceled)) {
                 return true
             }
         }

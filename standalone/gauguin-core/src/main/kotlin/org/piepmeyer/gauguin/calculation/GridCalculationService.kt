@@ -1,5 +1,6 @@
 package org.piepmeyer.gauguin.calculation
 
+import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -11,22 +12,30 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.piepmeyer.gauguin.DebugVariantService
+import kotlinx.coroutines.withTimeoutOrNull
 import org.piepmeyer.gauguin.creation.GridCalculatorFactory
+import org.piepmeyer.gauguin.creation.GridGenerationBudgetExceeded
 import org.piepmeyer.gauguin.creation.GridGenerationRequest
-import org.piepmeyer.gauguin.difficulty.ensureDifficultyCalculated
-import org.piepmeyer.gauguin.difficulty.human.HumanDifficultyCalculatorFactory
 import org.piepmeyer.gauguin.grid.Grid
+
+private val logger = KotlinLogging.logger {}
 
 enum class GridCalculationState {
     CALCULATED,
     CURRENTLY_CALCULATING,
+    UNAVAILABLE,
+}
+
+enum class GeneratedPuzzleDecision { Accepted, DifficultyMismatch, SingletonCountOutsideProfile, PublicConstraintsUnavailable, ProofUnavailable }
+
+fun interface GeneratedPuzzleAcceptance {
+    suspend fun evaluate(request: GridGenerationRequest, grid: Grid): GeneratedPuzzleDecision
 }
 
 class GridCalculationService(
-    private val humanDifficultyFactory: HumanDifficultyCalculatorFactory,
-    private val debugService: DebugVariantService,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
+    private val acceptance: GeneratedPuzzleAcceptance,
+    private val currentBudgetMillis: Long = 30_000,
     private val calculate: suspend (GridGenerationRequest) -> Grid = { GridCalculatorFactory().createCalculator(it).calculate() },
 ) {
     private val lock = Any()
@@ -47,10 +56,16 @@ class GridCalculationService(
             val id = ++currentRequest
             mutableCurrentGridState.value = GridCalculationState.CURRENTLY_CALCULATING
             scope.launch(start = CoroutineStart.LAZY) {
-                val grid = withContext(dispatcher) { calculate(request) }
+                val grid = withContext(dispatcher) { generateWithinBudget(request, currentBudgetMillis) }
                 synchronized(lock) {
                     ensureActive()
-                    if (id == currentRequest) onCreated(grid)
+                    if (id == currentRequest) {
+                        if (grid == null) {
+                            mutableCurrentGridState.value = GridCalculationState.UNAVAILABLE
+                        } else {
+                            onCreated(grid)
+                        }
+                    }
                 }
             }.also {
                 currentGridJob = it
@@ -58,7 +73,9 @@ class GridCalculationService(
                     synchronized(lock) {
                         if (id == currentRequest) {
                             currentGridJob = null
-                            mutableCurrentGridState.value = GridCalculationState.CALCULATED
+                            if (mutableCurrentGridState.value == GridCalculationState.CURRENTLY_CALCULATING) {
+                                mutableCurrentGridState.value = GridCalculationState.CALCULATED
+                            }
                         }
                     }
                 }
@@ -74,10 +91,7 @@ class GridCalculationService(
             nextGrid = null
             mutableNextGridState.value = GridCalculationState.CURRENTLY_CALCULATING
             scope.launch(dispatcher, start = CoroutineStart.LAZY) {
-                val grid = calculate(request)
-                ensureActive()
-                grid.ensureDifficultyCalculated()
-                if (debugService.isDebuggable()) humanDifficultyFactory.createCalculator(grid).ensureDifficultyCalculated()
+                val grid = generateWithinBudget(request, 8_000) ?: return@launch
                 synchronized(lock) {
                     ensureActive()
                     if (id == nextRequest) nextGrid = request to grid
@@ -97,6 +111,42 @@ class GridCalculationService(
         job.start()
     }
 
+    suspend fun calculatePreviewGrid(request: GridGenerationRequest): Grid? {
+        synchronized(lock) {
+            if (mutableCurrentGridState.value == GridCalculationState.CURRENTLY_CALCULATING) return null
+            consumeNextGrid(request)?.let { return it }
+            stopPrefetch()
+        }
+        return generateWithinBudget(request, 3_000)
+    }
+
+    private suspend fun generateWithinBudget(request: GridGenerationRequest, budgetMillis: Long): Grid? {
+        val rejected = mutableMapOf<GeneratedPuzzleDecision, Int>()
+        val grid = try {
+            withTimeoutOrNull(budgetMillis) {
+                repeat(128) {
+                    ensureActive()
+                    val candidate = calculate(request)
+                    ensureActive()
+                    val decision = acceptance.evaluate(request, candidate)
+                    if (decision == GeneratedPuzzleDecision.Accepted) return@withTimeoutOrNull candidate
+                    rejected[decision] = rejected.getOrDefault(decision, 0) + 1
+                }
+                null
+            }
+        } catch (exhausted: GridGenerationBudgetExceeded) {
+            logger.debug { exhausted.message }
+            null
+        }
+        if (grid == null || rejected.isNotEmpty()) {
+            logger.debug {
+                "Generation size=${request.variant.gridSize}, merge=${request.useMergingAlgorithm}, " +
+                    "budgetMs=$budgetMillis, rejected=$rejected, available=${grid != null}"
+            }
+        }
+        return grid
+    }
+
     fun consumeNextGrid(request: GridGenerationRequest): Grid? = synchronized(lock) {
         val (cachedRequest, grid) = nextGrid ?: return@synchronized null
         if (cachedRequest != request) return@synchronized null
@@ -107,15 +157,19 @@ class GridCalculationService(
     fun stopCalculations() {
         synchronized(lock) {
             currentRequest++
-            nextRequest++
             currentGridJob?.cancel()
-            nextGridJob?.cancel()
             currentGridJob = null
-            nextGridJob = null
-            nextGrid = null
             mutableCurrentGridState.value = GridCalculationState.CALCULATED
-            mutableNextGridState.value = GridCalculationState.CALCULATED
+            stopPrefetch()
         }
+    }
+
+    private fun stopPrefetch() {
+        nextRequest++
+        nextGridJob?.cancel()
+        nextGridJob = null
+        nextGrid = null
+        mutableNextGridState.value = GridCalculationState.CALCULATED
     }
 
     fun setCurrentGridCalculatingForTest() {

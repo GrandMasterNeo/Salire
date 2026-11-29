@@ -53,6 +53,10 @@ class BottomAppBarItemClickListener(
                 game.eraseSelectedCell()
             }
 
+            R.id.menu_cancel_generation -> {
+                gameLifecycle.cancelNewGame()
+            }
+
             R.id.menu_show_mistakes -> {
                 game.markInvalidChoices()
             }

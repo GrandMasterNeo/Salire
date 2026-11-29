@@ -17,6 +17,21 @@
         app:layout_constraintBottom_toTopOf="@id/newGameSizeCardView"
     />
 
+    <TextView
+        android:id="@+id/previewStatus"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:paddingHorizontal="12dp"
+        android:gravity="center"
+        android:accessibilityLiveRegion="polite"
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="@id/newGridPreview"
+        app:layout_constraintBottom_toBottomOf="@id/newGridPreview"
+        app:layout_constraintStart_toStartOf="@id/newGridPreview"
+        app:layout_constraintEnd_toEndOf="@id/newGridPreview" />
+
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/newGameSizeCardView"
         android:layout_width="match_parent"

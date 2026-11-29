@@ -4,19 +4,23 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.engine.spec.tempdir
 import io.kotest.engine.spec.tempfile
 import io.kotest.matchers.shouldBe
-import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.withTimeout
+import org.piepmeyer.gauguin.calculation.GeneratedPuzzleDecision
 import org.piepmeyer.gauguin.calculation.GridCalculationService
+import org.piepmeyer.gauguin.calculation.GridCalculationState
 import org.piepmeyer.gauguin.calculation.GridPreviewCalculationService
 import org.piepmeyer.gauguin.calculation.GridPreviewState
+import org.piepmeyer.gauguin.creation.GridGenerationBudgetExceeded
 import org.piepmeyer.gauguin.creation.GridGenerationRequest
 import org.piepmeyer.gauguin.game.Game
 import org.piepmeyer.gauguin.game.GameLifecycle
@@ -128,7 +132,7 @@ class PuzzleLifecycleTest :
                     val current = CompletableDeferred<Continuation<Grid>>()
                     val preview = CompletableDeferred<Continuation<Grid>>()
                     val request = GridGenerationRequest(grid.variant)
-                    val service = GridCalculationService(mockk(), mockk(), Dispatchers.Unconfined) {
+                    val service = GridCalculationService(Dispatchers.Unconfined, { _, _ -> GeneratedPuzzleDecision.Accepted }) {
                         suspendCoroutine { current.complete(it) }
                     }
                     val previews = GridPreviewCalculationService(service, this, Dispatchers.Unconfined) {
@@ -159,9 +163,7 @@ class PuzzleLifecycleTest :
                     val statistics = mockk<StatisticsManagerWriting>(relaxed = true)
                     val preferences = mockk<ApplicationPreferences>(relaxed = true)
                     val prefetched = singletonGrid(3)
-                    val calculation = GridCalculationService(
-                        mockk(), mockk { every { isDebuggable() } returns false }, Dispatchers.Unconfined,
-                    ) { prefetched }
+                    val calculation = GridCalculationService(Dispatchers.Unconfined, { _, _ -> GeneratedPuzzleDecision.Accepted }) { prefetched }
                     val saves = SavedGamesService(directory)
                     val lifecycle = GameLifecycle(directory, this, game, preferences, calculation, statistics, saves)
                     val request = GridGenerationRequest(old.variant)
@@ -235,9 +237,7 @@ class PuzzleLifecycleTest :
                 val merged = singletonGrid(3)
                 val classicRequest = GridGenerationRequest(classic.variant)
                 val mergingRequest = GridGenerationRequest(classic.variant, useMergingAlgorithm = true)
-                val calculation = GridCalculationService(
-                    mockk(), mockk { every { isDebuggable() } returns false }, Dispatchers.Unconfined,
-                ) { classic }
+                val calculation = GridCalculationService(Dispatchers.Unconfined, { _, _ -> GeneratedPuzzleDecision.Accepted }) { classic }
                 val previews = GridPreviewCalculationService(calculation, this, Dispatchers.Unconfined) {
                     it shouldBe mergingRequest
                     merged
@@ -250,6 +250,65 @@ class PuzzleLifecycleTest :
                 previews.calculateGrid(classicRequest)
                 calculation.consumeNextGrid(classicRequest) shouldBe null
                 previews.consumeGrid(classicRequest) shouldBe classic
+            }
+        }
+
+        test("an exhausted request preserves the active puzzle and applies the verified result only on retry") {
+            withTimeout(5_000) {
+                coroutineScope {
+                    val old = singletonGrid(3)
+                    val wrongTier = singletonGrid(3)
+                    val verified = singletonGrid(3)
+                    val game = Game(old, mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true))
+                    val statistics = mockk<StatisticsManagerWriting>(relaxed = true)
+                    var attempts = 0
+                    val service = GridCalculationService(Dispatchers.Unconfined, { _, candidate ->
+                        if (candidate === verified) GeneratedPuzzleDecision.Accepted else GeneratedPuzzleDecision.DifficultyMismatch
+                    }) {
+                        when (++attempts) {
+                            1 -> throw GridGenerationBudgetExceeded("Test exhausted")
+                            2 -> wrongTier
+                            else -> verified
+                        }
+                    }
+                    val lifecycle = GameLifecycle(tempdir(), this, game, mockk(relaxed = true), service, statistics)
+                    try {
+                        lifecycle.startNewCalculatedGame(null, GridGenerationRequest(old.variant))
+                        service.currentGridState.first { it == GridCalculationState.UNAVAILABLE }
+                        game.grid shouldBe old
+                        verify(exactly = 0) { statistics.endCurrentGame(any()) }
+
+                        lifecycle.retryNewGame()
+                        game.gridState.first { it === verified }
+                        verify(exactly = 1) { statistics.endCurrentGame(old) }
+                    } finally {
+                        lifecycle.cancelNewGame()
+                        lifecycle.pauseGame()
+                    }
+                }
+            }
+        }
+
+        test("a canceled new-game request cannot replace the active puzzle or end its statistics") {
+            withTimeout(5_000) {
+                coroutineScope {
+                    val old = singletonGrid(3)
+                    val game = Game(old, mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true))
+                    val statistics = mockk<StatisticsManagerWriting>(relaxed = true)
+                    val started = CompletableDeferred<Continuation<Grid>>()
+                    val service = GridCalculationService(Dispatchers.Unconfined, { _, _ -> GeneratedPuzzleDecision.Accepted }) {
+                        suspendCoroutine { started.complete(it) }
+                    }
+                    val lifecycle = GameLifecycle(tempdir(), this, game, mockk(relaxed = true), service, statistics)
+                    lifecycle.startNewCalculatedGame(null, GridGenerationRequest(old.variant))
+                    val completion = started.await()
+                    lifecycle.cancelNewGame()
+                    completion.resume(singletonGrid(3))
+
+                    service.currentGridState.value shouldBe GridCalculationState.CALCULATED
+                    game.grid shouldBe old
+                    verify(exactly = 0) { statistics.endCurrentGame(any()) }
+                }
             }
         }
 

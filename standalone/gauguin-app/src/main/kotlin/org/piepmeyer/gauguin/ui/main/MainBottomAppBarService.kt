@@ -73,6 +73,7 @@ class MainBottomAppBarService(
         menu.findItem(R.id.menu_reveal_cell).isVisible = playing
         menu.findItem(R.id.menu_show_mistakes).isVisible = playing
         menu.findItem(R.id.menu_solve_next_step).isVisible = playing
+        menu.findItem(R.id.menu_cancel_generation).isVisible = state == GameState.CALCULATING_NEW_GRID
         updateHistory()
     }
 

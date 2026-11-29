@@ -5,6 +5,7 @@ import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import org.piepmeyer.gauguin.RandomSingleton
 import org.piepmeyer.gauguin.Randomizer
+import org.piepmeyer.gauguin.creation.cage.CagePlacementExhausted
 import org.piepmeyer.gauguin.difficulty.GameDifficultyRatingService
 import org.piepmeyer.gauguin.grid.Grid
 import org.piepmeyer.gauguin.options.DifficultySetting
@@ -35,8 +36,12 @@ class DifficultyAwareGridCreator(
             if (attempts >= maxAttempts || elapsedMs >= maxMillis) {
                 error("Difficulty generation budget exhausted: attempts=$attempts difficultyRejected=$difficultyRejected elapsedMs=$elapsedMs maxAttempts=$maxAttempts maxMillis=$maxMillis")
             }
-            val newGrid = coreCreator.createRandomizedGridWithCages()
             attempts++
+            val newGrid = try {
+                coreCreator.createRandomizedGridWithCages()
+            } catch (_: CagePlacementExhausted) {
+                continue
+            }
             if (isWantedDifficulty(newGrid)) {
                 logger.debug { "Created randomized grid after $attempts attempts." }
                 return newGrid

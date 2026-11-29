@@ -1,0 +1,17 @@
+# Salīre corrective checkpoint requirements
+
+This matrix tracks the current public [development requirements](../../DEVELOPMENT-REQUIREMENTS.md). Historical verification applies to the source and test selection recorded at each checkpoint.
+
+| Requirement | State | Current evidence and remaining work |
+| --- | --- | --- |
+| Permanent recovery and public source | Verified locally | The private Git bundle restored in a separate mirror and all 27 available original commits kept their hashes. Restored Android debug Kotlin compilation and debug manifest processing passed. The source-only public replay preserves the public documentation ancestry and has a private-to-public commit map. The owner package is available for independent storage. External retention awaits confirmation. |
+| 6×6–11×11 Android loading | Partial | Bounded cancellation and generation retry, foreground isolation, and preserving the current board until replacement have been implemented. The seed-1 desktop matrix reproduces classic difficulty rejections and merge-tier mismatches. Android root cause and rendering still require device evidence. |
+| Difficulty and generation | Partial | Mathematical acceptance uses independent uniqueness from both calculators, existing tier thresholds and completed replay of positive deduction. The selection and retry path never substitutes a different tier. The 11×11 acceptance gate enforces three to seven singletons. Preview and foreground thresholds are the same. Legacy multi-tier preference UI still needs explicit reselection behavior. New calibration and geometry remain open. |
+| Computation ownership and persistence | Implemented and JVM-tested | Cancellation invalidates request-owned work. Failed generation does not replace the current board or close its statistics. Saved game format, migration and undo remain covered by the checkpoint tests. No Android signed upgrade verification. |
+| Preview and adaptive display | Partial | Preview feedback and retry fit the existing viewport, with debounced generation and a separate budget. Larger, square-cell responsive dimensions, accessibility scaling and launcher-mask behavior remain unverified. |
+| Official branding | Preserved master | The approved 1254 × 1254 RGBA icon is available as source artwork. Android density and launcher integration still pending. Existing label and artwork remain from the prior reviewed checkpoint. |
+| Single difficulty presentation | Open | Canonical tier names exist. Per-tier stars, removal of multiple selection and legacy preference reselection remain pending. |
+| About, ethics and assistance | Partial | The public About text, Ethical Principles and original Ethical Charter are preserved. The imported application has local About and Phase 3 replay-verified assistance. Native Ethical Principles and progressive disclosure remain pending. |
+| Lunar playback | Open | Existing 16-frame animation retained. The authorized 20% speed reduction and device timing verification are still pending. |
+| Offline operation and package security | Partial | Application generation and policy use local data. This source checkpoint adds no dependencies or permissions. Full APK inspection and Android runtime/network verification remain open. |
+| Testing, signing and release | Partial | JVM, Android resource compilation and merged manifest evidence are tracked separately from physical execution. The owner’s original signing continuity remains unresolved. A final owner APK follows visual and device verification. No production release is authorized. |

@@ -8,6 +8,8 @@ import org.koin.core.module.dsl.binds
 import org.koin.core.module.dsl.createdAtStart
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.withOptions
+import org.piepmeyer.gauguin.calculation.GeneratedPuzzleAcceptance
+import org.piepmeyer.gauguin.difficulty.human.proof.VerifiedGenerationAcceptance
 import org.piepmeyer.gauguin.preferences.ApplicationPreferences
 import org.piepmeyer.gauguin.preferences.ApplicationPreferencesImpl
 import org.piepmeyer.gauguin.preferences.StatisticsManagerImpl
@@ -39,6 +41,7 @@ class AppModule(
                 binds(listOf(StatisticsManagerReading::class, StatisticsManagerWriting::class))
                 createdAtStart()
             }
+            single<GeneratedPuzzleAcceptance> { VerifiedGenerationAcceptance(get()) }
             single { ActivityUtils() }
             single { MainViewModel(applicationScope) }
             viewModel { NewGameViewModel(get(), get(), get()) }

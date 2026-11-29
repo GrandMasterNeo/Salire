@@ -33,6 +33,7 @@ class GameLifecycle(
     private var playTimeListeners = mutableListOf<PlayTimeListener>()
     private var playTimer: Job? = null
     private var pendingLoad: Job? = null
+    private var pendingGeneration: GridGenerationRequest? = null
     @Volatile
     private var activeNamedSave: String? = null
 
@@ -146,16 +147,28 @@ class GameLifecycle(
     }
 
     private fun startFromRequest(request: GridGenerationRequest) {
+        pendingGeneration = request
         val cached = calculationService.consumeNextGrid(request)
         if (cached != null) {
-            startNewGame(cached)
-            calculationService.calculateNextGrid(request, scope)
+            activateGeneratedGame(cached, request)
         } else {
-            calculationService.calculateCurrentGrid(request, scope) {
-                startNewGame(it)
-                calculationService.calculateNextGrid(request, scope)
-            }
+            calculationService.calculateCurrentGrid(request, scope) { activateGeneratedGame(it, request) }
         }
+    }
+
+    private fun activateGeneratedGame(grid: Grid, request: GridGenerationRequest) {
+        endCurrentGame()
+        startNewGame(grid)
+        calculationService.calculateNextGrid(request, scope)
+    }
+
+    fun cancelNewGame() {
+        pendingGeneration = null
+        calculationService.stopCalculations()
+    }
+
+    fun retryNewGame() {
+        pendingGeneration?.let(::startFromRequest)
     }
 
     private fun gridVariantForNewGame(startedFromMainActivityWithSameVariant: Boolean): GameVariant =
@@ -173,7 +186,7 @@ class GameLifecycle(
 
     suspend fun loadGame(saveGameFile: File): Boolean = coroutineScope {
         cancelPendingLoad()
-        calculationService.stopCalculations()
+        cancelNewGame()
         val request = coroutineContext[Job]!!
         pendingLoad = request
         try {
@@ -191,7 +204,7 @@ class GameLifecycle(
     fun startNewGame(grid: Grid) {
         cancelPendingLoad()
         activeNamedSave = null
-        calculationService.stopCalculations()
+        cancelNewGame()
         stopGameTimer()
         grid.isActive = true
 
@@ -203,12 +216,9 @@ class GameLifecycle(
         mayBeCalculatedGrid: Grid?,
         request: GridGenerationRequest,
     ) {
-        endCurrentGame()
         cancelPendingLoad()
-
         if (mayBeCalculatedGrid != null) {
-            startNewGame(mayBeCalculatedGrid)
-            calculationService.calculateNextGrid(request, scope)
+            activateGeneratedGame(mayBeCalculatedGrid, request)
         } else {
             startFromRequest(request)
         }
@@ -217,7 +227,7 @@ class GameLifecycle(
     fun restartGame() {
         cancelPendingLoad()
         activeNamedSave = null
-        calculationService.stopCalculations()
+        cancelNewGame()
         stopGameTimer()
         game.useGrid(game.grid)
         game.restartGame()

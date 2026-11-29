@@ -225,4 +225,10 @@
     <string name="statistics_diagram_duration_and_scatter_plot_button_duration_only">Duration only</string>
     <string name="statistics_diagram_scatter_plot_label_difficulty">Difficulty</string>
     <string name="statistics_diagram_scatter_plot_label_duration">Duration</string>
+    <string name="generation_unavailable_title">Puzzle unavailable</string>
+    <string name="generation_unavailable_message">Generation did not finish with a verified puzzle at the selected difficulty. You can try again or return to your game.</string>
+    <string name="generation_retry">Try again</string>
+    <string name="generation_cancel">Cancel generation</string>
+    <string name="preview_generating">Preparing preview…</string>
+    <string name="preview_unavailable">Preview unavailable. Tap to retry.</string>
 </resources>

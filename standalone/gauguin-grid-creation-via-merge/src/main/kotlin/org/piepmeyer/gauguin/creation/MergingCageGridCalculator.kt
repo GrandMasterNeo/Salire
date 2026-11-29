@@ -38,7 +38,8 @@ class MergingCageGridCalculator(
 
         val grid = Grid(variant)
 
-        val witness = GridRandomizer(shuffler, variant).createGridValues()
+        val generationContext = currentCoroutineContext()
+        val witness = GridRandomizer(shuffler, variant).createGridValues { generationContext.ensureActive() }
 
         createSingleCages(grid, witness)
 
@@ -114,7 +115,9 @@ class MergingCageGridCalculator(
 
         val certified = PuzzleVerifier().verify(PublicPuzzle.fromGrid(newGrid))
         currentCoroutineContext().ensureActive()
-        check(certified == PuzzleVerification.Unique) { "Final merged puzzle could not be certified: $certified" }
+        if (certified != PuzzleVerification.Unique) {
+            throw GridGenerationBudgetExceeded("Final merged puzzle could not be certified: $certified")
+        }
         return newGrid
     }
 
@@ -135,6 +138,7 @@ class MergingCageGridCalculator(
         val cages = grid.cages
 
         cages.shuffled(randomizer.random()).forEach { cage ->
+            currentCoroutineContext().ensureActive()
             cages.shuffled(randomizer.random()).forEach { otherCage ->
                 if (cage != otherCage && grid.areAdjacent(cage, otherCage) && cage.cells.size + otherCage.cells.size <= 4) {
                     val newGrid = tryMergingCages(grid, witness, cage, otherCage, "Merge non-single cages")
@@ -153,6 +157,7 @@ class MergingCageGridCalculator(
         val singleCages = grid.cages.filter { it.cells.size == 1 }
 
         singleCages.shuffled(randomizer.random()).forEach { cage ->
+            currentCoroutineContext().ensureActive()
             singleCages.shuffled(randomizer.random()).forEach { otherCage ->
                 if (cage != otherCage && grid.areAdjacent(cage, otherCage) && cage.cells.size + otherCage.cells.size <= 4) {
                     val newGrid = tryMergingCages(grid, witness, cage, otherCage, "Merge non-single cages")
@@ -193,6 +198,7 @@ class MergingCageGridCalculator(
 
         singleCagesOrdered
             .forEach { cage ->
+                currentCoroutineContext().ensureActive()
                 cages.shuffled(randomizer.random()).forEach { otherCage ->
                     if (cage != otherCage && grid.areAdjacent(cage, otherCage) && cage.cells.size + otherCage.cells.size <= 4) {
                         val newGrid = tryMergingCages(grid, witness, cage, otherCage, "Merge with single cage")

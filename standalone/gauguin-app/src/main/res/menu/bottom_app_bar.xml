@@ -19,6 +19,11 @@
         android:visible="false"
         app:showAsAction="never" />
 
+    <item android:id="@+id/menu_cancel_generation"
+        android:visible="false"
+        android:title="@string/generation_cancel"
+        app:showAsAction="ifRoom|withText" />
+
     <item android:id="@+id/menu_solve_next_step"
         android:title="@string/main_activity_application_bar_item_solve_next_step"
         app:showAsAction="never" />

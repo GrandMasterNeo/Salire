@@ -14,6 +14,8 @@ The baseline JVM diagnostic exercised each square size 3–11 and each canonical
 
 The [1254 × 1254 RGBA icon master](../../assets/source/salire-icon-master.png) was preserved from the owner’s supplied archive. Android still uses the imported assets pending multi-density and launcher-mask validation.
 
+See the [generation checkpoint](GENERATION-CHECKPOINT.md) and [requirements reconciliation](REQUIREMENTS-RECONCILIATION.md) for the post-consolidation corrective work.
+
 ## Build from source
 
 Use JDK 21 and install Android SDK platform `android-37.0` and Build Tools `37.0.0`. Set `ANDROID_HOME` to the Android SDK. The checked-in wrapper verifies the Gradle distribution checksum.

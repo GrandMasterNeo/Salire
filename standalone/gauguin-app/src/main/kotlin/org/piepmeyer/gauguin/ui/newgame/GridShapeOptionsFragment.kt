@@ -45,6 +45,7 @@ class GridShapeOptionsFragment :
     ) {
         binding.newGridPreview.isPreviewMode = true
         binding.newGridPreview.updateTheme()
+        binding.previewStatus.setOnClickListener { viewModel.retryPreview() }
         squareOnlyMode = applicationPreferences.squareOnlyGrid
 
         binding.squareRectangularToggleGroup.check(
@@ -156,11 +157,27 @@ class GridShapeOptionsFragment :
             when (gridPreview) {
                 is GridPreviewState.GridPreviewNoGridAvailableYet -> null
                 is GridPreviewState.GridPreviewStillCalculatingWithoutPreview -> null
+                is GridPreviewState.GridPreviewUnavailable -> null
                 is GridPreviewState.GridPreviewCalculated -> gridPreview.grid
             }
 
         binding.newGridPreview.let {
             if (!it.isPreviewMode) return
+            binding.previewStatus.apply {
+                when (gridPreview) {
+                    is GridPreviewState.GridPreviewStillCalculatingWithoutPreview -> {
+                        setText(R.string.preview_generating)
+                        isClickable = false
+                        visibility = View.VISIBLE
+                    }
+                    is GridPreviewState.GridPreviewUnavailable -> {
+                        setText(R.string.preview_unavailable)
+                        isClickable = true
+                        visibility = View.VISIBLE
+                    }
+                    else -> visibility = View.GONE
+                }
+            }
             it.visibility =
                 if (gridToPreview != null) {
                     View.VISIBLE
@@ -178,6 +195,7 @@ class GridShapeOptionsFragment :
     }
 
     fun showStartedGrid(grid: Grid) {
+        binding.previewStatus.visibility = View.GONE
         binding.newGridPreview.apply {
             isPreviewMode = false
             this.grid = grid

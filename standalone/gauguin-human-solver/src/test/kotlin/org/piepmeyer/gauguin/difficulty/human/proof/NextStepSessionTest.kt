@@ -19,6 +19,7 @@ import kotlinx.serialization.json.jsonObject
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.dsl.module
+import org.piepmeyer.gauguin.calculation.GeneratedPuzzleDecision
 import org.piepmeyer.gauguin.calculation.GridCalculationService
 import org.piepmeyer.gauguin.creation.RandomCageGridCalculator
 import org.piepmeyer.gauguin.creation.SeedRandomizerMock
@@ -257,7 +258,7 @@ class NextStepSessionTest : FunSpec({
         val sibling = directory.resolve("game_1.yml")
         val preferences = mockk<ApplicationPreferences>(relaxed = true)
         val stats = mockk<StatisticsManagerWriting>(relaxed = true)
-        val calculation = GridCalculationService(mockk(), mockk())
+        val calculation = GridCalculationService(acceptance = { _, _ -> GeneratedPuzzleDecision.Accepted })
         coroutineScope {
             val lifecycle = GameLifecycle(directory, this, game, preferences, calculation, stats, saves)
             try {
