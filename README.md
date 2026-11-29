@@ -19,7 +19,7 @@ Grounded in combinatorics and deductive logic, Salīre prioritizes productive in
 
 Its purpose is not simply to solve puzzles, but to cultivate the capacity to solve problems by developing and refining logical reasoning, critical thinking and abstract reasoning skills; to foster a sense of confidence through independently discovering, utilizing and applying your learned cognitive abilities; and so to empower you to further your intellectual development however far you wish to go.
 
-**Your journey. Your potential. Your discoveries. The sky isn't the limit — it's where the journey began.**
+**Your journey. Your potential. Your discoveries. The sky isn't the limit — it's where the journey begins.**
 
 ---
 
