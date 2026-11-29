@@ -30,12 +30,11 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent">
 
-            <com.google.android.material.imageview.ShapeableImageView
+            <ImageView
                 android:id="@+id/solvedAppIcon"
                 android:layout_width="36dp"
                 android:layout_height="36dp"
                 app:srcCompat="@drawable/salire_artwork"
-                app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.SalireIcon"
                 android:layout_marginStart="16dp"
                 android:layout_marginTop="16dp"
                 app:layout_constraintStart_toStartOf="parent"

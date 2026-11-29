@@ -1,6 +1,5 @@
 package org.piepmeyer.gauguin
 
-import org.piepmeyer.gauguin.creation.GridCalculatorFactory
 import org.piepmeyer.gauguin.game.save.SaveGame
 import org.piepmeyer.gauguin.grid.Grid
 import org.piepmeyer.gauguin.grid.GridSize
@@ -16,10 +15,9 @@ class InitialGridLoader(
             return it
         }
 
-        val grid = GridCalculatorFactory().createCalculator(initialGameVariant()).calculate()
-        grid.isActive = true
-
-        return grid
+        // An empty board leaves the first difficulty choice to the player and avoids
+        // generation on the application startup thread.
+        return Grid(initialGameVariant())
     }
 
     private fun initialGameVariant(): GameVariant =

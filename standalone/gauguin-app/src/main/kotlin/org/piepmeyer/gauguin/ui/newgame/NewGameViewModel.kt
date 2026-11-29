@@ -17,6 +17,8 @@ import org.piepmeyer.gauguin.game.GameLifecycle
 import org.piepmeyer.gauguin.grid.Grid
 import org.piepmeyer.gauguin.grid.GridSize
 import org.piepmeyer.gauguin.options.DifficultySetting
+import org.piepmeyer.gauguin.options.DigitSetting
+import org.piepmeyer.gauguin.options.NumeralSystem
 import org.piepmeyer.gauguin.options.GameVariant
 import org.piepmeyer.gauguin.preferences.ApplicationPreferences
 
@@ -30,15 +32,16 @@ enum class GridCalculationAlgorithm {
     }
 }
 
-enum class DifficultySelectionState {
-    SINGLE_SELECTION,
-    MULTI_SELECTION,
-}
-
 data class GridVariantState(
     val variant: GameVariant,
     val calculationAlgorithm: GridCalculationAlgorithm,
-)
+) {
+    val selectedDifficulty: DifficultySetting? = variant.options.difficultiesSetting.singleOrNull()
+
+    fun generationRequest(): GridGenerationRequest? = selectedDifficulty?.let {
+        GridGenerationRequest(variant, calculationAlgorithm == GridCalculationAlgorithm.MergingCages)
+    }
+}
 
 class NewGameViewModel(
     @InjectedParam val calculationService: GridCalculationService,
@@ -49,28 +52,16 @@ class NewGameViewModel(
     private val previewService =
         GridPreviewCalculationService(calculationService, viewModelScope, debounceMillis = 180)
 
-    init {
-        if (applicationPreferences.difficultiesSetting.isEmpty()) {
-            applicationPreferences.difficultiesSetting = setOf(DifficultySetting.REFINEMENT)
-        }
-    }
-
     private val mutableGameVariantState = MutableStateFlow(gridVariantState())
-    private val mutableDifficultySelectionState = MutableStateFlow(initialDifficultySelectionState())
-
     val gameVariantState: StateFlow<GridVariantState> = mutableGameVariantState.asStateFlow()
-    val difficultySelectionState: StateFlow<DifficultySelectionState> = mutableDifficultySelectionState.asStateFlow()
     val previewGridState: StateFlow<GridPreviewState> = previewService.previewGridState
 
     init {
         viewModelScope.launch {
             gameLifecycle.gridState.drop(1).collect { previewService.clearGrids() }
         }
-        previewService.calculateGrid(mutableGameVariantState.value.generationRequest())
+        refreshPreview(mutableGameVariantState.value)
     }
-
-    private fun GridVariantState.generationRequest() =
-        GridGenerationRequest(variant, calculationAlgorithm == GridCalculationAlgorithm.MergingCages)
 
     override fun onCleared() {
         previewService.clearGrids()
@@ -83,20 +74,17 @@ class NewGameViewModel(
         return GridVariantState(gameVariant, GridCalculationAlgorithm.fromMerging(useMergingAlgorithm))
     }
 
-    private fun initialDifficultySelectionState(): DifficultySelectionState =
-        if (applicationPreferences.difficultiesSetting.size == 1) {
-            DifficultySelectionState.SINGLE_SELECTION
-        } else {
-            DifficultySelectionState.MULTI_SELECTION
-        }
-
     private fun gameVariant(): GameVariant =
         GameVariant(
             GridSize(
-                applicationPreferences.gridWidth,
-                applicationPreferences.gridHeigth,
+                applicationPreferences.gridWidth.coerceIn(3, 11),
+                if (applicationPreferences.squareOnlyGrid) applicationPreferences.gridWidth.coerceIn(3, 11)
+                else applicationPreferences.gridHeigth.coerceIn(3, 11),
             ),
-            applicationPreferences.gameOptionsVariant,
+            applicationPreferences.gameOptionsVariant.copy(
+                digitSetting = DigitSetting.FIRST_DIGIT_ONE,
+                numeralSystem = NumeralSystem.Decimal,
+            ),
         )
 
     fun calculateGrid() {
@@ -105,12 +93,12 @@ class NewGameViewModel(
 
         if (oldState != newState) {
             mutableGameVariantState.value = newState
-            previewService.calculateGrid(newState.generationRequest())
+            refreshPreview(newState)
         }
     }
 
     suspend fun startNewGame(): Grid? {
-        val request = gridVariantState().generationRequest()
+        val request = checkNotNull(gridVariantState().generationRequest())
         val grid = previewService.consumeGrid(request)
 
         gameLifecycle.startNewCalculatedGame(grid, request)
@@ -118,32 +106,24 @@ class NewGameViewModel(
         return grid
     }
 
-    fun retryPreview() = previewService.calculateGrid(mutableGameVariantState.value.generationRequest())
+    fun retryPreview() = refreshPreview(mutableGameVariantState.value)
 
     fun clearGrids() {
         previewService.clearGrids()
         val state = gridVariantState()
         mutableGameVariantState.value = state
-        previewService.calculateGrid(state.generationRequest())
+        refreshPreview(state)
     }
 
     fun singleCellOptionsAvailable(): Boolean = mutableGameVariantState.value.calculationAlgorithm == GridCalculationAlgorithm.RandomGrid
 
-    fun updateDifficultyMultiSelection(value: DifficultySelectionState) {
-        if (mutableDifficultySelectionState.value == value) return
-
-        val selected = applicationPreferences.difficultiesSetting
-        if (value == DifficultySelectionState.SINGLE_SELECTION && selected.size != 1) {
-            applicationPreferences.difficultiesSetting = setOf(
-                if (DifficultySetting.REFINEMENT in selected) {
-                    DifficultySetting.REFINEMENT
-                } else {
-                    DifficultySetting.entries.firstOrNull { it in selected } ?: DifficultySetting.REFINEMENT
-                },
-            )
-        }
-
-        mutableDifficultySelectionState.value = value
+    fun chooseDifficulty(difficulty: DifficultySetting) {
+        applicationPreferences.difficultiesSetting = setOf(difficulty)
         calculateGrid()
+    }
+
+    private fun refreshPreview(state: GridVariantState) {
+        val request = state.generationRequest()
+        if (request == null) previewService.clearGrids() else previewService.calculateGrid(request)
     }
 }

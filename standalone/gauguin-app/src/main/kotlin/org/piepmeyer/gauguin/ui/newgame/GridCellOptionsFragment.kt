@@ -10,7 +10,6 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import com.google.android.material.chip.ChipGroup
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayout.OnTabSelectedListener
 import kotlinx.coroutines.launch
@@ -18,17 +17,12 @@ import org.koin.androidx.viewmodel.ext.android.activityViewModel
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import org.piepmeyer.gauguin.R
-import org.piepmeyer.gauguin.creation.GridBuilder
 import org.piepmeyer.gauguin.databinding.FragmentNewGameOptionsBinding
-import org.piepmeyer.gauguin.grid.GridCage
 import org.piepmeyer.gauguin.options.DifficultySetting
-import org.piepmeyer.gauguin.options.DigitSetting
 import org.piepmeyer.gauguin.options.GridCageOperation
-import org.piepmeyer.gauguin.options.NumeralSystem
 import org.piepmeyer.gauguin.options.SingleCageUsage
 import org.piepmeyer.gauguin.preferences.ApplicationPreferences
 import org.piepmeyer.gauguin.ui.difficulty.MainGameDifficultyLevelBalloon
-import kotlin.math.max
 
 class GridCellOptionsFragment :
     Fragment(R.layout.fragment_new_game_options),
@@ -37,8 +31,6 @@ class GridCellOptionsFragment :
     private val viewModel: NewGameViewModel by activityViewModel()
 
     private lateinit var binding: FragmentNewGameOptionsBinding
-
-    private lateinit var difficultyByChipId: Map<Int, DifficultySetting>
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -54,13 +46,9 @@ class GridCellOptionsFragment :
         view: View,
         savedInstanceState: Bundle?,
     ) {
-        binding.digitsExampleGridView.updateTheme()
-
-        createDifficultyChips()
+        createDifficultyChoices()
         createSingleCellUsageChips()
         createOperationsChips()
-        createDigitsChips()
-        createNumeralSystemChips()
 
         binding.difficultyInfoIcon.setOnClickListener {
             val variant = viewModel.gameVariantState.value
@@ -104,14 +92,7 @@ class GridCellOptionsFragment :
         lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.gameVariantState.collect {
-                    gameVariantChanged(it)
-                }
-            }
-        }
-        lifecycleScope.launch {
-            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.difficultySelectionState.collect {
-                    updateDifficultyMultiSelection()
+                    gameVariantChanged()
                 }
             }
         }
@@ -119,8 +100,7 @@ class GridCellOptionsFragment :
 
     private fun updateVisibility(tab: TabLayout.Tab) {
         binding.newGameOptionsBasicScrollView.visibility = visibleIfTabPositionActive(tab, 0)
-        binding.newGameOptionsNumbersScrollView.visibility = visibleIfTabPositionActive(tab, 1)
-        binding.newGameOptionsAdvancedScrollView.visibility = visibleIfTabPositionActive(tab, 2)
+        binding.newGameOptionsAdvancedScrollView.visibility = visibleIfTabPositionActive(tab, 1)
     }
 
     private fun visibleIfTabPositionActive(
@@ -141,7 +121,7 @@ class GridCellOptionsFragment :
             )
 
         binding.singleCellUsageChipGroup.setOnCheckedStateChangeListener { _, _ ->
-            val singleCageOption = singleCellUsageIdMap[binding.singleCellUsageChipGroup.checkedChipId]!!
+            val singleCageOption = singleCellUsageIdMap[binding.singleCellUsageChipGroup.checkedChipId] ?: return@setOnCheckedStateChangeListener
 
             applicationPreferences.singleCageUsage = singleCageOption
             viewModel.calculateGrid()
@@ -166,7 +146,7 @@ class GridCellOptionsFragment :
             )
 
         binding.operationsChipGroup.setOnCheckedStateChangeListener { _, _ ->
-            val operations = operationsIdMap[binding.operationsChipGroup.checkedChipId]!!
+            val operations = operationsIdMap[binding.operationsChipGroup.checkedChipId] ?: return@setOnCheckedStateChangeListener
 
             applicationPreferences.operations = operations
             viewModel.calculateGrid()
@@ -181,99 +161,24 @@ class GridCellOptionsFragment :
         )
     }
 
-    private fun createDigitsChips() {
-        val digitsIdMap =
-            mapOf(
-                binding.chipDigitsFromZero.id to DigitSetting.FIRST_DIGIT_ZERO,
-                binding.chipDigitsFromOne.id to DigitSetting.FIRST_DIGIT_ONE,
-                binding.chipDigitsPrimes.id to DigitSetting.PRIME_NUMBERS,
-                binding.chipDigitsFibonacci.id to DigitSetting.FIBONACCI_SEQUENCE,
-                binding.chipDigitsPadovan.id to DigitSetting.PADOVAN_SEQUENCE,
-                binding.chipDigitsFromMinusTwo.id to DigitSetting.FIRST_DIGIT_MINUS_TWO,
-                binding.chipDigitsFromMinusFive.id to DigitSetting.FIRST_DIGIT_MINUS_FIVE,
-            )
-
-        binding.digitsChipGroup.setOnCheckedStateChangeListener { _, _ ->
-            val digits = digitsIdMap[binding.digitsChipGroup.checkedChipId]!!
-
-            applicationPreferences.digitSetting = digits
-            viewModel.calculateGrid()
-        }
-
-        binding.digitsChipGroup.check(
-            digitsIdMap
-                .filterValues {
-                    it == applicationPreferences.digitSetting
-                }.keys
-                .first(),
+    private fun createDifficultyChoices() {
+        val choices = listOf(
+            binding.difficultyDiscovery to DifficultySetting.DISCOVERY,
+            binding.difficultyRefinement to DifficultySetting.REFINEMENT,
+            binding.difficultyImplementation to DifficultySetting.IMPLEMENTATION,
+            binding.difficultyUnification to DifficultySetting.UNIFICATION,
+            binding.difficultyMastery to DifficultySetting.MASTERY,
         )
-    }
-
-    private fun createDifficultyChips() {
-        difficultyByChipId =
-            mapOf(
-                binding.chipDifficultyDiscovery.id to DifficultySetting.DISCOVERY,
-                binding.chipDifficultyRefinement.id to DifficultySetting.REFINEMENT,
-                binding.chipDifficultyImplementation.id to DifficultySetting.IMPLEMENTATION,
-                binding.chipDifficultyUnification.id to DifficultySetting.UNIFICATION,
-                binding.chipDifficultyMastery.id to DifficultySetting.MASTERY,
-            )
-
-        binding.difficultyChipGroup.setOnCheckedStateChangeListener(difficultyChangelistener())
-
-        binding.difficultyMultiSelectionSwitch.setOnCheckedChangeListener { _, isChecked ->
-            viewModel.updateDifficultyMultiSelection(
-                if (isChecked) DifficultySelectionState.MULTI_SELECTION else DifficultySelectionState.SINGLE_SELECTION,
-            )
+        choices.forEachIndexed { index, (button, tier) ->
+            val count = index + 1
+            val label = button.text.toString()
+            button.text = getString(R.string.game_setting_difficulty_with_stars, label, "★".repeat(count))
+            button.contentDescription = resources.getQuantityString(R.plurals.game_setting_difficulty_stars, count, label, count)
+            if (viewModel.gameVariantState.value.selectedDifficulty == tier) binding.difficultyGroup.check(button.id)
         }
-    }
-
-    private fun difficultyChangelistener() =
-        ChipGroup.OnCheckedStateChangeListener { _, newCheckedChipIds ->
-            applicationPreferences.difficultiesSetting = newCheckedChipIds.map(difficultyByChipId::getValue).toSet()
-            viewModel.calculateGrid()
+        binding.difficultyGroup.setOnCheckedChangeListener { _, checkedId ->
+            choices.firstOrNull { (button, _) -> button.id == checkedId }?.let { (_, tier) -> viewModel.chooseDifficulty(tier) }
         }
-
-    private fun updateDifficultyMultiSelection() {
-        val multiSelection = viewModel.difficultySelectionState.value == DifficultySelectionState.MULTI_SELECTION
-
-        binding.difficultyChipGroup.setOnCheckedStateChangeListener(null)
-
-        binding.difficultyChipGroup.isSingleSelection = !multiSelection
-        binding.difficultyMultiSelectionSwitch.isChecked = multiSelection
-
-        binding.difficultyChipGroup.clearCheck()
-        val selected = applicationPreferences.difficultiesSetting
-        difficultyByChipId.filterValues { it in selected }.keys.forEach(binding.difficultyChipGroup::check)
-
-        binding.difficultyChipGroup.setOnCheckedStateChangeListener(difficultyChangelistener())
-    }
-
-    private fun createNumeralSystemChips() {
-        val numeralSystemIdMap =
-            mapOf(
-                binding.chipNumeralSystemBinary.id to NumeralSystem.Binary,
-                binding.chipNumeralSystemQuaternary.id to NumeralSystem.Quaternary,
-                binding.chipNumeralSystemOctal.id to NumeralSystem.Octal,
-                binding.chipNumeralSystemDecimal.id to NumeralSystem.Decimal,
-                binding.chipNumeralSystemDuoDecimal.id to NumeralSystem.DuoDecimal,
-                binding.chipNumeralSystemHexaDecimal.id to NumeralSystem.Hexadecimal,
-            )
-
-        binding.numeralSystemChipGroup.setOnCheckedStateChangeListener { _, _ ->
-            val numeralSystem = numeralSystemIdMap[binding.numeralSystemChipGroup.checkedChipId]!!
-
-            applicationPreferences.numeralSystem = numeralSystem
-            viewModel.calculateGrid()
-        }
-
-        binding.numeralSystemChipGroup.check(
-            numeralSystemIdMap
-                .filterValues {
-                    it == applicationPreferences.numeralSystem
-                }.keys
-                .first(),
-        )
     }
 
     private fun showOperationsChanged(isChecked: Boolean) {
@@ -281,43 +186,12 @@ class GridCellOptionsFragment :
         viewModel.calculateGrid()
     }
 
-    private fun gameVariantChanged(state: GridVariantState) {
+    private fun gameVariantChanged() {
         binding.singleCellUsageChipGroup.forEach { it.isEnabled = viewModel.singleCellOptionsAvailable() }
-
-        val numbersBadgeShouldBeVisible =
-            binding.digitsChipGroup.checkedChipId != binding.chipDigitsFromOne.id ||
-                binding.numeralSystemChipGroup.checkedChipId != binding.chipNumeralSystemDecimal.id
-        val advancedBadgeShouldBeVisible =
-            binding.singleCellUsageChipGroup.checkedChipId != binding.chipSingleCagesFixedNumber.id ||
-                !binding.showOperationsSwitch.isChecked
-
         setBadgeVisibility(
-            numbersBadgeShouldBeVisible,
+            binding.singleCellUsageChipGroup.checkedChipId != binding.chipSingleCagesFixedNumber.id || !binding.showOperationsSwitch.isChecked,
             binding.newGameOptionsTablayout.getTabAt(1)!!,
         )
-
-        setBadgeVisibility(
-            advancedBadgeShouldBeVisible,
-            binding.newGameOptionsTablayout.getTabAt(2)!!,
-        )
-
-        val grid =
-            GridBuilder(max(state.variant.width, state.variant.height), 1, state.variant.options)
-                .createGrid()
-
-        var cellIndex = 0
-
-        grid.cages =
-            state.variant.possibleDigits.map {
-                val cell = grid.cells[cellIndex]
-
-                cell.userValue = it
-                GridCage.createWithSingleCellArithmetic(cellIndex++, grid, cell, it)
-            }
-
-        binding.digitsExampleGridView.hideCageText = true
-        binding.digitsExampleGridView.grid = grid
-        binding.digitsExampleGridView.requestLayout()
     }
 
     private fun setBadgeVisibility(

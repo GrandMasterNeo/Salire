@@ -107,8 +107,6 @@ class MainActivity : AppCompatActivity() {
             OnSharedPreferenceChangeListener { _: SharedPreferences, key: String? ->
                 if (key == "theme" || key == "maximumCellSize" || key == "useBroaderCageFrames") {
                     this.recreate()
-                } else if (key == "gridTakesRemainingSpaceIfNecessary") {
-                    updateMainGridCellShape()
                 }
             }
 
@@ -169,7 +167,11 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        MainDialogs(this).openNewUserHelpDialog()
+        if (game.grid.cages.isEmpty()) {
+            if (savedInstanceState == null) showNewGameDialog()
+        } else {
+            MainDialogs(this).openNewUserHelpDialog()
+        }
 
         logger.debug { "Finished creating activity." }
     }
@@ -198,11 +200,11 @@ class MainActivity : AppCompatActivity() {
             bottomAppBarService.updateAppBarState(state)
 
             val generating = state == GameState.CALCULATING_NEW_GRID
-            binding.gridview.visibility = if (generating) View.INVISIBLE else View.VISIBLE
+            binding.gridview.visibility = if (generating || state == GameState.NO_GAME) View.INVISIBLE else View.VISIBLE
             binding.lunarLoadingView.visibility = if (generating) View.VISIBLE else View.INVISIBLE
 
             when (state) {
-                GameState.CALCULATING_NEW_GRID -> Unit
+                GameState.NO_GAME, GameState.CALCULATING_NEW_GRID -> Unit
 
                 GameState.PLAYING -> {
 
@@ -212,7 +214,6 @@ class MainActivity : AppCompatActivity() {
                         binding.konfettiView.stopGracefully()
                     }
 
-                    updateMainGridCellShape()
                     updateNumeralSystemIcon()
 
                     binding.gridview.reCreate()
@@ -236,19 +237,6 @@ class MainActivity : AppCompatActivity() {
                     statePair.first == GridCalculationState.CURRENTLY_CALCULATING -> View.VISIBLE
                     else -> View.INVISIBLE
                 }
-        }
-    }
-
-    private fun updateMainGridCellShape() {
-        val newCellShape =
-            MainActivityGridCellShapeService(
-                binding.gridview,
-                applicationPreferences,
-            ).calculateCellShape()
-
-        if (binding.gridview.cellShape != newCellShape) {
-            binding.gridview.cellShape = newCellShape
-            binding.gridview.requestLayout()
         }
     }
 
@@ -306,6 +294,10 @@ class MainActivity : AppCompatActivity() {
 
     fun showNewGameDialog() {
         val intent = Intent(this, NewGameActivity::class.java)
+        if (game.grid.cages.isEmpty()) {
+            startActivity(intent)
+            return
+        }
 
         val options =
             ActivityOptions.makeSceneTransitionAnimation(

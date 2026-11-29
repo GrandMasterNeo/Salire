@@ -16,6 +16,7 @@ class CurrentGameSaver(
     @Synchronized
     fun saveWithComment(comment: String?) {
         val grid = game.grid
+        if (grid.cages.isEmpty()) return
         grid.description = comment
         if (!savedGamesService.saveGrid(grid, SaveGame.SAVEGAME_AUTO_NAME)) return
 

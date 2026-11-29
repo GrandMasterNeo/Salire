@@ -56,7 +56,7 @@ class GameSolvedFragment :
                             binding.gameSolvedCardView.visibility = View.VISIBLE
                         }
 
-                        GameState.CALCULATING_NEW_GRID, GameState.PLAYING -> {
+                        GameState.NO_GAME, GameState.CALCULATING_NEW_GRID, GameState.PLAYING -> {
                             binding.gameSolvedCardView.visibility = View.GONE
                         }
                     }
@@ -74,8 +74,8 @@ class GameSolvedFragment :
         }
 
         binding.playGameWithSameConfig.setOnClickListener {
-            viewModel.applicationScope.launch {
-                gameLifecycle.postNewCalculatedGame(startedFromMainActivityWithSameVariant = true)
+            if (!gameLifecycle.replayWithSameConfiguration()) {
+                (requireActivity() as MainActivity).showNewGameDialog()
             }
         }
 

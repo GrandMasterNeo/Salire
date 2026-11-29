@@ -13,7 +13,7 @@
         style="@style/Widget.Material3.BottomSheet"
         app:backgroundTint="?attr/colorSurfaceVariant"
         android:layout_width="match_parent"
-        android:layout_height="500dp"
+        android:layout_height="350dp"
         android:orientation="horizontal"
         app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior"
         app:paddingBottomSystemWindowInsets="true"

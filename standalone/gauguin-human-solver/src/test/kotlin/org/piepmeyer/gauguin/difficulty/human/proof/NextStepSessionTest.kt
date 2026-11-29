@@ -48,6 +48,37 @@ import kotlin.coroutines.suspendCoroutine
 import kotlin.time.measureTimedValue
 
 class NextStepSessionTest : FunSpec({
+    test("guidance, reasoning and outcome require separate consent and leave the board unchanged") {
+        val game = activeGame(assistanceGrid(given = 1))
+        val before = game.state()
+        val session = NextStepSession(game)
+        val offer = session.request(game.deductionRevision.value) as NextStepPreview.Ready
+        offer.assumesEntries shouldBe false
+
+        session.revealOutcome(offer) shouldBe null
+        session.explain(offer) shouldBe true
+        session.explain(offer) shouldBe false
+        game.state() shouldBe before
+
+        val outcome = checkNotNull(session.revealOutcome(offer))
+        session.revealOutcome(offer) shouldBe null
+        game.state() shouldBe before
+
+        session.cancel()
+        session.authorize(outcome) shouldBe false
+        game.state() shouldBe before
+    }
+
+    test("an edit before outcome disclosure invalidates the pending step") {
+        val game = activeGame(assistanceGrid(given = 1))
+        val session = NextStepSession(game)
+        val offer = session.request(game.deductionRevision.value) as NextStepPreview.Ready
+        session.explain(offer) shouldBe true
+        game.grid.cells[1].possibles = setOf(2, 3)
+        session.revealOutcome(offer) shouldBe null
+        game.grid.cells[0].userValue shouldBe null
+    }
+
     test("preview and decline leave entries, notes, history and statistics untouched") {
         val stats = mockk<StatisticsManagerWriting>(relaxed = true)
         val game = activeGame(assistanceGrid(given = 1), stats)
@@ -354,7 +385,11 @@ private fun activeGame(
 
 private fun Game.state() = grid.cells.map { it.userValue } to grid.cells.map { it.possibles }
 
-private suspend fun NextStepSession.ready(game: Game) = request(game.deductionRevision.value) as NextStepPreview.Ready
+private suspend fun NextStepSession.ready(game: Game): NextStepOutcome {
+    val offer = request(game.deductionRevision.value) as NextStepPreview.Ready
+    explain(offer) shouldBe true
+    return checkNotNull(revealOutcome(offer))
+}
 
 private fun assistanceGrid(
     given: Int? = null,

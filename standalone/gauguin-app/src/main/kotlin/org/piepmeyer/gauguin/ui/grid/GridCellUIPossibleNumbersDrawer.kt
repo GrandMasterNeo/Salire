@@ -68,7 +68,8 @@ class GridCellUIPossibleNumbersDrawer(
             if (it.isNotEmpty()) {
                 val staticLayout: StaticLayout =
                     StaticLayout.Builder
-                        .obtain(it, 0, it.length, paint, cellSize.first.toInt())
+                        .obtain(it, 0, it.length, paint, (cellSize.first - 2 * layoutDetails.possibleNumbersMarginX()).toInt().coerceAtLeast(1))
+                        .setIncludePad(false)
                         .build()
 
                 canvas.withTranslation(
@@ -91,8 +92,9 @@ class GridCellUIPossibleNumbersDrawer(
     ): List<SpannableStringBuilder> {
         val averageLengthOfCell = (cellSize.first + cellSize.second) / 2
 
-        for (textDivider in listOf(4f, 4.25f, 4.5f, 4.75f, 5f, 5.25f, 5.5f, 5.75f)) {
-            paint.textSize = averageLengthOfCell / textDivider * BOARD_TEXT_SCALE
+        // Keep the upper part of a cell available for the cage clue.
+        for (textDivider in listOf(4f, 4.5f, 5f, 5.5f, 6f, 7f, 8f)) {
+            paint.textSize = averageLengthOfCell / textDivider * layoutDetails.textScale
             val possiblesLines =
                 calculatePossibleLines(
                     paint,
@@ -102,12 +104,14 @@ class GridCellUIPossibleNumbersDrawer(
                     numeralSystem,
                 )
 
-            if (possiblesLines.size <= 2) {
+            val metrics = paint.fontMetricsInt
+            val lineHeight = metrics.descent - metrics.ascent
+            if (possiblesLines.size * lineHeight <= cellSize.second * 0.64f) {
                 return possiblesLines
             }
         }
 
-        paint.textSize = averageLengthOfCell / 6f * BOARD_TEXT_SCALE
+        paint.textSize = averageLengthOfCell / 9f * layoutDetails.textScale
         return calculatePossibleLines(paint, invalidPossibles, cellSize, layoutDetails, numeralSystem)
     }
 
@@ -118,40 +122,19 @@ class GridCellUIPossibleNumbersDrawer(
         layoutDetails: GridLayoutDetails,
         numeralSystem: NumeralSystem,
     ): List<SpannableStringBuilder> {
-        val averageLengthOfCell = (cellSize.first + cellSize.second) / 2
-
-        if (averageLengthOfCell < 35) {
-            return listOf(
-                SpannableStringBuilder()
-                    .append("..."),
-            )
-        }
-
-        val possiblesLines = mutableListOf<MutableSet<Int>>()
-
-        // adds all possible to one line
-        var currentLine =
-            cell.possibles
-                .sorted()
-                .toMutableSet()
-
-        possiblesLines += currentLine
-        var currentLineText = getPossiblesLineText(layoutDetails, numeralSystem, currentLine, invalidPossibles)
-
-        while (paint.measureText(currentLineText.toString()) > cellSize.first - 2 * layoutDetails.possibleNumbersMarginX()) {
-            val newLine = mutableSetOf<Int>()
-            possiblesLines += newLine
-            while (paint.measureText(currentLineText.toString()) > cellSize.first - 2 * layoutDetails.possibleNumbersMarginX()) {
-                val firstDigitOfCurrentLine = currentLine.first()
-                newLine.add(firstDigitOfCurrentLine)
-                currentLine.remove(firstDigitOfCurrentLine)
-                currentLineText = getPossiblesLineText(layoutDetails, numeralSystem, currentLine, invalidPossibles)
+        val availableWidth = (cellSize.first - 2 * layoutDetails.possibleNumbersMarginX()).coerceAtLeast(1f)
+        val lines = mutableListOf<SpannableStringBuilder>()
+        var current = mutableSetOf<Int>()
+        for (digit in cell.possibles.sorted()) {
+            val candidate = getPossiblesLineText(layoutDetails, numeralSystem, current + digit, invalidPossibles)
+            if (current.isNotEmpty() && paint.measureText(candidate.toString()) > availableWidth) {
+                lines += getPossiblesLineText(layoutDetails, numeralSystem, current, invalidPossibles)
+                current = mutableSetOf()
             }
-            currentLine = newLine
-            currentLineText = getPossiblesLineText(layoutDetails, numeralSystem, currentLine, invalidPossibles)
+            current.add(digit)
         }
-
-        return possiblesLines.map { getPossiblesLineText(layoutDetails, numeralSystem, it, invalidPossibles) }
+        if (current.isNotEmpty()) lines += getPossiblesLineText(layoutDetails, numeralSystem, current, invalidPossibles)
+        return lines
     }
 
     private fun drawPossibleNumbersWithFixedGrid(
@@ -163,7 +146,7 @@ class GridCellUIPossibleNumbersDrawer(
         layoutDetails: GridLayoutDetails,
         numeralSystem: NumeralSystem,
     ) {
-        paint.textSize = layoutDetails.averageLengthOfCell() / 4.75f * BOARD_TEXT_SCALE
+        paint.textSize = layoutDetails.averageLengthOfCell() / 4.75f * layoutDetails.textScale
         val xOffset = layoutDetails.possibleNumbersMarginX() * 2
 
         val yOffset =

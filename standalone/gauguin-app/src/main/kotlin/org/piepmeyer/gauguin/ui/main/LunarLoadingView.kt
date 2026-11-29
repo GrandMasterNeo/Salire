@@ -12,9 +12,11 @@ import android.view.View
 import android.view.animation.LinearInterpolator
 import androidx.lifecycle.findViewTreeLifecycleOwner
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -40,7 +42,8 @@ class LunarLoadingView(
         if (!isVisible) {
             stopPlayback()
         } else if (playback == null) {
-            playback = findViewTreeLifecycleOwner()?.lifecycleScope?.launch { play() }
+            playback = findViewTreeLifecycleOwner()?.lifecycleScope?.launch(start = CoroutineStart.LAZY) { play() }
+            playback?.start()
         }
     }
 
@@ -50,13 +53,17 @@ class LunarLoadingView(
     }
 
     private fun stopPlayback() {
-        playback?.cancel()
+        val previous = playback
         playback = null
+        previous?.cancel()
+        frames = emptyList()
+        invalidate()
     }
 
     private suspend fun play() {
-        frames =
-            withContext(Dispatchers.IO) {
+        val owner = currentCoroutineContext()[Job]
+        try {
+            val decoded = withContext(Dispatchers.IO) {
                 List(FRAME_COUNT) { index ->
                     ensureActive()
                     val fileName = index.toString().padStart(2, '0')
@@ -65,10 +72,11 @@ class LunarLoadingView(
                     }
                 }
             }
-        position = 0f
-        invalidate()
-        val animator =
-            ValueAnimator.ofFloat(0f, FRAME_COUNT.toFloat()).apply {
+            if (playback !== owner) return
+            frames = decoded
+            position = 0f
+            invalidate()
+            val animator = ValueAnimator.ofFloat(0f, FRAME_COUNT.toFloat()).apply {
                 duration = CYCLE_MILLIS
                 interpolator = LinearInterpolator()
                 repeatCount = ValueAnimator.INFINITE
@@ -78,13 +86,19 @@ class LunarLoadingView(
                     invalidate()
                 }
             }
-        try {
-            animator.start()
-            awaitCancellation()
+            try {
+                animator.start()
+                awaitCancellation()
+            } finally {
+                animator.removeAllUpdateListeners()
+                animator.cancel()
+            }
         } finally {
-            animator.cancel()
-            frames = emptyList()
-            invalidate()
+            if (playback === owner) {
+                playback = null
+                frames = emptyList()
+                invalidate()
+            }
         }
     }
 
@@ -111,7 +125,7 @@ class LunarLoadingView(
     private companion object {
         const val FRAME_COUNT = 16
 
-        // Three quarters of the previous playback speed gives a 1,618 / 0.75 ms cycle.
-        const val CYCLE_MILLIS = 2157L
+        // 80% of the 2,157 ms baseline speed is approximately 2,696 ms per cycle.
+        const val CYCLE_MILLIS = 2696L
     }
 }

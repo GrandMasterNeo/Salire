@@ -9,16 +9,24 @@ import org.piepmeyer.gauguin.game.DeductionBoard
 import org.piepmeyer.gauguin.game.DeductionEdit
 import org.piepmeyer.gauguin.game.Game
 import org.piepmeyer.gauguin.math.PublicPuzzle
+import org.piepmeyer.gauguin.math.proof.DeductionPremise
 
 sealed interface NextStepPreview {
-    class Ready internal constructor(val puzzle: PublicPuzzle, val deduction: ProposedDeduction) : NextStepPreview
+    class Ready internal constructor(val focus: DeductionFocus, val assumesEntries: Boolean) : NextStepPreview
 
     data class Unavailable(val result: NextStepResult.Unavailable) : NextStepPreview
 
     data object StateChanged : NextStepPreview
 }
 
-/** One request and one authorization per gameplay session. The proof search holds no live board. */
+enum class DeductionFocus {
+    CellCandidates, LineUniqueness, CageArithmetic, LinePosition, Subset,
+    CageAndLine, CrossCage, PositionalMatching, LineTotal, PivotAndWings, PairSupport,
+}
+
+class NextStepOutcome internal constructor(val puzzle: PublicPuzzle, val deduction: ProposedDeduction)
+
+/** A verified step is held privately until the player requests its reasoning and then its outcome. */
 class NextStepSession internal constructor(
     private val game: Game,
     private val propose: suspend (PublicPuzzle, PlayerDeductionState) -> NextStepResult,
@@ -26,7 +34,10 @@ class NextStepSession internal constructor(
     constructor(game: Game) : this(game, { puzzle, player -> SolveNextStep().propose(puzzle, player) })
 
     private var request: Job? = null
-    private var preview: NextStepPreview.Ready? = null
+    private var pending: Pending? = null
+
+    private enum class Stage { Guidance, Reasoning, Outcome }
+    private class Pending(val guidance: NextStepPreview.Ready, val outcome: NextStepOutcome, var stage: Stage = Stage.Guidance)
 
     suspend fun request(expectedRevision: Long): NextStepPreview = coroutineScope {
         val owner = checkNotNull(coroutineContext[Job])
@@ -50,7 +61,12 @@ class NextStepSession internal constructor(
                         if (current == null || !result.deduction.isCurrent(current.puzzle, current.playerState())) {
                             NextStepPreview.StateChanged
                         } else {
-                            NextStepPreview.Ready(board.puzzle, result.deduction).also { preview = it }
+                            val guidance = NextStepPreview.Ready(
+                                result.deduction.premise.focus(),
+                                result.deduction.assumedEntries.isNotEmpty(),
+                            )
+                            pending = Pending(guidance, NextStepOutcome(board.puzzle, result.deduction))
+                            guidance
                         }
                     }
                     is NextStepResult.Unavailable -> NextStepPreview.Unavailable(result)
@@ -64,9 +80,33 @@ class NextStepSession internal constructor(
     }
 
     @Synchronized
-    fun authorize(offered: NextStepPreview.Ready): Boolean {
-        if (preview !== offered) return false
-        preview = null
+    fun explain(offered: NextStepPreview.Ready): Boolean {
+        val step = pending?.takeIf { it.guidance === offered && it.stage == Stage.Guidance } ?: return false
+        if (!isCurrent(step)) return false
+        step.stage = Stage.Reasoning
+        return true
+    }
+
+    @Synchronized
+    fun revealOutcome(offered: NextStepPreview.Ready): NextStepOutcome? {
+        val step = pending?.takeIf { it.guidance === offered && it.stage == Stage.Reasoning } ?: return null
+        if (!isCurrent(step)) return null
+        step.stage = Stage.Outcome
+        return step.outcome
+    }
+
+    private fun isCurrent(step: Pending): Boolean {
+        val board = game.deductionBoard()
+        val current = board != null && step.outcome.deduction.isCurrent(board.puzzle, board.playerState())
+        if (!current) pending = null
+        return current
+    }
+
+    @Synchronized
+    fun authorize(offered: NextStepOutcome): Boolean {
+        val step = pending ?: return false
+        if (step.outcome !== offered || step.stage != Stage.Outcome) return false
+        pending = null
         val deduction = offered.deduction
         val edit = when (val effect = deduction.effect) {
             is NextStepEffect.Place -> DeductionEdit.Place(effect.cell, effect.digit)
@@ -79,8 +119,22 @@ class NextStepSession internal constructor(
     fun cancel() {
         request?.cancel()
         request = null
-        preview = null
+        pending = null
     }
 }
 
 private fun DeductionBoard.playerState() = PlayerDeductionState(puzzleId, revision, entries, notes)
+
+private fun DeductionPremise.focus(): DeductionFocus = when (this) {
+    is DeductionPremise.Singleton -> DeductionFocus.CellCandidates
+    is DeductionPremise.FixedPeer, is DeductionPremise.AllDifferent -> DeductionFocus.LineUniqueness
+    is DeductionPremise.CageSupport -> DeductionFocus.CageArithmetic
+    is DeductionPremise.LineSingle -> DeductionFocus.LinePosition
+    is DeductionPremise.NakedSubset, is DeductionPremise.HiddenSubset -> DeductionFocus.Subset
+    is DeductionPremise.CageForcesLineDigit, is DeductionPremise.LineForcesCageDigit -> DeductionFocus.CageAndLine
+    is DeductionPremise.CrossCageSupport, is DeductionPremise.CageJoin -> DeductionFocus.CrossCage
+    is DeductionPremise.Fish -> DeductionFocus.PositionalMatching
+    is DeductionPremise.LineTotal -> DeductionFocus.LineTotal
+    is DeductionPremise.Wing -> DeductionFocus.PivotAndWings
+    is DeductionPremise.CageComplement, is DeductionPremise.CellCagePair -> DeductionFocus.PairSupport
+}

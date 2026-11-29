@@ -13,13 +13,6 @@
             app:showSeekBarValue="true"
             />
         <CheckBoxPreference
-            android:key="gridTakesRemainingSpaceIfNecessary"
-            app:singleLineTitle="false"
-            android:title="@string/setting_grid_takes_remaining_space_if_necessary_title"
-            android:summaryOn="@string/setting_grid_takes_remaining_space_if_necessary_summary_on"
-            android:summaryOff="@string/setting_grid_takes_remaining_space_if_necessary_summary_off"
-            android:defaultValue="false" />
-        <CheckBoxPreference
             android:key="pencilatstart"
             app:singleLineTitle="false"
             android:title="@string/setting_pencil_at_start_title"

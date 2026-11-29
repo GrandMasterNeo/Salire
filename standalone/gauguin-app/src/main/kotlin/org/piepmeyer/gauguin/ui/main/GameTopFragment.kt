@@ -4,34 +4,23 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
-import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import org.piepmeyer.gauguin.R
 import org.piepmeyer.gauguin.Utils
 import org.piepmeyer.gauguin.databinding.FragmentMainGameTopBinding
-import org.piepmeyer.gauguin.difficulty.AlternativeGridDifficultyCalculator
-import org.piepmeyer.gauguin.difficulty.DisplayableGameDifficulty
 import org.piepmeyer.gauguin.difficulty.GameDifficultyRatingService
-import org.piepmeyer.gauguin.difficulty.ensureDifficultyCalculated
-import org.piepmeyer.gauguin.difficulty.human.HumanDifficultyCalculatorImpl
 import org.piepmeyer.gauguin.game.Game
 import org.piepmeyer.gauguin.game.GameLifecycle
 import org.piepmeyer.gauguin.game.PlayTimeListener
-import org.piepmeyer.gauguin.options.DifficultySetting
 import org.piepmeyer.gauguin.preferences.ApplicationPreferences
 import org.piepmeyer.gauguin.ui.difficulty.MainGameDifficultyLevelBalloon
-import org.piepmeyer.gauguin.ui.difficulty.MainGameDifficultyLevelFragment
-import java.text.DecimalFormat
+import org.piepmeyer.gauguin.ui.difficulty.difficultyLabel
 
 class GameTopFragment :
     Fragment(R.layout.fragment_main_game_top),
@@ -44,7 +33,6 @@ class GameTopFragment :
     private val difficultyService: GameDifficultyRatingService by inject()
 
     private lateinit var binding: FragmentMainGameTopBinding
-    private var diagnosticJob: Job? = null
     var tinyMode = false
 
     private val showtimer = applicationPreferences.showTimer()
@@ -65,12 +53,7 @@ class GameTopFragment :
                     inflater = inflater,
                     parent = parent!!,
                     lifecycleOwner = this,
-                    anchorView =
-                        if (binding.ratingStarThree.isVisible) {
-                            binding.ratingStarThree
-                        } else {
-                            binding.difficulty
-                        },
+                    anchorView = it,
                 )
             }
 
@@ -79,10 +62,6 @@ class GameTopFragment :
         }
 
         binding.difficulty.setOnClickListener(onClickListener)
-        binding.ratingStarOne.setOnClickListener(onClickListener)
-        binding.ratingStarTwo.setOnClickListener(onClickListener)
-        binding.ratingStarThree.setOnClickListener(onClickListener)
-        binding.ratingStarFour.setOnClickListener(onClickListener)
 
         return binding.root
     }
@@ -106,31 +85,15 @@ class GameTopFragment :
         lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.gameStateWithGrid.collect {
-                    diagnosticJob?.cancel()
-                    diagnosticJob = null
-                    if (it.state == GameState.CALCULATING_NEW_GRID) {
-                        if (!tinyMode) {
-                            binding.difficulty.visibility = View.INVISIBLE
-                            binding.playtime.visibility = View.INVISIBLE
-                            binding.chiliRating.visibility = View.INVISIBLE
-                            binding.ratingStarOne.visibility = View.INVISIBLE
-                            binding.ratingStarTwo.visibility = View.INVISIBLE
-                            binding.ratingStarThree.visibility = View.INVISIBLE
-                            binding.ratingStarFour.visibility = View.INVISIBLE
-                        }
-                    } else {
-                        freshGridWasCreated()
+                    val hasBoard = it.state != GameState.CALCULATING_NEW_GRID && it.state != GameState.NO_GAME
+                    binding.root.visibility = if (hasBoard) View.VISIBLE else View.INVISIBLE
+                    if (hasBoard) {
+                        updateDifficulty()
                         updateTimerVisibility(it.state)
                     }
                 }
             }
         }
-    }
-
-    override fun onDestroyView() {
-        diagnosticJob?.cancel()
-        diagnosticJob = null
-        super.onDestroyView()
     }
 
     private fun updateTimerVisibility(state: GameState) {
@@ -142,104 +105,19 @@ class GameTopFragment :
             }
     }
 
-    private fun freshGridWasCreated() {
-        requireActivity().runOnUiThread {
-            val rating = difficultyService.difficultyRating(game.grid.variant)
-            val difficultyType = difficultyService.difficultyOfGrid(game.grid)
-
-            game.grid.ensureDifficultyCalculated()
-            val classicalDifficulty = game.grid.difficulty.classicalRating!!
-
-            binding.difficulty.text =
-                MainGameDifficultyLevelFragment.formatDifficulty(
-                    DisplayableGameDifficulty(rating).displayableDifficultyValue(classicalDifficulty),
-                )
-
-            setStarsByDifficulty(difficultyType)
-
-            val visibilityOfStars =
-                if (tinyMode || rating == null) {
-                    View.GONE
-                } else {
-                    View.VISIBLE
-                }
-
-            binding.ratingStarOne.visibility = visibilityOfStars
-            binding.ratingStarTwo.visibility = visibilityOfStars
-            binding.ratingStarThree.visibility = visibilityOfStars
-            binding.ratingStarFour.visibility = visibilityOfStars
-
-            binding.difficulty.visibility = View.VISIBLE
-            binding.playtime.text = Utils.displayableGameDuration(game.grid.playTime)
-        }
-
-        binding.chiliRating.visibility = View.GONE
-        if (resources.getBoolean(R.bool.debuggable)) {
-            val grid = game.grid
-
-            diagnosticJob = viewLifecycleOwner.lifecycleScope.launch {
-                try {
-                    val (rowColumnDifficulty, analysis) = withContext(Dispatchers.Default) {
-                        val working = grid.copyWithEmptyUserValues()
-                        working.difficulty = grid.difficulty
-                        val estimate = AlternativeGridDifficultyCalculator(working).calculate()
-                        HumanDifficultyCalculatorImpl(working).ensureDifficultyCalculated()
-                        estimate to working.difficulty
-                    }
-                    if (game.grid !== grid) return@launch
-
-                    val estimate = DecimalFormat("###0.0").format(rowColumnDifficulty)
-                    binding.difficulty.text = "${binding.difficulty.text} - $estimate (${analysis.humanDifficultyDisplayable()})"
-
-                    val icon = when {
-                        analysis.solvedViaHumanDifficulty == false -> R.drawable.chili_hot
-                        analysis.solvedViaHumanDifficultyIncludingNishio == true -> R.drawable.chili_mild
-                        else -> R.drawable.chili_off
-                    }
-                    binding.chiliRating.setImageResource(icon)
-                    binding.chiliRating.visibility = View.VISIBLE
-                } finally {
-                    if (diagnosticJob === coroutineContext[Job]) diagnosticJob = null
-                }
-            }
-        }
-    }
-
-    private fun setStarsByDifficulty(difficulty: DifficultySetting?) {
-        if (difficulty == null) return
-
-        setStarByDifficulty(
-            binding.ratingStarOne,
-            difficulty,
-            DifficultySetting.REFINEMENT,
-        )
-        setStarByDifficulty(
-            binding.ratingStarTwo,
-            difficulty,
-            DifficultySetting.IMPLEMENTATION,
-        )
-        setStarByDifficulty(
-            binding.ratingStarThree,
-            difficulty,
-            DifficultySetting.UNIFICATION,
-        )
-        setStarByDifficulty(
-            binding.ratingStarFour,
-            difficulty,
-            DifficultySetting.MASTERY,
-        )
-    }
-
-    private fun setStarByDifficulty(
-        view: ImageView,
-        difficulty: DifficultySetting,
-        minimumDifficulty: DifficultySetting,
-    ) {
-        if (difficulty >= minimumDifficulty) {
-            view.setImageResource(R.drawable.filled_star_20)
+    private fun updateDifficulty() {
+        val tier = difficultyService.difficultyOfGrid(game.grid)
+        val difficulty = binding.difficulty
+        if (tier == null) {
+            difficulty.text = getString(R.string.difficulty_unrated)
+            difficulty.contentDescription = null
         } else {
-            view.setImageResource(R.drawable.outline_star_20)
+            val count = tier.ordinal + 1
+            val name = getString(tier.difficultyLabel())
+            difficulty.text = getString(R.string.game_setting_difficulty_with_stars, name, "★".repeat(count))
+            difficulty.contentDescription = resources.getQuantityString(R.plurals.game_setting_difficulty_stars, count, name, count)
         }
+        binding.playtime.text = Utils.displayableGameDuration(game.grid.playTime)
     }
 
     override fun playTimeUpdated() {

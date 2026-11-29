@@ -17,6 +17,7 @@ import org.piepmeyer.gauguin.grid.Grid
 import org.piepmeyer.gauguin.preferences.ApplicationPreferences
 
 enum class GameState {
+    NO_GAME,
     PLAYING,
     CALCULATING_NEW_GRID,
     SOLVED,
@@ -89,6 +90,7 @@ class MainViewModel(
         GameStateWithGrid(
             when {
                 calculationService.currentGridState.value == GridCalculationState.CURRENTLY_CALCULATING -> GameState.CALCULATING_NEW_GRID
+                game.grid.cages.isEmpty() -> GameState.NO_GAME
                 game.grid.isSolved() -> GameState.ALREADY_SOLVED
                 else -> GameState.PLAYING
             },
@@ -101,7 +103,7 @@ class MainViewModel(
     }
 
     fun restartedGame() {
-        mutableGameStateWithGrid.value = GameStateWithGrid(GameState.PLAYING, game.grid)
+        mutableGameStateWithGrid.value = calculateGameStateWithGridFromCurrentGrid()
         updateKeepScreenOn()
     }
 }

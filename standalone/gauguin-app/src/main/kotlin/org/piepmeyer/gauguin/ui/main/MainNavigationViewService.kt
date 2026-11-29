@@ -18,6 +18,7 @@ import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import org.piepmeyer.gauguin.R
 import org.piepmeyer.gauguin.databinding.ActivityMainBinding
+import org.piepmeyer.gauguin.game.Game
 import org.piepmeyer.gauguin.game.save.CurrentGameSaver
 import org.piepmeyer.gauguin.game.save.SavedGamesListener
 import org.piepmeyer.gauguin.game.save.SavedGamesService
@@ -31,6 +32,7 @@ class MainNavigationViewService(
     private val binding: ActivityMainBinding,
 ) : KoinComponent {
     private val savedGamesService: SavedGamesService by inject()
+    private val game: Game by inject()
     private val currentGameSaver: CurrentGameSaver by inject()
     private val viewModel: MainViewModel by inject()
 
@@ -135,7 +137,8 @@ class MainNavigationViewService(
             binding.mainNavigationView.drawerLayout?.close()
             MainDialogs(mainActivity).openAboutDialog(artwork)
         }
-        header.setOnClickListener(openAbout)
+        header.findViewById<View>(R.id.navigation_drawer_app_icon).setOnClickListener(openAbout)
+        header.findViewById<View>(R.id.navigation_drawer_about).setOnClickListener(openAbout)
         artwork.setOnClickListener(openAbout)
 
         /*
@@ -187,17 +190,18 @@ class MainNavigationViewService(
                 }
 
                 saveGameItem -> {
-                    currentGameSaver.save()
-
-                    mainActivity.gameSaved()
+                    if (game.grid.cages.isNotEmpty()) {
+                        currentGameSaver.save()
+                        mainActivity.gameSaved()
+                    }
                 }
 
                 saveGameWithCommentItem -> {
-                    MainDialogs(mainActivity).saveGameWithCommentDialog(currentGameSaver)
+                    if (game.grid.cages.isNotEmpty()) MainDialogs(mainActivity).saveGameWithCommentDialog(currentGameSaver)
                 }
 
                 restartGameItem -> {
-                    MainDialogs(mainActivity).restartGameDialog()
+                    if (game.grid.cages.isNotEmpty()) MainDialogs(mainActivity).restartGameDialog()
                 }
 
                 statisticsItem -> {

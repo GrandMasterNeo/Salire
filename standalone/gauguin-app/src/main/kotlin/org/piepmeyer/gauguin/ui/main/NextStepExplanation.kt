@@ -1,7 +1,10 @@
 package org.piepmeyer.gauguin.ui.main
 
 import android.content.Context
+import androidx.annotation.StringRes
 import org.piepmeyer.gauguin.R
+import org.piepmeyer.gauguin.difficulty.human.proof.DeductionFocus
+import org.piepmeyer.gauguin.difficulty.human.proof.NextStepOutcome
 import org.piepmeyer.gauguin.difficulty.human.proof.NextStepEffect
 import org.piepmeyer.gauguin.difficulty.human.proof.NextStepPreview
 import org.piepmeyer.gauguin.grid.GridCageAction
@@ -10,7 +13,7 @@ import org.piepmeyer.gauguin.math.proof.LineAxis
 import org.piepmeyer.gauguin.math.proof.ProofLine
 import org.piepmeyer.gauguin.math.proof.TotalRelation
 
-internal fun formatNextStep(context: Context, preview: NextStepPreview.Ready): String {
+internal fun formatNextStep(context: Context, preview: NextStepOutcome): String {
     val deduction = preview.deduction
     val puzzle = preview.puzzle
     fun cell(index: Int) = context.getString(R.string.next_step_cell, index / puzzle.width + 1, index % puzzle.width + 1)
@@ -94,4 +97,22 @@ internal fun formatNextStep(context: Context, preview: NextStepPreview.Ready): S
         conditions,
         if (deduction.effect is NextStepEffect.Place) context.getString(R.string.next_step_reveal_policy) else null,
     ).joinToString("\n\n")
+}
+
+internal fun formatGuidance(context: Context, preview: NextStepPreview.Ready, reasoning: Boolean): String {
+    val (direction, explanation) = when (preview.focus) {
+        DeductionFocus.CellCandidates -> R.string.next_direction_cell to R.string.next_reason_cell
+        DeductionFocus.LineUniqueness -> R.string.next_direction_line to R.string.next_reason_line
+        DeductionFocus.CageArithmetic -> R.string.next_direction_cage to R.string.next_reason_cage
+        DeductionFocus.LinePosition -> R.string.next_direction_position to R.string.next_reason_position
+        DeductionFocus.Subset -> R.string.next_direction_subset to R.string.next_reason_subset
+        DeductionFocus.CageAndLine -> R.string.next_direction_cage_line to R.string.next_reason_cage_line
+        DeductionFocus.CrossCage -> R.string.next_direction_cross_cage to R.string.next_reason_cross_cage
+        DeductionFocus.PositionalMatching -> R.string.next_direction_matching to R.string.next_reason_matching
+        DeductionFocus.LineTotal -> R.string.next_direction_total to R.string.next_reason_total
+        DeductionFocus.PivotAndWings -> R.string.next_direction_wing to R.string.next_reason_wing
+        DeductionFocus.PairSupport -> R.string.next_direction_pair to R.string.next_reason_pair
+    }
+    @StringRes val conditions = if (preview.assumesEntries) R.string.next_step_conditional else R.string.next_step_public_only
+    return context.getString(if (reasoning) explanation else direction) + "\n\n" + context.getString(conditions)
 }

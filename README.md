@@ -19,7 +19,7 @@ Grounded in combinatorics and deductive logic, Salīre prioritizes productive in
 
 Its purpose is not simply to solve puzzles, but to cultivate the capacity to solve problems by developing and refining logical reasoning, critical thinking and abstract reasoning skills; to foster a sense of confidence through independently discovering, utilizing and applying your learned cognitive abilities; and so to empower you to further your intellectual development however far you wish to go.
 
-Salīre is designed to incorporate an optional, progressive assistance system intended to facilitate continued deductive reasoning while preserving the individual's opportunity for independent discovery. Guidance is provided without revealing the outcome of the current deduction, with more explicit assistance available only at the player's request.
+Salīre incorporates an optional, progressive assistance system designed to facilitate continued deductive reasoning while preserving the individual's opportunity for independent discovery. Guidance is provided without revealing the outcome of the current deduction, with more explicit assistance available only at the player's request.
 
 **Your journey. Your potential. Your discoveries. The sky isn't the limit — it's where the journey begins.**
 

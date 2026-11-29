@@ -2,7 +2,6 @@ package org.piepmeyer.gauguin.ui.grid
 
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Path
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
@@ -18,7 +17,6 @@ import org.piepmeyer.gauguin.options.GameOptionsVariant
 import org.piepmeyer.gauguin.options.GameVariant
 import org.piepmeyer.gauguin.ui.ActivityUtils
 import kotlin.math.min
-import kotlin.math.sqrt
 
 private val logger = KotlinLogging.logger {}
 
@@ -32,9 +30,6 @@ class GridUI :
     private val cells = mutableListOf<GridCellUI>()
     private val cages = mutableListOf<GridCageUI>()
 
-    enum class CellShape { Square, Rectangular }
-
-    var cellShape = CellShape.Square
     var isSelectorShown = false
     var cellLastTouched: GridCell? = null
         private set
@@ -53,6 +48,8 @@ class GridUI :
             cellLastTouched = null
             rebuildCellsFromGrid()
             updateSizing()
+            requestLayout()
+            invalidate()
         }
 
     fun clearPreviewGrid() {
@@ -63,8 +60,7 @@ class GridUI :
     private lateinit var layoutDetails: GridLayoutDetails
     var isPreviewMode = false
     var hideCageText = false
-    private var previewStillCalculating = false
-    private var maximumCellSizeInDP = gridUiInjectionStrategy.maximumCellSizeInDP()
+    private val maximumCellSizeInDP = gridUiInjectionStrategy.maximumCellSizeInDP()
 
     private var padding = Pair(0, 0)
 
@@ -121,91 +117,37 @@ class GridUI :
         }
     }
 
-    override fun onMeasure(
-        widthMeasureSpec: Int,
-        heightMeasureSpec: Int,
-    ) {
-        val measure = measureGrid(widthMeasureSpec, heightMeasureSpec, grid.gridSize)
-
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val horizontalPadding = paddingLeft + paddingRight
+        val verticalPadding = paddingTop + paddingBottom
+        val maxWidth = min(boardLimitPx(), grid.gridSize.width * cellLimitPx()) + horizontalPadding
+        val maxHeight = min(boardLimitPx(), grid.gridSize.height * cellLimitPx()) + verticalPadding
+        val cell = fitBoard(
+            constrainedSpan(widthMeasureSpec, maxWidth),
+            constrainedSpan(heightMeasureSpec, maxHeight),
+        )
         setMeasuredDimension(
-            measure.first,
-            measure.second,
+            resolveSize(cell * grid.gridSize.width + horizontalPadding, widthMeasureSpec),
+            resolveSize(cell * grid.gridSize.height + verticalPadding, heightMeasureSpec),
         )
     }
 
-    private fun measureGrid(
-        widthMeasureSpec: Int,
-        heightMeasureSpec: Int,
-        gridSize: GridSize,
-    ): Pair<Int, Int> {
-        val widthMode = MeasureSpec.getMode(widthMeasureSpec)
-        val widthSize = MeasureSpec.getSize(widthMeasureSpec)
-        val heightMode = MeasureSpec.getMode(heightMeasureSpec)
-        val heightSize = MeasureSpec.getSize(heightMeasureSpec)
+    private fun constrainedSpan(spec: Int, maximum: Int): Int =
+        if (MeasureSpec.getMode(spec) == MeasureSpec.UNSPECIFIED) maximum else MeasureSpec.getSize(spec)
 
-        val maximumWidth = (gridSize.width * maximumCellSizeInDP * resources.displayMetrics.density).toInt()
-        val maximumHeight = (gridSize.height * maximumCellSizeInDP * resources.displayMetrics.density).toInt()
+    private fun boardLimitPx() =
+        ((if (isPreviewMode) 480 else 540) * resources.displayMetrics.density).toInt()
 
-        val cellSize = potentialCellSize(widthSize, heightSize)
+    private fun cellLimitPx() = (maximumCellSizeInDP * resources.displayMetrics.density).toInt()
 
-        logger.info {
-            "measureGrid with $widthSize x $heightSize," +
-                "${measureModeDescription(widthMode)}," +
-                measureModeDescription(heightMode)
-        }
-        return when (widthMode) {
-            MeasureSpec.UNSPECIFIED if heightMode == MeasureSpec.UNSPECIFIED -> {
-                Pair(maximumWidth, maximumHeight)
-            }
-
-            MeasureSpec.EXACTLY if heightMode == MeasureSpec.EXACTLY -> {
-                Pair(widthSize, heightSize)
-            }
-
-            MeasureSpec.AT_MOST if heightMode == MeasureSpec.EXACTLY -> {
-                Pair(
-                    min(widthSize, cellSize.second * gridSize.width),
-                    heightSize,
-                )
-            }
-
-            MeasureSpec.UNSPECIFIED if heightMode == MeasureSpec.EXACTLY -> {
-                Pair(
-                    cellSize.second * gridSize.width,
-                    heightSize,
-                )
-            }
-
-            MeasureSpec.EXACTLY if heightMode == MeasureSpec.AT_MOST -> {
-                Pair(
-                    widthSize,
-                    min(heightSize, cellSize.first * gridSize.height),
-                )
-            }
-
-            MeasureSpec.EXACTLY if heightMode == MeasureSpec.UNSPECIFIED -> {
-                Pair(
-                    widthSize,
-                    cellSize.first * gridSize.height,
-                )
-            }
-
-            else -> {
-                Pair(
-                    min(widthSize, cellSize.first * gridSize.width),
-                    min(heightSize, cellSize.second * gridSize.height),
-                )
-            }
-        }
-    }
-
-    private fun measureModeDescription(sizeMode: Int): String =
-        when (sizeMode) {
-            MeasureSpec.UNSPECIFIED -> "unspecified"
-            MeasureSpec.AT_MOST -> "atMost"
-            MeasureSpec.EXACTLY -> "exactly"
-            else -> "unknown"
-        }
+    private fun fitBoard(width: Int, height: Int) = squareCellPixels(
+        width - paddingLeft - paddingRight,
+        height - paddingTop - paddingBottom,
+        grid.gridSize.width,
+        grid.gridSize.height,
+        cellLimitPx(),
+        boardLimitPx(),
+    )
 
     override fun onSizeChanged(
         w: Int,
@@ -235,23 +177,24 @@ class GridUI :
     }
 
     private fun updateSizing() {
-        cellSize = potentialCellSize(this.measuredWidth, this.measuredHeight)
-
-        padding =
-            Pair(
-                (width - (cellSize.first * grid.gridSize.width)) / 2,
-                (height - (cellSize.second * grid.gridSize.height)) / 2,
-            )
+        val side = fitBoard(measuredWidth, measuredHeight)
+        cellSize = side to side
+        padding = Pair(
+            paddingLeft + (measuredWidth - paddingLeft - paddingRight - side * grid.gridSize.width) / 2,
+            paddingTop + (measuredHeight - paddingTop - paddingBottom - side * grid.gridSize.height) / 2,
+        )
 
         layoutDetails =
             GridLayoutDetails(
                 cellSizeFloat(),
                 paintHolder,
                 gridUiInjectionStrategy.useBroaderCageFrames(),
+                boardTextScale(resources.configuration.fontScale),
             )
     }
 
     override fun onDraw(canvas: Canvas) {
+        if (cellSize.first == 0 || grid.cages.isEmpty()) return
         canvas.drawRoundRect(
             padding.first.toFloat(),
             padding.second.toFloat(),
@@ -286,89 +229,6 @@ class GridUI :
             }
         }
 
-        if (isPreviewMode) {
-            drawPreviewBanner(canvas)
-        }
-    }
-
-    private fun drawPreviewBanner(canvas: Canvas) {
-        val distanceFromEdge =
-            min(
-                resources.displayMetrics.density * 60,
-                (cellSizeFloat().first * grid.gridSize.width) / 2,
-            )
-        val width = distanceFromEdge * 0.6f
-
-        val previewPath = Path()
-        previewPath.moveTo(0f, distanceFromEdge + width)
-        previewPath.lineTo(distanceFromEdge + width, 0f)
-        previewPath.lineTo(distanceFromEdge, 0f)
-        previewPath.lineTo(distanceFromEdge, 0f)
-        previewPath.lineTo(0f, distanceFromEdge)
-        val textPaint = paintHolder.previewBannerTextPaint()
-        textPaint.textSize = distanceFromEdge / 3 * BOARD_TEXT_SCALE
-
-        val previewText =
-            if (previewStillCalculating) {
-                resources.getText(R.string.new_grid_preview_banner_still_calculating)
-            } else {
-                resources.getText(R.string.new_grid_preview_banner_already_calculated)
-            }.toString()
-
-        val textWidth =
-            textPaint.measureText(
-                resources
-                    .getText(R.string.new_grid_preview_banner_already_calculated)
-                    .toString(),
-            )
-
-        previewPath.offset(
-            padding.first.toFloat() + layoutDetails.offsetDistance() - layoutDetails.gridPaintStrokeWidth() / 2f,
-            padding.second.toFloat() + layoutDetails.offsetDistance() - layoutDetails.gridPaintStrokeWidth() / 2f,
-        )
-
-        canvas.drawPath(previewPath, paintHolder.previewBannerBackgroundPaint())
-        canvas.drawTextOnPath(
-            previewText,
-            previewPath,
-            ((distanceFromEdge + width) * sqrt(2f) - textWidth) / 2,
-            distanceFromEdge * -0.08f,
-            textPaint,
-        )
-    }
-
-    private fun potentialCellSize(
-        measuredWidth: Int,
-        measuredHeight: Int,
-    ): Pair<Int, Int> {
-        val cellSizeWidth = measuredWidth.toFloat() / grid.gridSize.width.toFloat()
-        val cellSizeHeight = measuredHeight.toFloat() / grid.gridSize.height.toFloat()
-        val maximumCellSize = maximumCellSizeInDP * resources.displayMetrics.density
-
-        logger.info { "cellSize: $cellSizeWidth x $cellSizeHeight" }
-
-        return when (cellShape) {
-            CellShape.Square -> {
-                val cellSizeSquare = min(cellSizeWidth, cellSizeHeight)
-
-                val size = min(cellSizeSquare, maximumCellSize).toInt()
-
-                Pair(size, size)
-            }
-
-            CellShape.Rectangular -> {
-                when {
-                    cellSizeWidth >= maximumCellSize && cellSizeHeight >= maximumCellSize -> {
-                        Pair(maximumCellSize.toInt(), maximumCellSize.toInt())
-                    }
-
-                    // cellSizeWidth < maximumCellSize && cellSizeHeight < maximumCellSize ->
-                    else -> {
-                        Pair(cellSizeWidth.toInt(), cellSizeHeight.toInt())
-                    }
-                }
-            }
-        }
     }
 
     private fun cellSizeFloat(): Pair<Float, Float> = Pair(cellSize.first.toFloat(), cellSize.second.toFloat())
@@ -395,6 +255,7 @@ class GridUI :
     }
 
     private fun getCell(event: MotionEvent): GridCell? {
+        if (cellSize.first == 0) return null
         val x = event.x - padding.first
         val y = event.y - padding.second
 
@@ -415,7 +276,4 @@ class GridUI :
         return grid.getCellAt(row, col)
     }
 
-    fun setPreviewStillCalculating(previewStillCalculating: Boolean) {
-        this.previewStillCalculating = previewStillCalculating
-    }
 }

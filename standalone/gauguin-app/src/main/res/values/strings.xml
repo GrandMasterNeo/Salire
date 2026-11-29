@@ -125,7 +125,6 @@
     <string name="game_setting_difficulty_implementation" translatable="false">Implementation</string>
     <string name="game_setting_difficulty_unification" translatable="false">Unification</string>
     <string name="game_setting_difficulty_mastery" translatable="false">Mastery</string>
-    <string name="game_setting_switch_multi_selection_of_difficulties">Multi difficulties selection</string>
     <string name="game_setting_single_cages_fixed_number">Fixed number</string>
     <string name="game_setting_single_cages_no_singles">No singles</string>
     <string name="game_setting_single_cages_dynamic">Dynamic</string>
@@ -142,8 +141,8 @@
     <string name="game_setting_digits_from_minus_five">-5…</string>
     <string name="game_setting_new_grid_shape_square">Square</string>
     <string name="game_setting_new_grid_shape_rectangular">Rectangular</string>
-    <string name="game_setting_new_grid_shape_size_square">Size: %1$d</string>
-    <string name="game_setting_new_grid_shape_size_rectangular">Size: %1$d x %2$d</string>
+    <string name="game_setting_new_grid_shape_size_square">%1$d × %1$d</string>
+    <string name="game_setting_new_grid_shape_size_rectangular">%1$d × %2$d</string>
     <string name="game_setting_new_game_activity_start_new_game">Start New Game</string>
     <string name="game_setting_new_grid_game_options">Game options</string>
     <string name="game_setting_new_grid_options_basic_options">Basic</string>
@@ -208,17 +207,14 @@
     <string name="setting_fill_single_cages_at_start_summary_off">Single cages will be left empty</string>
     <string name="setting_maximum_cell_size_title">Maximum cell size</string>
     <string name="setting_maximum_cell_size_summary">Maximum cell size of the grid in \'dp\'</string>
-    <string name="setting_grid_takes_remaining_space_if_necessary_title">Use all space for huge grids</string>
-    <string name="setting_grid_takes_remaining_space_if_necessary_summary_on">Use rectangular grid cells if the grid is huge (length of 10 or more) and the display space is limited</string>
-    <string name="setting_grid_takes_remaining_space_if_necessary_summary_off">Always use square grid cells</string>
     <string name="setting_group_accessibility_title">Accessibility</string>
     <string name="setting_use_broader_grid_cage_frames_to_enhance_visibility_title">Draw broad cage frames</string>
     <string name="setting_use_broader_grid_cage_frames_to_enhance_visibility_summary_on">Use broader frames around grid cages and the selected cell. Should enhance readability.</string>
     <string name="setting_use_broader_grid_cage_frames_to_enhance_visibility_summary_off">Use default, narrow farmes around grid cages and the selected cell.</string>
     <string name="about_button_close">Close</string>
     <string name="about_salire_label">About Salīre</string>
-    <string name="about_salire_subtitle">The Art of Logical Mastery</string>
-    <string name="about_salire_description">Derived from the Latin salīre, meaning \"to leap,\" Salīre is an arithmetic Latin square-based puzzle game designed to cultivate logical reasoning, intellectual curiosity and progressive self-mastery through independent mathematical discovery.\n\nDesigned for individuals of all ages and skill levels, Salīre offers a variety of difficulties and grid sizes to accommodate the abilities you have already acquired throughout life and those you aspire to develop — and for those just beginning to discover the possibilities within themselves, the realization that with enough effort, they too may reach into the sky and grasp the stars.\n\nGrounded in combinatorics and deductive logic, Salīre prioritizes productive intellectual stimulation, mathematical integrity, intrinsic motivation and intellectual autonomy.\n\nIts purpose is not simply to solve puzzles, but to cultivate the capacity to solve problems by developing and refining logical reasoning, critical thinking and abstract reasoning skills; to foster a sense of confidence through independently discovering, utilizing and applying your learned cognitive abilities; and so to empower you to further your intellectual development however far you wish to go.\n\nYour journey. Your potential. Your discoveries. The sky isn\'t the limit — it\'s where the journey begins.</string>
+    <string name="about_salire_subtitle">The Art of Self Mastery Through Logic</string>
+    <string name="about_salire_description">Derived from the Latin salīre, meaning “to leap,” Salīre is an arithmetic Latin square-based puzzle game designed to cultivate logical reasoning, intellectual curiosity and progressive self-mastery through independent mathematical discovery.\n\nDesigned for individuals of all ages and skill levels, Salīre offers a variety of difficulties and grid sizes to accommodate the abilities you have already acquired throughout life and those you aspire to develop — and for those just beginning to discover the possibilities within themselves, the realization that with enough effort, they too may reach into the sky and grasp the stars.\n\nGrounded in combinatorics and deductive logic, Salīre prioritizes productive intellectual stimulation, mathematical integrity, intrinsic motivation and intellectual autonomy.\n\nIts purpose is not simply to solve puzzles, but to cultivate the capacity to solve problems by developing and refining logical reasoning, critical thinking and abstract reasoning skills; to foster a sense of confidence through independently discovering, utilizing and applying your learned cognitive abilities; and so to empower you to further your intellectual development however far you wish to go.\n\nSalīre incorporates an optional, progressive assistance system designed to facilitate continued deductive reasoning while preserving the individual\'s opportunity for independent discovery. Guidance is provided without revealing the outcome of the current deduction, with more explicit assistance available only at the player\'s request.\n\nYour journey. Your potential. Your discoveries. The sky isn\'t the limit — it\'s where the journey begins.</string>
     <string name="setting_licenses_title">License and attribution</string>
     <string name="setting_licenses_notice">Salīre modifies Gauguin by Meik Piepmeyer, with upstream work from HoloKenMod by Adam Queler, Holoken by Amanda Chow, and Mathdoku by Ben Buxton and Stephen Lee. The application is licensed under the GNU General Public License, version 3, and comes without warranty.</string>
     <string name="statistics_diagram_duration_and_scatter_plot_button_scatter_plot">Scatter plot</string>
@@ -231,4 +227,48 @@
     <string name="generation_cancel">Cancel generation</string>
     <string name="preview_generating">Preparing preview…</string>
     <string name="preview_unavailable">Preview unavailable. Tap to retry.</string>
+    <string name="ethical_principles">Ethical Principles</string>
+    <string name="ethical_principles_heading">Ethical Design &amp; Mathematical Integrity</string>
+    <string name="ethical_principles_text">Salīre is founded on intellectual autonomy, mathematical integrity, independent discovery, and a commitment to fostering self-directed emotional and intellectual growth.\n\nEvery puzzle is designed to have one mathematically valid solution, attainable through arithmetic and logical deduction without guessing or a prescribed reasoning method.\n\nThe spectrum of difficulty levels and diversity of arithmetic constraints were deliberately designed to encourage intellectual growth, not manufacture failure. Assistance remains voluntary, while manipulative engagement mechanisms, behavioral exploitation, and artificial barriers to progression have no place in Salīre, nor should they in the pursuit of personal and intellectual development.\n\nPuzzle performance does not define intelligence, personal worth, or intellectual potential, as the pursuit of cognitive development is a personal choice shaped not only by individual aspirations but also by one\'s experiences and independent discoveries.\n\nThe integrity of the player\'s intellectual experience shall guide all design decisions, preserving intellectual autonomy and independent discovery above all other objectives.</string>
+    <string name="about_salire_version">Version %1$s</string>
+    <string name="preview_choose_difficulty">Choose a difficulty to preview a puzzle.</string>
+    <string name="game_setting_difficulty_choose">Choose one difficulty</string>
+    <string name="next_step_guidance_title">Guidance</string>
+    <string name="next_step_reasoning_title">Reasoning</string>
+    <string name="next_step_outcome_title">Verified deduction</string>
+    <string name="next_step_show_reasoning">Show reasoning</string>
+    <string name="next_step_show_outcome">Show outcome</string>
+    <string name="next_direction_cell">Compare the candidates for an unfilled cell.</string>
+    <string name="next_reason_cell">Check which digits fit its disclosed cage rule and differ from the digits already used in its row and column.</string>
+    <string name="next_direction_line">Look at the distinct-digit rule within a row or column.</string>
+    <string name="next_reason_line">Each digit can be used once per line. Check whether a candidate can participate in a distinct assignment for the entire line.</string>
+    <string name="next_direction_cage">Look at the arithmetic clue and the positions inside a cage.</string>
+    <string name="next_reason_cage">List the arithmetic assignments that satisfy the clue, keeping the order of cells. Discard assignments that repeat a digit within any row or column.</string>
+    <string name="next_direction_position">Consider the possible positions for a digit within a line.</string>
+    <string name="next_reason_position">A full line needs every digit once. Compare the candidate positions that can still accommodate each digit.</string>
+    <string name="next_direction_subset">Compare groups of candidates in a line.</string>
+    <string name="next_reason_subset">Compare the number of cells with the number of distinct available digits. Equal counts can reserve those positions and digits for one another.</string>
+    <string name="next_direction_cage_line">Look at the overlap between a cage and a line.</string>
+    <string name="next_reason_cage_line">Compare every feasible cage assignment with the available positions in the row or column. Look for a digit whose possible positions are confined to their overlap.</string>
+    <string name="next_direction_cross_cage">Compare the feasible assignments of nearby cages.</string>
+    <string name="next_reason_cross_cage">Two individually feasible cage assignments may still conflict in a shared row or column. Look for assignments that can coexist across the affected cages.</string>
+    <string name="next_direction_matching">Compare the same candidate across several lines.</string>
+    <string name="next_reason_matching">If several base lines must place one digit within the same number of crossing lines, those lines must supply all the required occurrences.</string>
+    <string name="next_direction_total">Compare line totals with the cage arithmetic.</string>
+    <string name="next_reason_total">A full line contains the same set of digits. Compare its total or parity with the partial totals attainable by contributing cages.</string>
+    <string name="next_direction_wing">Compare cells with two candidates that share rows or columns.</string>
+    <string name="next_reason_wing">For a pivot with two candidates, consider the consequences of each candidate in related two-candidate cells. Look for a consequence that holds in both cases.</string>
+    <string name="next_direction_pair">Compare paired positions in a cage and its intersecting lines.</string>
+    <string name="next_reason_pair">Look for positions that use a pair in complementary order, then consider how those positions and any related two-candidate cell restrict a shared line.</string>
+    <string name="game_setting_difficulty_with_stars">%1$s\n%2$s</string>
+    <plurals name="game_setting_difficulty_stars">
+        <item quantity="one">%1$s, %2$d difficulty star</item>
+        <item quantity="other">%1$s, %2$d difficulty stars</item>
+    </plurals>
+    <string name="generation_algorithm_merge">Merge cages</string>
+    <string name="new_game_board_width">Board width</string>
+    <string name="new_game_board_height">Board height</string>
+    <string name="new_game_shape_square">Square board</string>
+    <string name="new_game_shape_rectangular">Rectangular board</string>
+    <string name="difficulty_unrated">Unrated puzzle</string>
 </resources>

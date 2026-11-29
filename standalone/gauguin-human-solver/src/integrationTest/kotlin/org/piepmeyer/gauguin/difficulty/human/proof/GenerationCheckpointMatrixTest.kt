@@ -49,6 +49,30 @@ class GenerationCheckpointMatrixTest : FunSpec({
         }
     }
 
+    test("new seeds probe the tier gaps on 6×6 and 11×11 without changing acceptance").config(timeout = 5.minutes) {
+        startKoin { modules(module { single { GameDifficultyRatingService() } }) }
+        try {
+            val rater = GameDifficultyRater()
+            val solver = PositiveDeductionSolver()
+            var trials = 0
+            for (size in listOf(6, 11)) for (seed in listOf(0, 2)) {
+                trials += measureSize(
+                    size, seed, 2_000, rater, solver,
+                    algorithms = listOf(true), label = "TIER_PROBE",
+                )
+                trials += measureSize(
+                    size, seed, 3_000, rater, solver,
+                    algorithms = listOf(false),
+                    tiers = listOf(DifficultySetting.UNIFICATION, DifficultySetting.MASTERY),
+                    label = "TIER_PROBE",
+                )
+            }
+            trials shouldBe 28
+        } finally {
+            stopKoin()
+        }
+    }
+
     test("the app acceptance policy accepts a certified classic 11×11 and rejects a merge difficulty mismatch") {
         val ratings = GameDifficultyRatingService()
         val acceptance = VerifiedGenerationAcceptance(ratings)
@@ -79,14 +103,23 @@ private fun request(size: Int, tier: DifficultySetting, merging: Boolean): GridG
         useMergingAlgorithm = merging,
     )
 
-private suspend fun measureSize(size: Int, seed: Int, trialMs: Long, rater: GameDifficultyRater, solver: PositiveDeductionSolver): Int {
-    for (merging in listOf(false, true)) for (tier in DifficultySetting.entries) {
+private suspend fun measureSize(
+    size: Int,
+    seed: Int,
+    trialMs: Long,
+    rater: GameDifficultyRater,
+    solver: PositiveDeductionSolver,
+    algorithms: List<Boolean> = listOf(false, true),
+    tiers: List<DifficultySetting> = DifficultySetting.entries,
+    label: String = "MATRIX",
+): Int {
+    for (merging in algorithms) for (tier in tiers) {
         val variant = request(size, tier, merging).variant
         val randomizer = SeedRandomizerMock(seed)
         val shuffler = RandomPossibleDigitsShuffler(randomizer.random())
         val calculator = if (merging) MergingCageGridCalculator(variant, randomizer, shuffler)
             else RandomCageGridCalculator(variant, randomizer, shuffler)
-        val header = "MATRIX size=$size merging=$merging tier=$tier seed=$seed budgetMs=$trialMs"
+        val header = "$label size=$size merging=$merging tier=$tier seed=$seed budgetMs=$trialMs"
         println("$header start=true")
         val generated = measureTimedValue { runCatching { withTimeoutOrNull(trialMs) { calculator.calculate() } } }
         val problem = generated.value.exceptionOrNull()
@@ -106,8 +139,15 @@ private suspend fun measureSize(size: Int, seed: Int, trialMs: Long, rater: Game
                 PositiveProofVerifier().replay(puzzle, checkNotNull(proof.value.proof), limits).status
             } else null
         }
-        println("$header generation=Returned genMs=${generated.duration.inWholeMilliseconds} rated=$rated unique=${unique.value} uniqueMs=${unique.duration.inWholeMilliseconds} proof=${proof.value.status} proofMs=${proof.duration.inWholeMilliseconds} replay=${replay.value} replayMs=${replay.duration.inWholeMilliseconds}")
+        val singletons = grid.cages.count { it.cells.size == 1 }
+        val score = grid.difficulty.classicalRating
+        println(
+            "$header generation=Returned genMs=${generated.duration.inWholeMilliseconds} rated=$rated score=$score singletons=$singletons " +
+                "unique=${unique.value} uniqueMs=${unique.duration.inWholeMilliseconds} " +
+                "proof=${proof.value.status} proofMs=${proof.duration.inWholeMilliseconds} " +
+                "replay=${replay.value} replayMs=${replay.duration.inWholeMilliseconds}",
+        )
         unique.value shouldBe PuzzleVerification.Unique
     }
-    return 2 * DifficultySetting.entries.size
+    return algorithms.size * tiers.size
 }

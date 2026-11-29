@@ -46,8 +46,6 @@ class GridPaintHolder(
     private val textOnSelectedFastFinishModePaint: Paint = Paint()
     private val lastModifiedPaint: Paint = Paint()
 
-    private val previewPaint: Paint = Paint()
-    private val previewTextPaint: Paint = Paint()
 
     init {
         val fontHolder = GridFontHolder(context)
@@ -142,13 +140,7 @@ class GridPaintHolder(
         possiblesInvalidFramePaint.flags = Paint.ANTI_ALIAS_FLAG
         possiblesInvalidFramePaint.style = Paint.Style.STROKE
 
-        previewTextPaint.flags = Paint.ANTI_ALIAS_FLAG
-        previewTextPaint.textSize = 6f
-        previewTextPaint.color = getColor(com.google.android.material.R.attr.colorOnTertiaryContainer)
-        previewTextPaint.typeface = fontHolder.fontPossibles
 
-        previewPaint.color = getColor(com.google.android.material.R.attr.colorTertiaryContainer)
-        previewPaint.style = Paint.Style.FILL_AND_STROKE
 
         selectedPaint.flags = Paint.ANTI_ALIAS_FLAG
         selectedPaint.color = getColor(R.attr.colorGridSelected)
@@ -231,9 +223,7 @@ class GridPaintHolder(
             else -> cageTextPaint
         }
 
-    fun previewBannerTextPaint(): Paint = previewTextPaint
 
-    fun previewBannerBackgroundPaint(): Paint = previewPaint
 
     fun backgroundPaint(): Paint = backgroundPaint
 

@@ -79,7 +79,7 @@ class GridCellUI(
         this.northPixel = padding.second + cellSize.second * cell.row
 
         drawSelectionRect(canvas, layoutDetails)
-        drawCellValue(canvas, cellSize, fastFinishMode, numeralSystem)
+        drawCellValue(canvas, cellSize, layoutDetails, fastFinishMode, numeralSystem)
 
         if (cell.possibles.isNotEmpty()) {
             val invalidPossibles =
@@ -107,6 +107,7 @@ class GridCellUI(
     private fun drawCellValue(
         canvas: Canvas,
         cellSize: Pair<Float, Float>,
+        layoutDetails: GridLayoutDetails,
         fastFinishMode: Boolean,
         numeralSystem: NumeralSystem,
     ) {
@@ -121,7 +122,7 @@ class GridCellUI(
                     1 -> (averageCellLength * 3f / 4)
                     2 -> (averageCellLength * 5f / 8)
                     else -> (averageCellLength * 7f / 6 / number.length)
-                } * BOARD_TEXT_SCALE
+                } * layoutDetails.textScale
 
             paint.textSize = textSize
             paint.textAlign = Paint.Align.CENTER

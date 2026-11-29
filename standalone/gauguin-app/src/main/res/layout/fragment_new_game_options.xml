@@ -24,12 +24,6 @@
         <com.google.android.material.tabs.TabItem
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/game_setting_new_grid_options_number_options"
-            />
-
-        <com.google.android.material.tabs.TabItem
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
             android:text="@string/game_setting_new_grid_options_advanced_options"
             />
 
@@ -58,87 +52,82 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintTop_toTopOf="@id/difficulty_info_icon"
+                app:layout_constraintBottom_toBottomOf="@id/difficulty_info_icon"
                 android:gravity="center_vertical"
                 style="@style/LabelChipText"
-                android:text="@string/game_setting_difficulty_label"/>
+                android:text="@string/game_setting_difficulty_choose"/>
 
-            <ImageView
+            <ImageButton
                 android:id="@+id/difficulty_info_icon"
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:layout_marginStart="8dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:padding="14dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/game_setting_difficulty_label"
                 app:layout_constraintStart_toEndOf="@id/difficulty_label"
-                app:layout_constraintTop_toTopOf="@id/difficulty_label"
-                app:layout_constraintBottom_toBottomOf="@id/difficulty_label"
+                app:layout_constraintTop_toTopOf="parent"
                 app:srcCompat="@drawable/info_20px"
                 />
 
 
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/difficulty_chip_group"
-                android:layout_width="match_parent"
+            <RadioGroup
+                android:id="@+id/difficulty_group"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:orientation="vertical"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/difficulty_label"
-                app:selectionRequired="true"
-                >
+                app:layout_constraintTop_toBottomOf="@id/difficulty_info_icon">
 
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_difficulty_discovery"
-                    android:layout_width="wrap_content"
+                <com.google.android.material.radiobutton.MaterialRadioButton
+                    android:id="@+id/difficulty_discovery"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:text="@string/game_setting_difficulty_discovery"/>
+                    android:minHeight="48dp"
+                    android:paddingVertical="4dp"
+                    android:text="@string/game_setting_difficulty_discovery" />
 
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_difficulty_refinement"
-                    android:layout_width="wrap_content"
+                <com.google.android.material.radiobutton.MaterialRadioButton
+                    android:id="@+id/difficulty_refinement"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:text="@string/game_setting_difficulty_refinement"/>
+                    android:minHeight="48dp"
+                    android:paddingVertical="4dp"
+                    android:text="@string/game_setting_difficulty_refinement" />
 
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_difficulty_implementation"
-                    android:layout_width="wrap_content"
+                <com.google.android.material.radiobutton.MaterialRadioButton
+                    android:id="@+id/difficulty_implementation"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:text="@string/game_setting_difficulty_implementation"/>
+                    android:minHeight="48dp"
+                    android:paddingVertical="4dp"
+                    android:text="@string/game_setting_difficulty_implementation" />
 
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_difficulty_unification"
-                    android:layout_width="wrap_content"
+                <com.google.android.material.radiobutton.MaterialRadioButton
+                    android:id="@+id/difficulty_unification"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:text="@string/game_setting_difficulty_unification"/>
+                    android:minHeight="48dp"
+                    android:paddingVertical="4dp"
+                    android:text="@string/game_setting_difficulty_unification" />
 
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_difficulty_mastery"
-                    android:layout_width="wrap_content"
+                <com.google.android.material.radiobutton.MaterialRadioButton
+                    android:id="@+id/difficulty_mastery"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="8dp"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:text="@string/game_setting_difficulty_mastery"/>
+                    android:minHeight="48dp"
+                    android:paddingVertical="4dp"
+                    android:text="@string/game_setting_difficulty_mastery" />
 
-            </com.google.android.material.chip.ChipGroup>
-
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/difficulty_multi_selection_switch"
-                style="@style/TextAppearance.Material3.LabelLarge"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/difficulty_chip_group"
-                android:text="@string/game_setting_switch_multi_selection_of_difficulties"
-                />
+            </RadioGroup>
 
             <TextView
                 android:id="@+id/operations_label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/difficulty_multi_selection_switch"
+                app:layout_constraintTop_toBottomOf="@id/difficulty_group"
                 style="@style/LabelChipText"
                 android:text="@string/game_setting_operations_label"/>
 
@@ -184,185 +173,7 @@
         </androidx.constraintlayout.widget.ConstraintLayout>
     </ScrollView>
 
-    <ScrollView
-        android:id="@+id/newGameOptionsNumbersScrollView"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_marginTop="16dp"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/new_game_options_tablayout"
-        app:layout_constraintBottom_toBottomOf="parent"
-        >
 
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/new_game_options_tablayout"
-            >
-
-            <TextView
-                android:id="@+id/digits_label"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                android:gravity="center_vertical"
-                style="@style/LabelChipText"
-                android:text="@string/game_setting_digits_label"/>
-
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/digits_chip_group"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/digits_label"
-                app:singleSelection="true"
-                app:selectionRequired="true"
-                android:nestedScrollingEnabled="true">
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_digits_from_one"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:text="@string/game_setting_digits_from_one"/>
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_digits_from_zero"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:text="@string/game_setting_digits_from_zero"/>
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_digits_from_minus_two"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:text="@string/game_setting_digits_from_minus_two"/>
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_digits_from_minus_five"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:text="@string/game_setting_digits_from_minus_five"/>
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_digits_primes"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:text="@string/game_setting_digits_primes"/>
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_digits_fibonacci"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:text="@string/game_setting_digits_fibonacci"/>
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_digits_padovan"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:text="@string/game_setting_digits_padovan"/>
-
-            </com.google.android.material.chip.ChipGroup>
-
-            <TextView
-                android:id="@+id/digitsExampleGridView_label"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/digits_chip_group"
-                style="@style/LabelChipText"
-                android:text="@string/game_setting_digits_preview_label"/>
-
-            <org.piepmeyer.gauguin.ui.grid.GridUI
-                android:id="@+id/digitsExampleGridView"
-                android:layout_width="wrap_content"
-                android:layout_height="45sp"
-                android:layout_marginTop="8dp"
-                android:layout_marginBottom="8dp"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/digitsExampleGridView_label"
-                />
-
-            <TextView
-                android:id="@+id/numeral_system_label"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/digitsExampleGridView"
-                style="@style/LabelChipText"
-                android:text="@string/game_setting_numeral_system_label"/>
-
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/numeral_system_chip_group"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/numeral_system_label"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:singleSelection="true"
-                app:selectionRequired="true"
-                android:nestedScrollingEnabled="true">
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_numeral_system_decimal"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:text="@string/game_setting_numeral_system_chip_label_decimal"/>
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_numeral_system_binary"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:text="@string/game_setting_numeral_system_chip_label_binary"/>
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_numeral_system_quaternary"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:text="@string/game_setting_numeral_system_chip_label_quaternary"/>
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_numeral_system_octal"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:text="@string/game_setting_numeral_system_chip_label_octal"/>
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_numeral_system_duo_decimal"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:text="@string/game_setting_numeral_system_chip_label_duo_decimal"/>
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_numeral_system_hexa_decimal"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:text="@string/game_setting_numeral_system_chip_label_hexa_decimal"/>
-
-            </com.google.android.material.chip.ChipGroup>
-
-
-        </androidx.constraintlayout.widget.ConstraintLayout>
-    </ScrollView>
 
     <ScrollView
         android:id="@+id/newGameOptionsAdvancedScrollView"

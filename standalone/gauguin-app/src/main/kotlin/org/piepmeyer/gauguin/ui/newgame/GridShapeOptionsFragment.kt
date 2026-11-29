@@ -9,7 +9,6 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import com.google.android.material.slider.Slider
 import kotlinx.coroutines.launch
 import org.koin.androidx.viewmodel.ext.android.activityViewModel
 import org.koin.core.component.KoinComponent
@@ -62,9 +61,6 @@ class GridShapeOptionsFragment :
         }
 
         if (resources.getBoolean(R.bool.debuggable)) {
-            binding.widthslider.valueFrom = 2f
-            binding.heigthslider.valueFrom = 2f
-
             binding.newGameNewAlgorithmSwitch.visibility = View.VISIBLE
             binding.newGameNewAlgorithmSwitch.isChecked = applicationPreferences.mergingCageAlgorithm
             binding.newGameNewAlgorithmSwitch.setOnCheckedChangeListener { _, isChecked ->
@@ -73,17 +69,14 @@ class GridShapeOptionsFragment :
             }
         }
 
-        binding.widthslider.value = applicationPreferences.gridWidth.toFloat()
-        binding.heigthslider.value = applicationPreferences.gridHeigth.toFloat()
-        binding.widthslider.addOnChangeListener { _: Slider?, value: Float, _: Boolean ->
-            sizeSliderChanged(
-                value,
-            )
+        binding.widthslider.value = applicationPreferences.gridWidth.coerceIn(3, 11).toFloat()
+        binding.heigthslider.value = if (squareOnlyMode) binding.widthslider.value
+            else applicationPreferences.gridHeigth.coerceIn(3, 11).toFloat()
+        binding.widthslider.addOnChangeListener { _, value, fromUser ->
+            if (fromUser) sizeSliderChanged(value)
         }
-        binding.heigthslider.addOnChangeListener { _: Slider?, value: Float, _: Boolean ->
-            sizeSliderChanged(
-                value,
-            )
+        binding.heigthslider.addOnChangeListener { _, value, fromUser ->
+            if (fromUser) sizeSliderChanged(value)
         }
         setVisibilityOfHeightSlider(false)
 
@@ -99,6 +92,7 @@ class GridShapeOptionsFragment :
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.gameVariantState.collect {
                     updateGridSizeLabel()
+                    previewGridCalculated(viewModel.previewGridState.value)
                 }
             }
         }
@@ -136,6 +130,7 @@ class GridShapeOptionsFragment :
             applicationPreferences.gridWidth = binding.widthslider.value.roundToInt()
             applicationPreferences.gridHeigth = binding.heigthslider.value.roundToInt()
         }
+        viewModel.calculateGrid()
         updateGridSizeLabel()
         setVisibilityOfHeightSlider(animate = true)
     }
@@ -158,7 +153,7 @@ class GridShapeOptionsFragment :
                 is GridPreviewState.GridPreviewNoGridAvailableYet -> null
                 is GridPreviewState.GridPreviewStillCalculatingWithoutPreview -> null
                 is GridPreviewState.GridPreviewUnavailable -> null
-                is GridPreviewState.GridPreviewCalculated -> gridPreview.grid
+                is GridPreviewState.GridPreviewCalculated -> gridPreview.grid.takeIf { it.variant == viewModel.gameVariantState.value.variant }
             }
 
         binding.newGridPreview.let {
@@ -175,9 +170,15 @@ class GridShapeOptionsFragment :
                         isClickable = true
                         visibility = View.VISIBLE
                     }
+                    is GridPreviewState.GridPreviewNoGridAvailableYet -> {
+                        setText(R.string.preview_choose_difficulty)
+                        isClickable = false
+                        visibility = if (viewModel.gameVariantState.value.selectedDifficulty == null) View.VISIBLE else View.GONE
+                    }
                     else -> visibility = View.GONE
                 }
             }
+            binding.previewLabel.visibility = if (gridToPreview != null) View.VISIBLE else View.INVISIBLE
             it.visibility =
                 if (gridToPreview != null) {
                     View.VISIBLE
@@ -186,7 +187,6 @@ class GridShapeOptionsFragment :
                 }
             if (gridToPreview != null) {
                 it.grid = gridToPreview
-                it.setPreviewStillCalculating(gridPreview.isStillCalculating)
                 it.invalidate()
             } else {
                 it.clearPreviewGrid()
@@ -196,6 +196,7 @@ class GridShapeOptionsFragment :
 
     fun showStartedGrid(grid: Grid) {
         binding.previewStatus.visibility = View.GONE
+        binding.previewLabel.visibility = View.INVISIBLE
         binding.newGridPreview.apply {
             isPreviewMode = false
             this.grid = grid

@@ -38,7 +38,7 @@
                 app:layout_constraintWidth_max="280dp"
                 app:srcCompat="@drawable/navigation_drawer_header_salire" />
 
-            <com.google.android.material.imageview.ShapeableImageView
+            <ImageView
                 android:id="@+id/about_game_icon"
                 android:layout_width="56dp"
                 android:layout_height="56dp"
@@ -47,8 +47,19 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toEndOf="@id/about_picture"
                 app:layout_constraintTop_toTopOf="@id/about_picture"
-                app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.SalireIcon"
                 app:srcCompat="@drawable/salire_artwork" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/about_ethical_principles"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/ethical_principles"
+                app:icon="@drawable/info_20px"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/about_picture" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/about_title"
@@ -61,7 +72,7 @@
                 android:textAlignment="center"
                 app:layout_constraintEnd_toEndOf="@id/about_description"
                 app:layout_constraintStart_toStartOf="@id/about_description"
-                app:layout_constraintTop_toBottomOf="@id/about_picture" />
+                app:layout_constraintTop_toBottomOf="@id/about_ethical_principles" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/about_subtitle"
@@ -85,6 +96,26 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/about_subtitle"
                 app:layout_constraintWidth_max="560dp" />
+
+            <TextView
+                android:id="@+id/about_version"
+                style="@style/TextAppearance.Material3.BodyMedium"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                app:layout_constraintStart_toStartOf="@id/about_description"
+                app:layout_constraintEnd_toEndOf="@id/about_description"
+                app:layout_constraintTop_toBottomOf="@id/about_description" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/about_licenses"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/setting_licenses_title"
+                app:layout_constraintStart_toStartOf="@id/about_description"
+                app:layout_constraintTop_toBottomOf="@id/about_version" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
     </ScrollView>

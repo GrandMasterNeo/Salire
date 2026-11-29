@@ -9,6 +9,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.piepmeyer.gauguin.R
+import org.piepmeyer.gauguin.difficulty.human.proof.NextStepOutcome
 import org.piepmeyer.gauguin.difficulty.human.proof.NextStepPreview
 import org.piepmeyer.gauguin.difficulty.human.proof.NextStepResult
 import org.piepmeyer.gauguin.difficulty.human.proof.NextStepSession
@@ -44,7 +45,7 @@ internal class SolveNextStepDialog(
                 close(R.string.next_step_state_changed)
             } else {
                 when (result) {
-                    is NextStepPreview.Ready -> showPreview(result)
+                    is NextStepPreview.Ready -> showGuidance(result, reasoning = false)
                     is NextStepPreview.Unavailable -> close(message(result.result))
                     NextStepPreview.StateChanged -> close(R.string.next_step_state_changed)
                 }
@@ -54,17 +55,40 @@ internal class SolveNextStepDialog(
 
     private fun canUseBoard() = activity.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) && isPlaying()
 
-    private fun showPreview(preview: NextStepPreview.Ready) {
+    private fun showGuidance(preview: NextStepPreview.Ready, reasoning: Boolean) {
+        val title = if (reasoning) R.string.next_step_reasoning_title else R.string.next_step_guidance_title
+        val action = if (reasoning) R.string.next_step_show_outcome else R.string.next_step_show_reasoning
+        replaceDialog(title, formatGuidance(activity, preview, reasoning))
+            .setPositiveButton(action) { _, _ ->
+                if (!canUseBoard()) {
+                    close(R.string.next_step_state_changed)
+                } else if (reasoning) {
+                    val outcome = session.revealOutcome(preview)
+                    if (outcome != null) showOutcomeDialog(outcome) else close(R.string.next_step_state_changed)
+                } else if (session.explain(preview)) {
+                    showGuidance(preview, reasoning = true)
+                } else {
+                    close(R.string.next_step_state_changed)
+                }
+            }.show().also { dialog = it }
+    }
+
+    private fun replaceDialog(title: Int, message: String): MaterialAlertDialogBuilder {
         dialog?.dismiss()
-        dialog = builder()
-            .setMessage(formatNextStep(activity, preview))
+        return builder()
+            .setTitle(title)
+            .setMessage(message)
             .setNegativeButton(R.string.next_step_decline) { _, _ -> close(R.string.next_step_declined) }
             .setOnCancelListener { close(R.string.next_step_declined) }
+    }
+
+    private fun showOutcomeDialog(outcome: NextStepOutcome) {
+        dialog = replaceDialog(R.string.next_step_outcome_title, formatNextStep(activity, outcome))
             .setPositiveButton(R.string.next_step_apply) { _, _ ->
                 watchBoard?.cancel()
                 dialog?.dismiss()
                 dialog = null
-                val applied = canUseBoard() && session.authorize(preview)
+                val applied = canUseBoard() && session.authorize(outcome)
                 close()
                 showOutcome(if (applied) R.string.next_step_applied else R.string.next_step_state_changed)
             }

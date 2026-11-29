@@ -14,7 +14,6 @@ interface ApplicationPreferences {
 
     fun maximumCellSizeInDP(): Int
 
-    var gridTakesRemainingSpaceIfNecessary: Boolean
 
     fun showDupedDigits(): Boolean
 

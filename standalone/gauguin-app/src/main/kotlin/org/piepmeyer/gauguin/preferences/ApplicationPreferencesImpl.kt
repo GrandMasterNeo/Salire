@@ -78,16 +78,6 @@ class ApplicationPreferencesImpl(
 
     override fun maximumCellSizeInDP(): Int = preferences.getInt("maximumCellSize", 72)
 
-    override var gridTakesRemainingSpaceIfNecessary: Boolean
-        get() {
-            return preferences.getBoolean("gridTakesRemainingSpaceIfNecessary", true)
-        }
-        set(value) {
-            preferences.edit {
-                putBoolean("gridTakesRemainingSpaceIfNecessary", value)
-            }
-        }
-
     override fun showDupedDigits(): Boolean = preferences.getBoolean("duplicates", true)
 
     override fun showBadMaths(): Boolean = preferences.getBoolean("badmaths", true)
@@ -150,7 +140,7 @@ class ApplicationPreferencesImpl(
 
     override var difficultiesSetting: Set<DifficultySetting>
         get() {
-            val difficulties = preferences.getStringSet("difficulties", setOf(DifficultySetting.REFINEMENT.id))!!
+            val difficulties = preferences.getStringSet("difficulties", emptySet()).orEmpty()
             return difficulties.map { DifficultySetting.fromStoredId(it) }.toSet()
         }
         set(difficultiesSetting) {

@@ -13,8 +13,8 @@ import org.piepmeyer.gauguin.creation.GridGenerationRequest
 import org.piepmeyer.gauguin.game.save.SaveGame
 import org.piepmeyer.gauguin.game.save.SavedGamesService
 import org.piepmeyer.gauguin.grid.Grid
-import org.piepmeyer.gauguin.grid.GridSize
-import org.piepmeyer.gauguin.options.GameVariant
+import org.piepmeyer.gauguin.options.DigitSetting
+import org.piepmeyer.gauguin.options.NumeralSystem
 import org.piepmeyer.gauguin.preferences.ApplicationPreferences
 import org.piepmeyer.gauguin.preferences.StatisticsManagerWriting
 import java.io.File
@@ -81,7 +81,8 @@ class GameLifecycle(
     }
 
     fun saveCurrentGame() {
-        savedGamesService.saveGrid(game.grid, SaveGame.SAVEGAME_AUTO_NAME)
+        val grid = game.grid
+        if (grid.cages.isNotEmpty()) savedGamesService.saveGrid(grid, SaveGame.SAVEGAME_AUTO_NAME)
     }
 
     fun resumeGame() {
@@ -136,14 +137,15 @@ class GameLifecycle(
         pendingLoad = null
     }
 
-    suspend fun postNewCalculatedGame(startedFromMainActivityWithSameVariant: Boolean) {
+    fun replayWithSameConfiguration(): Boolean {
+        val variant = game.grid.variant
+        if (variant.options.difficultiesSetting.size != 1 ||
+            variant.options.digitSetting != DigitSetting.FIRST_DIGIT_ONE ||
+            variant.options.numeralSystem != NumeralSystem.Decimal
+        ) return false
         cancelPendingLoad()
-        val variant = gridVariantForNewGame(startedFromMainActivityWithSameVariant)
-        val request = GridGenerationRequest(
-            variant,
-            !variant.gridSize.isSquare || applicationPreferences.mergingCageAlgorithm,
-        )
-        startFromRequest(request)
+        startFromRequest(GridGenerationRequest(variant, !variant.gridSize.isSquare || applicationPreferences.mergingCageAlgorithm))
+        return true
     }
 
     private fun startFromRequest(request: GridGenerationRequest) {
@@ -170,19 +172,6 @@ class GameLifecycle(
     fun retryNewGame() {
         pendingGeneration?.let(::startFromRequest)
     }
-
-    private fun gridVariantForNewGame(startedFromMainActivityWithSameVariant: Boolean): GameVariant =
-        if (startedFromMainActivityWithSameVariant) {
-            game.grid.variant
-        } else {
-            GameVariant(
-                GridSize(
-                    applicationPreferences.gridWidth,
-                    applicationPreferences.gridHeigth,
-                ),
-                applicationPreferences.gameOptionsVariant,
-            )
-        }
 
     suspend fun loadGame(saveGameFile: File): Boolean = coroutineScope {
         cancelPendingLoad()

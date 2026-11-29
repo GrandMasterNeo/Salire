@@ -6,7 +6,9 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.commit
-import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.sidesheet.SideSheetBehavior
 import kotlinx.coroutines.launch
@@ -35,7 +37,18 @@ class NewGameActivity : AppCompatActivity() {
 
         activityUtils.configureFullscreen(this)
 
-        binding.startnewgame.setOnClickListener { viewModel.viewModelScope.launch { startNewGame() } }
+        binding.startnewgame.isEnabled = viewModel.gameVariantState.value.selectedDifficulty != null
+        binding.startnewgame.setOnClickListener {
+            if (viewModel.gameVariantState.value.selectedDifficulty != null) {
+                binding.startnewgame.isEnabled = false
+                lifecycleScope.launch { startNewGame() }
+            }
+        }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.gameVariantState.collect { binding.startnewgame.isEnabled = it.selectedDifficulty != null }
+            }
+        }
 
         shapeOptionsFragment = GridShapeOptionsFragment()
 
