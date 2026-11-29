@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="assets/salire-icon.svg" width="128" height="128" alt="Salīre app icon">
+  <img src="assets/salire-icon.webp" width="128" height="128" alt="Salīre app icon">
 </p>
 
-# Salīre — The Art of Logical Mastery
+# Salīre — The Art of Self Mastery Through Logic
 
 <p align="center">
   <img src="assets/salire-promotional.webp" width="760" alt="A figure leaps between mountain cliffs beneath a sky filled with mathematical patterns">
