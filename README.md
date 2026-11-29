@@ -44,16 +44,16 @@ The predecessor commit history records:
 - [30 balanced-operation verification cases](https://github.com/GrandMasterNeo/Gauguin-Logic-Tests/commit/564a9894ca0ff804b02f8b25d23146f02fd762c8).
 - [Android build and smoke-test workflow](https://github.com/GrandMasterNeo/Gauguin-Logic-Tests/commit/d9644cf5d18d540545634446768819e6e56b51de).
 
-Project-reported changes pending source verification: Salīre branding and icon, Extreme-to-Very-Hard naming, arithmetic overflow repairs and replacement of the Ferris wheel loading animation. Missing cage geometries remain an audit item.
+The recovered Salīre source carries forward checked cage arithmetic, the five canonical difficulty tiers, replay-verified deductions and a lunar loading animation. Expanded cage geometries remain an audit item.
 
 ## Current development status — November 29, 2026
 
 **Known Android defect:** owner reports that 6×6 through 11×11 puzzles fail to load. Root cause and correction are pending verification. Smaller-grid behavior does not establish larger-grid success.
 
-The [current development requirements](DEVELOPMENT-REQUIREMENTS.md) consolidate the corrective checkpoint, bounded adaptive UI, approved branding, offline About and ethical principles, progressive assistance, lunar timing, verification and recovery policy. Development specifications are not claims of implementation. This public repository is the intended primary development home; migration of the verified application source is pending.
+The [current development requirements](DEVELOPMENT-REQUIREMENTS.md) consolidate the corrective checkpoint, bounded adaptive UI, approved branding, offline About and ethical principles, progressive assistance, lunar timing, verification and recovery policy. Development specifications are not claims of implementation. The reviewed application source is in [standalone/](standalone/). See the [development status and build instructions](docs/recovery/DEVELOPMENT-STATUS.md) for verification scope and remaining work.
 
 ## Development goals
 
 3×3–11×11 puzzles, exactly one solution, human deduction without guessing, correct arithmetic and connected cages, calibrated difficulty, reproducible seeds and preserved pencil marks. These are requirements, not certified results.
 
-Source migration and verification of the exact upstream license, attribution, dependencies, privacy and regression results remain pending. See [release compliance](RELEASE-COMPLIANCE.md) and [attribution](NOTICE.md). No production release is announced.
+Release compliance, dependency inventory, privacy checks and device regression verification remain open. See [release compliance](RELEASE-COMPLIANCE.md) and [attribution](NOTICE.md).
