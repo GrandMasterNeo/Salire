@@ -7,11 +7,11 @@ import io.kotest.matchers.shouldBe
 class KeyPadLayoutCalculatorTest : FunSpec({
     context("the keypad fits and preserves a 48 dp touch target") {
         withData(
-            Viewport(300, 480, 7, false, 5),
+            Viewport(300, 480, 7, false, 4),
             Viewport(320, 568, 11, false, 5),
-            Viewport(360, 720, 10, false, 6),
+            Viewport(360, 720, 10, false, 5),
             Viewport(320, 640, 3, false, 3),
-            Viewport(600, 960, 9, false, 6),
+            Viewport(600, 960, 9, false, 5),
             Viewport(840, 1120, 11, false, 6),
             Viewport(640, 360, 11, true, 4),
             Viewport(1000, 600, 5, true, 3),

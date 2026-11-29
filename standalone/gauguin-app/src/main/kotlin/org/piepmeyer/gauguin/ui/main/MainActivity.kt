@@ -9,7 +9,6 @@ import android.view.KeyEvent
 import android.view.View
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import android.content.res.Configuration
 import androidx.fragment.app.commit
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -79,7 +78,6 @@ class MainActivity : AppCompatActivity() {
         }
         binding.gridview.setOnKeyListener(GridUIOnKeyListener(this))
 
-        if (resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT) binding.gridview.boardVerticalBias = 0.72f
         binding.gridview.grid = game.grid
 
         supportFragmentManager.commit {

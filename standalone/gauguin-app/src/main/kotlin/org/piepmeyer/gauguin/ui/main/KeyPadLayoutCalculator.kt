@@ -8,7 +8,7 @@ internal fun keyPadLayout(widthDp: Int, heightDp: Int, digitCount: Int, landscap
     val preferred = if (landscape) {
         if (heightDp < 440) 4 else 3
     } else {
-        6
+        if (digitCount <= 6) digitCount else (digitCount + 1) / 2
     }
     val columns = minOf(digitCount, preferred, (available + gap) / (48 + gap)).coerceAtLeast(1)
     val width = ((available - (columns - 1) * gap) / columns).coerceIn(48, 64)

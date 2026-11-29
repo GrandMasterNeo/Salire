@@ -76,13 +76,15 @@ class KeyPadFragment : Fragment() {
         keypad.removeAllViews()
 
         val visibleDigits = ((variant.possibleDigits.size + layout.columns - 1) / layout.columns) * layout.columns
-        val digits = variant.options.digitSetting.numbers.toMutableList()
-        if (variant.options.digitSetting.zeroOnKeyPadShouldBePlacedAtLast()) {
-            digits.remove(0)
-            digits.add(visibleDigits - 1, 0)
-        }
+        val available = variant.options.digitSetting.numbers
+        val digits = if (variant.options.digitSetting.zeroOnKeyPadShouldBePlacedAtLast()) {
+            available.toMutableList().apply {
+                remove(0)
+                add(visibleDigits - 1, 0)
+            }.take(visibleDigits)
+        } else available.filter { it in variant.possibleDigits }
         val gap = (layout.gap * density).roundToInt()
-        for ((rowIndex, values) in digits.take(visibleDigits).chunked(layout.columns).withIndex()) {
+        for ((rowIndex, values) in digits.chunked(layout.columns).withIndex()) {
             val row = LinearLayout(keypad.context).apply { orientation = LinearLayout.HORIZONTAL }
             keypad.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
                 if (rowIndex > 0) topMargin = gap

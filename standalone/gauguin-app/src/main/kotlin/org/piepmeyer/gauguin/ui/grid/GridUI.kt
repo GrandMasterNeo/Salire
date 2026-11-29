@@ -17,7 +17,6 @@ import org.piepmeyer.gauguin.options.GameOptionsVariant
 import org.piepmeyer.gauguin.options.GameVariant
 import org.piepmeyer.gauguin.ui.ActivityUtils
 import kotlin.math.min
-import kotlin.math.roundToInt
 
 private val logger = KotlinLogging.logger {}
 
@@ -60,7 +59,6 @@ class GridUI :
     private var paintHolder = GridPaintHolder(this, context)
     private lateinit var layoutDetails: GridLayoutDetails
     var isPreviewMode = false
-    internal var boardVerticalBias = 0.5f
     var hideCageText = false
     private val maximumCellSizeInDP = gridUiInjectionStrategy.maximumCellSizeInDP()
 
@@ -183,7 +181,7 @@ class GridUI :
         cellSize = side to side
         padding = Pair(
             paddingLeft + (measuredWidth - paddingLeft - paddingRight - side * grid.gridSize.width) / 2,
-            paddingTop + ((measuredHeight - paddingTop - paddingBottom - side * grid.gridSize.height) * boardVerticalBias).roundToInt(),
+            paddingTop + (measuredHeight - paddingTop - paddingBottom - side * grid.gridSize.height) / 2,
         )
 
         layoutDetails =

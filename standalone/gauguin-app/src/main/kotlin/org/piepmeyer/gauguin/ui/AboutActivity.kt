@@ -9,6 +9,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import org.koin.android.ext.android.inject
 import org.piepmeyer.gauguin.R
 import org.piepmeyer.gauguin.databinding.ActivityAboutBinding
+import kotlin.math.roundToInt
 
 class AboutActivity : AppCompatActivity() {
     private val activityUtils: ActivityUtils by inject()
@@ -31,8 +32,14 @@ class AboutActivity : AppCompatActivity() {
             val density = resources.displayMetrics.density
             val frameHeight = artworkHeight((view.width / density).toInt(), (view.height / density).toInt(), 136)
             val height = (frameHeight * density).toInt()
-            if (height > 0 && height != binding.aboutPicture.layoutParams.height) {
-                binding.aboutPicture.updateLayoutParams { this.height = height }
+            val art = binding.aboutPicture.drawable
+            val width = (height * (art.intrinsicWidth.toFloat() / art.intrinsicHeight)).roundToInt()
+            val params = binding.aboutPicture.layoutParams
+            if (height > 0 && (height != params.height || width != params.width)) {
+                binding.aboutPicture.updateLayoutParams {
+                    this.height = height
+                    this.width = width
+                }
             }
         }
 

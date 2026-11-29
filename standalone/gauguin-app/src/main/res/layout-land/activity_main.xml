@@ -134,6 +134,7 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintBottom_toBottomOf="parent"
             app:menu="@menu/bottom_app_bar"
+            app:menuAlignmentMode="auto"
             app:navigationContentDescription="@string/main_menu_open_navigation"
             app:navigationIcon="@drawable/outline_menu_24" />
 
