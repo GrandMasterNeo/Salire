@@ -276,6 +276,7 @@ class PuzzleLifecycleTest :
                         lifecycle.startNewCalculatedGame(null, GridGenerationRequest(old.variant))
                         service.currentGridState.first { it == GridCalculationState.UNAVAILABLE }
                         game.grid shouldBe old
+                        lifecycle.deliveredPuzzleId.value shouldBe null
                         verify(exactly = 0) { statistics.endCurrentGame(any()) }
 
                         lifecycle.retryNewGame()
@@ -307,7 +308,53 @@ class PuzzleLifecycleTest :
 
                     service.currentGridState.value shouldBe GridCalculationState.CALCULATED
                     game.grid shouldBe old
+                    lifecycle.deliveredPuzzleId.value shouldBe null
                     verify(exactly = 0) { statistics.endCurrentGame(any()) }
+                }
+            }
+        }
+
+        test("a stale preview and a mismatched generated candidate cannot replace the current puzzle") {
+            withTimeout(5_000) {
+                coroutineScope {
+                    val previous = singletonGrid(3)
+                    val stalePreview = singletonGrid(5)
+                    val matching = singletonGrid(8)
+                    val game = Game(previous, mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true))
+                    val statistics = mockk<StatisticsManagerWriting>(relaxed = true)
+                    val generationStarted = CompletableDeferred<Unit>()
+                    val allowPublication = CompletableDeferred<Unit>()
+                    val request = GridGenerationRequest(matching.variant)
+                    var attempts = 0
+                    val service = GridCalculationService(Dispatchers.Unconfined, { actual, grid ->
+                        actual shouldBe request
+                        grid shouldBe matching
+                        GeneratedPuzzleDecision.Accepted
+                    }) {
+                        if (++attempts == 1) {
+                            generationStarted.complete(Unit)
+                            allowPublication.await()
+                            stalePreview
+                        } else matching
+                    }
+                    val lifecycle = GameLifecycle(tempdir(), this, game, mockk(relaxed = true), service, statistics)
+                    try {
+                        lifecycle.startNewCalculatedGame(stalePreview, request)
+                        generationStarted.await()
+                        lifecycle.requestedGeneration shouldBe request
+                        game.grid shouldBe previous
+                        verify(exactly = 0) { statistics.endCurrentGame(any()) }
+                        allowPublication.complete(Unit)
+                        game.gridState.first { it === matching }
+                        lifecycle.requestedGeneration shouldBe null
+                        lifecycle.deliveredPuzzleId.first { it != null } shouldBe matching.puzzleId
+                        lifecycle.acknowledgeDelivery(matching.puzzleId)
+                        lifecycle.deliveredPuzzleId.value shouldBe null
+                        verify(exactly = 1) { statistics.endCurrentGame(previous) }
+                    } finally {
+                        lifecycle.cancelNewGame()
+                        lifecycle.pauseGame()
+                    }
                 }
             }
         }

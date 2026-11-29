@@ -45,8 +45,6 @@ class MainBottomAppBarService(
             }
         }
 
-        binding.hint.setOnClickListener { mainActivity.checkProgress() }
-
         undoButton?.setOnClickListener { game.undoOneStep() }
         undoMenuItem?.setOnMenuItemClickListener {
             game.undoOneStep()
@@ -65,11 +63,10 @@ class MainBottomAppBarService(
     fun updateAppBarState(state: GameState) {
         this.state = state
         val playing = state == GameState.PLAYING
-        binding.hint.isEnabled = playing
-        if (playing) binding.hint.show() else binding.hint.hide()
         eraserButton?.isEnabled = playing
         eraserMenuItem?.isVisible = playing
         val menu = binding.mainBottomAppBar.menu
+        menu.findItem(R.id.menu_check_progress).isVisible = playing
         menu.findItem(R.id.menu_reveal_cell).isVisible = playing
         menu.findItem(R.id.menu_show_mistakes).isVisible = playing
         menu.findItem(R.id.menu_solve_next_step).isVisible = playing
@@ -83,6 +80,8 @@ class MainBottomAppBarService(
         undoButton?.isEnabled = canUndo
         undoMenuItem?.isEnabled = canUndo
         undoMenuItem?.isVisible = playing || canUndo
-        redoMenuItem?.isVisible = playing && game.undoManager.redoPossible()
+        val canRedo = state != GameState.CALCULATING_NEW_GRID && game.undoManager.redoPossible()
+        redoMenuItem?.isVisible = playing || canRedo
+        redoMenuItem?.isEnabled = canRedo
     }
 }

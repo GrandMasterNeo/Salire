@@ -19,6 +19,7 @@ class BottomAppBarItemClickListener(
     context: Context,
     private val lifecycleScope: CoroutineScope,
     private val requestNextStep: () -> Unit,
+    private val checkProgress: () -> Unit,
 ) : Toolbar.OnMenuItemClickListener,
     KoinComponent {
     private val game: Game by inject()
@@ -49,6 +50,8 @@ class BottomAppBarItemClickListener(
             R.id.menu_show_mistakes -> {
                 game.markInvalidChoices()
             }
+
+            R.id.menu_check_progress -> checkProgress()
 
             R.id.menu_reveal_cell -> {
                 confirmCellReveal(context)

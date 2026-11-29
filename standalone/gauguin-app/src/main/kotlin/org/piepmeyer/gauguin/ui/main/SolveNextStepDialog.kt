@@ -1,5 +1,7 @@
 package org.piepmeyer.gauguin.ui.main
 
+import android.content.DialogInterface
+import android.view.ViewGroup
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.Lifecycle
@@ -33,7 +35,7 @@ internal class SolveNextStepDialog(
             .setMessage(R.string.next_step_checking)
             .setNegativeButton(android.R.string.cancel) { _, _ -> close(R.string.next_step_canceled) }
             .setOnCancelListener { close(R.string.next_step_canceled) }
-            .show()
+            .showStep()
 
         watchBoard = activity.lifecycleScope.launch {
             game.deductionRevision.first { it != revision }
@@ -70,7 +72,7 @@ internal class SolveNextStepDialog(
                 } else {
                     close(R.string.next_step_state_changed)
                 }
-            }.show().also { dialog = it }
+            }.showStep().also { dialog = it }
     }
 
     private fun replaceDialog(title: Int, message: String): MaterialAlertDialogBuilder {
@@ -92,11 +94,24 @@ internal class SolveNextStepDialog(
                 close()
                 showOutcome(if (applied) R.string.next_step_applied else R.string.next_step_state_changed)
             }
-            .show()
+            .showStep()
     }
 
     private fun builder() = MaterialAlertDialogBuilder(activity)
         .setTitle(R.string.main_activity_application_bar_item_solve_next_step)
+
+    private fun MaterialAlertDialogBuilder.showStep(): AlertDialog = show().apply {
+        val density = activity.resources.displayMetrics.density
+        val maxWidth = (560 * density).toInt()
+        val viewport = activity.findViewById<ViewGroup>(R.id.mainConstraintLayout)
+        if (viewport.width > maxWidth) window?.setLayout(maxWidth, ViewGroup.LayoutParams.WRAP_CONTENT)
+        for (action in listOf(DialogInterface.BUTTON_POSITIVE, DialogInterface.BUTTON_NEGATIVE)) {
+            getButton(action)?.apply {
+                setSingleLine(false)
+                minHeight = (48 * density).toInt()
+            }
+        }
+    }
 
     fun close(message: Int? = null) {
         val wasOpen = dialog != null

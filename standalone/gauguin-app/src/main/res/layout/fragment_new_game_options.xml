@@ -33,7 +33,7 @@
         android:id="@+id/newGameOptionsBasicScrollView"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="4dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@id/new_game_options_tablayout"
@@ -49,11 +49,12 @@
 
             <TextView
                 android:id="@+id/difficulty_label"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:minHeight="48dp"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="@id/difficulty_info_icon"
-                app:layout_constraintBottom_toBottomOf="@id/difficulty_info_icon"
+                app:layout_constraintEnd_toStartOf="@id/difficulty_info_icon"
+                app:layout_constraintTop_toTopOf="parent"
                 android:gravity="center_vertical"
                 style="@style/LabelChipText"
                 android:text="@string/game_setting_difficulty_choose"/>
@@ -65,20 +66,20 @@
                 android:padding="14dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/game_setting_difficulty_label"
-                app:layout_constraintStart_toEndOf="@id/difficulty_label"
+                app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
                 app:srcCompat="@drawable/info_20px"
                 />
 
 
-            <RadioGroup
+            <org.piepmeyer.gauguin.ui.newgame.DifficultyRadioGroup
                 android:id="@+id/difficulty_group"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/difficulty_info_icon">
+                app:layout_constraintTop_toBottomOf="@id/difficulty_label">
 
                 <com.google.android.material.radiobutton.MaterialRadioButton
                     android:id="@+id/difficulty_discovery"
@@ -120,7 +121,7 @@
                     android:paddingVertical="4dp"
                     android:text="@string/game_setting_difficulty_mastery" />
 
-            </RadioGroup>
+            </org.piepmeyer.gauguin.ui.newgame.DifficultyRadioGroup>
 
             <TextView
                 android:id="@+id/operations_label"
@@ -179,7 +180,7 @@
         android:id="@+id/newGameOptionsAdvancedScrollView"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="4dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@id/new_game_options_tablayout"
@@ -241,8 +242,20 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/single_cell_usage_chip_group"
                 android:checked="true"
+                android:minHeight="48dp"
                 android:text="@string/game_setting_show_operators_toggle"
-                android:layout_marginTop="16dp"/>
+                android:layout_marginTop="8dp"/>
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/newGameNewAlgorithmSwitch"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/generation_algorithm_merge"
+                android:visibility="gone"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/showOperationsSwitch" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
     </ScrollView>

@@ -127,15 +127,5 @@
             android:valueTo="11.0"
             android:stepSize="1.0" />
 
-        <com.google.android.material.materialswitch.MaterialSwitch
-            android:id="@+id/newGameNewAlgorithmSwitch"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:text="@string/generation_algorithm_merge"
-            android:visibility="gone"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/heigthslider"
-            app:layout_constraintBottom_toBottomOf="parent" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

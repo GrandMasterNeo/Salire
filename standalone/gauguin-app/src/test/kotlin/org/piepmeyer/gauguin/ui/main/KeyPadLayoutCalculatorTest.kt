@@ -1,107 +1,29 @@
 package org.piepmeyer.gauguin.ui.main
 
-import androidx.window.core.layout.WindowHeightSizeClass
-import androidx.window.core.layout.WindowWidthSizeClass
-import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.datatest.withData
 import io.kotest.matchers.shouldBe
-import io.mockk.every
-import io.mockk.just
-import io.mockk.mockk
-import io.mockk.runs
-import org.piepmeyer.gauguin.R
-import org.piepmeyer.gauguin.grid.Grid
-import org.piepmeyer.gauguin.ui.DeviceOrientation
-import org.piepmeyer.gauguin.ui.DeviceOrientation.Landscape
-import org.piepmeyer.gauguin.ui.DeviceOrientation.Portrait
-import org.piepmeyer.gauguin.ui.WindowClassCalculator
 
-class KeyPadLayoutCalculatorTest :
-    FunSpec({
-
-        context("test") {
-            withData(
-                KeyPadLayoutCalculatorTestData(
-                    Portrait,
-                    WindowWidthSizeClass.EXPANDED,
-                    WindowHeightSizeClass.EXPANDED,
-                    5,
-                    R.layout.fragment_key_pad,
-                ),
-                KeyPadLayoutCalculatorTestData(
-                    Landscape,
-                    WindowWidthSizeClass.EXPANDED,
-                    WindowHeightSizeClass.EXPANDED,
-                    5,
-                    R.layout.fragment_key_pad,
-                ),
-                KeyPadLayoutCalculatorTestData(
-                    Portrait,
-                    WindowWidthSizeClass.COMPACT,
-                    WindowHeightSizeClass.MEDIUM,
-                    10,
-                    R.layout.fragment_key_pad_compact_portrait,
-                ),
-                KeyPadLayoutCalculatorTestData(
-                    Portrait,
-                    WindowWidthSizeClass.COMPACT,
-                    WindowHeightSizeClass.COMPACT,
-                    7,
-                    R.layout.fragment_key_pad_compact_portrait,
-                ),
-                KeyPadLayoutCalculatorTestData(
-                    Landscape,
-                    WindowWidthSizeClass.EXPANDED,
-                    WindowHeightSizeClass.COMPACT,
-                    10,
-                    R.layout.fragment_key_pad_compact_landscape,
-                ),
-                KeyPadLayoutCalculatorTestData(
-                    Portrait,
-                    WindowWidthSizeClass.MEDIUM,
-                    WindowHeightSizeClass.MEDIUM,
-                    9,
-                    R.layout.fragment_key_pad,
-                ),
-                KeyPadLayoutCalculatorTestData(
-                    Portrait,
-                    WindowWidthSizeClass.MEDIUM,
-                    WindowHeightSizeClass.MEDIUM,
-                    11,
-                    R.layout.fragment_key_pad,
-                ),
-                KeyPadLayoutCalculatorTestData(
-                    Portrait,
-                    WindowWidthSizeClass.EXPANDED,
-                    WindowHeightSizeClass.EXPANDED,
-                    11,
-                    R.layout.fragment_key_pad,
-                ),
-            ) { (orientation, widthWindowSizeClass, heightWindowSizeClass, largestSide, expectedLayoutId) ->
-                val sizeCalculator = mockk<WindowClassCalculator>()
-
-                every { sizeCalculator.computeValues() } just runs
-                every { sizeCalculator.orientation } returns orientation
-                every { sizeCalculator.width } returns widthWindowSizeClass
-                every { sizeCalculator.height } returns heightWindowSizeClass
-
-                val grid =
-                    mockk<Grid> {
-                        every { gridSize.largestSide() } returns largestSide
-                    }
-
-                withClue("$orientation $widthWindowSizeClass $heightWindowSizeClass $largestSide") {
-                    KeyPadLayoutCalculator(sizeCalculator).calculateLayoutId(grid) shouldBe expectedLayoutId
-                }
-            }
+class KeyPadLayoutCalculatorTest : FunSpec({
+    context("the keypad fits and preserves a 48 dp touch target") {
+        withData(
+            Viewport(300, 480, 7, false, 5),
+            Viewport(320, 568, 11, false, 5),
+            Viewport(360, 720, 10, false, 6),
+            Viewport(320, 640, 3, false, 3),
+            Viewport(600, 960, 9, false, 6),
+            Viewport(840, 1120, 11, false, 6),
+            Viewport(640, 360, 11, true, 4),
+            Viewport(1000, 600, 5, true, 3),
+        ) { (width, height, digits, landscape, columns) ->
+            val key = keyPadLayout(width, height, digits, landscape)
+            key.columns shouldBe columns
+            (key.keyWidth in 48..64 && key.keyHeight in 48..52) shouldBe true
+            val total = key.columns * key.keyWidth + (key.columns - 1) * key.gap
+            val available = if (landscape) minOf((width * 0.40f).toInt(), 360) else minOf(width - 24, 420)
+            (total <= available) shouldBe true
         }
-    })
+    }
+})
 
-data class KeyPadLayoutCalculatorTestData(
-    val orientation: DeviceOrientation,
-    val widthWindowSizeClass: WindowWidthSizeClass,
-    val heightWindowSizeClass: WindowHeightSizeClass,
-    val largestSide: Int,
-    val expectedLayoutId: Int,
-)
+private data class Viewport(val width: Int, val height: Int, val digits: Int, val landscape: Boolean, val columns: Int)

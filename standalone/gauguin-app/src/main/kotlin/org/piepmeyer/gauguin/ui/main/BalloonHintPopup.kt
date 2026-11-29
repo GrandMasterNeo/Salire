@@ -4,11 +4,10 @@ import android.content.Context
 import android.content.res.Resources
 import android.view.ContextThemeWrapper
 import androidx.core.content.res.ResourcesCompat
-import androidx.core.graphics.Insets
 import androidx.lifecycle.LifecycleOwner
-import com.google.android.material.bottomappbar.BottomAppBar
 import com.google.android.material.color.MaterialColors
 import com.skydoves.balloon.BalloonAnimation
+import com.skydoves.balloon.BalloonSizeSpec
 import com.skydoves.balloon.createBalloon
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.piepmeyer.gauguin.R
@@ -24,7 +23,6 @@ class BalloonHintPopup(
     game: Game,
     private val context: Context,
     private val theme: Resources.Theme,
-    private val insets: Insets,
     private val lifecycleOwner: LifecycleOwner,
 ) {
     private val mistakes = game.grid.numberOfMistakes()
@@ -40,10 +38,6 @@ class BalloonHintPopup(
         } else {
             4000
         }
-
-    private val usesCenterFab = binding.mainBottomAppBar.fabAlignmentMode == BottomAppBar.FAB_ALIGNMENT_MODE_CENTER
-
-    private val balloonHeight = 64
 
     private val balloonWidth =
         min(
@@ -65,13 +59,6 @@ class BalloonHintPopup(
             MaterialColors.getColor(binding.root, R.attr.colorMainHintPopupErrorsBackground)
         }
 
-    private val balloonMarginBottom =
-        if (usesCenterFab) {
-            24
-        } else {
-            (binding.mainBottomAppBar.height - balloonHeight) / 2
-        }
-
     fun show() {
         val balloon =
             createBalloon(ContextThemeWrapper(context, R.style.BalloonHintPopupTheme)) {
@@ -89,11 +76,10 @@ class BalloonHintPopup(
                 setTextColor(foregroundColor)
                 setIconColor(foregroundColor)
                 setWidth(balloonWidth)
-                setHeight(balloonHeight)
+                setHeight(BalloonSizeSpec.WRAP)
                 setIsVisibleArrow(false)
                 paddingLeft = 16
                 paddingRight = 16 + iconWidth + iconSpace
-                // marginLeft = startMarginOfBottomAppBar / 2
                 setCornerRadius(8f)
                 setBalloonAnimation(BalloonAnimation.NONE)
 
@@ -107,10 +93,6 @@ class BalloonHintPopup(
                 build()
             }
 
-        balloon.showAlignBottom(
-            binding.mainBottomAppBar,
-            0,
-            (-(balloonHeight + balloonMarginBottom) * resources.displayMetrics.density).toInt() - insets.bottom,
-        )
+        balloon.showAlignTop(binding.mainBottomAppBar)
     }
 }

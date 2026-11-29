@@ -28,6 +28,10 @@
         android:title="@string/main_activity_application_bar_item_solve_next_step"
         app:showAsAction="never" />
 
+    <item android:id="@+id/menu_check_progress"
+        android:title="@string/main_activity_application_bar_item_check_progress"
+        app:showAsAction="never" />
+
     <item android:id="@+id/menu_show_mistakes"
         android:title="@string/main_activity_application_bar_item_show_mistakes"
         app:showAsAction="never" />
@@ -35,8 +39,5 @@
     <item android:id="@+id/menu_reveal_cell"
         android:title="@string/main_activity_application_bar_item_reveal_cell"
         app:showAsAction="never" />
-
-
-
 
 </menu>

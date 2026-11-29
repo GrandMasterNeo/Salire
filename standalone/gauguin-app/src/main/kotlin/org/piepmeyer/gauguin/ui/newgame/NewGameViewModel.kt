@@ -97,9 +97,8 @@ class NewGameViewModel(
         }
     }
 
-    suspend fun startNewGame(): Grid? {
-        val request = checkNotNull(gridVariantState().generationRequest())
-        val grid = previewService.consumeGrid(request)
+    suspend fun startNewGame(request: GridGenerationRequest): Grid? {
+        val grid = previewService.consumeGrid(request)?.takeIf { it.variant == request.variant }
 
         gameLifecycle.startNewCalculatedGame(grid, request)
 

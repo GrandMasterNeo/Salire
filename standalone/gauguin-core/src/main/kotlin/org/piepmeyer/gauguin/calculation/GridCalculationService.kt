@@ -26,7 +26,9 @@ enum class GridCalculationState {
     UNAVAILABLE,
 }
 
-enum class GeneratedPuzzleDecision { Accepted, DifficultyMismatch, SingletonCountOutsideProfile, PublicConstraintsUnavailable, ProofUnavailable }
+enum class GeneratedPuzzleDecision {
+    Accepted, ConfigurationMismatch, DifficultyMismatch, SingletonCountOutsideProfile, PublicConstraintsUnavailable, ProofUnavailable,
+}
 
 fun interface GeneratedPuzzleAcceptance {
     suspend fun evaluate(request: GridGenerationRequest, grid: Grid): GeneratedPuzzleDecision
@@ -128,7 +130,8 @@ class GridCalculationService(
                     ensureActive()
                     val candidate = calculate(request)
                     ensureActive()
-                    val decision = acceptance.evaluate(request, candidate)
+                    val decision = if (candidate.variant == request.variant) acceptance.evaluate(request, candidate)
+                    else GeneratedPuzzleDecision.ConfigurationMismatch
                     if (decision == GeneratedPuzzleDecision.Accepted) return@withTimeoutOrNull candidate
                     rejected[decision] = rejected.getOrDefault(decision, 0) + 1
                 }

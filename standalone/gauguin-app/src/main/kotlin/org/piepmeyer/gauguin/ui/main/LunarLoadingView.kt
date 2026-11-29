@@ -20,6 +20,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.piepmeyer.gauguin.ui.lunarDiameter
 import kotlin.math.roundToInt
 
 /** Reconstructed from the archived lunar loading animation and its original frame assets. */
@@ -35,6 +36,14 @@ class LunarLoadingView(
 
     init {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val density = resources.displayMetrics.density
+        fun availableDp(spec: Int) = if (MeasureSpec.getMode(spec) == MeasureSpec.UNSPECIFIED) 300
+        else (MeasureSpec.getSize(spec) / density).toInt()
+        val diameter = (lunarDiameter(availableDp(widthMeasureSpec), availableDp(heightMeasureSpec)) * density).roundToInt()
+        setMeasuredDimension(resolveSize(diameter, widthMeasureSpec), resolveSize(diameter, heightMeasureSpec))
     }
 
     override fun onVisibilityAggregated(isVisible: Boolean) {

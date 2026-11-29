@@ -5,6 +5,7 @@ import android.content.Intent
 import android.view.View
 import android.widget.Button
 import androidx.appcompat.view.ContextThemeWrapper
+import androidx.core.view.updateLayoutParams
 import androidx.drawerlayout.widget.DrawerLayout
 import com.mikepenz.materialdrawer.holder.StringHolder
 import com.mikepenz.materialdrawer.model.DividerDrawerItem
@@ -25,6 +26,7 @@ import org.piepmeyer.gauguin.game.save.SavedGamesService
 import org.piepmeyer.gauguin.ui.LoadGameListActivity
 import org.piepmeyer.gauguin.ui.MainDialogs
 import org.piepmeyer.gauguin.ui.SettingsActivity
+import org.piepmeyer.gauguin.ui.artworkHeight
 import org.piepmeyer.gauguin.ui.statistics.legacy.LegacyStatisticsActivity
 
 class MainNavigationViewService(
@@ -35,6 +37,8 @@ class MainNavigationViewService(
     private val game: Game by inject()
     private val currentGameSaver: CurrentGameSaver by inject()
     private val viewModel: MainViewModel by inject()
+    private lateinit var aboutArtwork: View
+    private lateinit var themeButton: Button
 
     private val newGameItem =
         PrimaryDrawerItem().apply {
@@ -84,6 +88,13 @@ class MainNavigationViewService(
             identifier = 8
             iconRes = R.drawable.outline_help_24
         }
+    private val aboutItem =
+        SecondaryDrawerItem().apply {
+            nameRes = R.string.about_salire_label
+            identifier = 10
+            iconRes = R.drawable.info_20px
+        }
+
     fun initialize() {
         val savedGamesListener =
             SavedGamesListener {
@@ -107,17 +118,15 @@ class MainNavigationViewService(
             DividerDrawerItem(),
             loadGameItem,
             saveGameItem,
+            saveGameWithCommentItem,
         )
-
-        if (mainActivity.resources.getBoolean(R.bool.debuggable)) {
-            binding.mainNavigationView.itemAdapter.add(saveGameWithCommentItem)
-        }
 
         binding.mainNavigationView.itemAdapter.add(
             DividerDrawerItem(),
             statisticsItem,
             settingsItem,
             helpItem,
+            aboutItem,
         )
 
         val header =
@@ -130,16 +139,26 @@ class MainNavigationViewService(
                 null,
             )
 
-        binding.mainNavigationView.stickyHeaderView = header
+        binding.mainNavigationView.headerView = header
         header.setBackgroundResource(0)
-        val artwork = header.findViewById<View>(R.id.navigation_drawer_picture)
+        aboutArtwork = header.findViewById(R.id.navigation_drawer_picture)
+        themeButton = header.findViewById(R.id.navigation_drawer_choose_theme)
+        header.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            val density = header.resources.displayMetrics.density
+            val scaledHeight = artworkHeight(
+                (header.width / density).toInt(),
+                (binding.mainNavigationView.height / density).toInt(),
+                112,
+            )
+            val height = (scaledHeight * density).toInt()
+            if (height > 0 && height != aboutArtwork.layoutParams.height) aboutArtwork.updateLayoutParams { this.height = height }
+        }
         val openAbout = View.OnClickListener {
             binding.mainNavigationView.drawerLayout?.close()
-            MainDialogs(mainActivity).openAboutDialog(artwork)
+            MainDialogs(mainActivity).openAboutDialog(aboutArtwork)
         }
         header.findViewById<View>(R.id.navigation_drawer_app_icon).setOnClickListener(openAbout)
-        header.findViewById<View>(R.id.navigation_drawer_about).setOnClickListener(openAbout)
-        artwork.setOnClickListener(openAbout)
+        aboutArtwork.setOnClickListener(openAbout)
 
         /*
          * Avoid dragging the menu. This would potentially interfere with the user interacting with
@@ -150,11 +169,14 @@ class MainNavigationViewService(
         binding.mainNavigationView.onDrawerItemClickListener = createDrawerClickListener()
 
         binding.mainBottomAppBar.setOnMenuItemClickListener(
-            BottomAppBarItemClickListener(binding.mainBottomAppBar.context, mainActivity.lifecycleScope, mainActivity::requestNextStep),
+            BottomAppBarItemClickListener(
+                binding.mainBottomAppBar.context, mainActivity.lifecycleScope,
+                mainActivity::requestNextStep, mainActivity::checkProgress,
+            ),
         )
         binding.mainBottomAppBar.setNavigationOnClickListener { binding.container.open() }
 
-        binding.mainNavigationView.findViewById<Button>(R.id.navigation_drawer_choose_theme).setOnClickListener {
+        themeButton.setOnClickListener {
             binding.container.setDrawerLockMode(DrawerLayout.LOCK_MODE_UNLOCKED)
             showThemeShowerBalloon()
         }
@@ -166,13 +188,11 @@ class MainNavigationViewService(
     }
 
     private fun showThemeShowerBalloon() {
-        val baseView = binding.mainNavigationView.findViewById<Button>(R.id.navigation_drawer_choose_theme)
-
         ThemeChooserBalloon(mainActivity).showBalloon(
             inflater = mainActivity.layoutInflater,
             parent = binding.mainNavigationView,
             lifecycleOwner = mainActivity,
-            anchorView = baseView,
+            anchorView = themeButton,
         )
     }
 
@@ -224,6 +244,10 @@ class MainNavigationViewService(
 
                 helpItem -> {
                     MainDialogs(mainActivity).openHelpDialog()
+                }
+
+                aboutItem -> {
+                    MainDialogs(mainActivity).openAboutDialog()
                 }
             }
             binding.container.close()

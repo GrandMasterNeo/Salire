@@ -9,8 +9,7 @@ import android.view.KeyEvent
 import android.view.View
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
+import android.content.res.Configuration
 import androidx.fragment.app.commit
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -31,6 +30,8 @@ import org.piepmeyer.gauguin.options.NumeralSystem
 import org.piepmeyer.gauguin.preferences.ApplicationPreferences
 import org.piepmeyer.gauguin.ui.ActivityUtils
 import org.piepmeyer.gauguin.ui.MainDialogs
+import org.piepmeyer.gauguin.ui.difficulty.difficultyLabel
+import org.piepmeyer.gauguin.ui.fitSystemInsets
 import org.piepmeyer.gauguin.ui.newgame.NewGameActivity
 
 private val logger = KotlinLogging.logger {}
@@ -78,20 +79,14 @@ class MainActivity : AppCompatActivity() {
         }
         binding.gridview.setOnKeyListener(GridUIOnKeyListener(this))
 
+        if (resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT) binding.gridview.boardVerticalBias = 0.72f
         binding.gridview.grid = game.grid
-
-        val layoutTagMainActivity = (binding.root.tag as String?) ?: ""
-
-        val tinyModeOfTopFragment = layoutTagMainActivity.contains("tiny-top-fragment")
-
-        val topFragment = GameTopFragment()
-        topFragment.tinyMode = tinyModeOfTopFragment
 
         supportFragmentManager.commit {
             replace(R.id.keypadFrame, KeyPadFragment())
             replace(R.id.fastFinishingModeFrame, FastFinishingModeFragment())
             replace(R.id.gameSolvedFrame, GameSolvedFragment())
-            replace(R.id.gameTopFrame, topFragment)
+            replace(R.id.gameTopFrame, GameTopFragment())
         }
 
         registerForContextMenu(binding.gridview)
@@ -113,7 +108,7 @@ class MainActivity : AppCompatActivity() {
         val preferences = PreferenceManager.getDefaultSharedPreferences(this.applicationContext)
         preferences.registerOnSharedPreferenceChangeListener(preferenceListener)
 
-        MainActivityInsets(binding, layoutTagMainActivity).initializeInsets()
+        binding.root.fitSystemInsets()
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -156,6 +151,18 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                gameLifecycle.deliveredPuzzleId.collect { puzzleId ->
+                    if (puzzleId != null && game.grid.puzzleId == puzzleId) {
+                        Snackbar.make(binding.root, R.string.generation_new_puzzle_opened, Snackbar.LENGTH_SHORT)
+                            .setAnchorView(binding.mainBottomAppBar)
+                            .show()
+                        gameLifecycle.acknowledgeDelivery(puzzleId)
+                    }
+                }
+            }
+        }
 
         resources.configuration.apply {
             logger.debug {
@@ -178,13 +185,24 @@ class MainActivity : AppCompatActivity() {
 
     private fun showGenerationUnavailable() {
         if (generationUnavailableDialog?.isShowing == true) return
+        val previousGame = game.grid.cages.isNotEmpty()
+        val explanation = getString(
+            if (previousGame) R.string.generation_previous_game_retained else R.string.generation_no_game_started,
+        )
+        val request = generationLabel()
         generationUnavailableDialog = MaterialAlertDialogBuilder(this)
             .setTitle(R.string.generation_unavailable_title)
-            .setMessage(R.string.generation_unavailable_message)
+            .setMessage(listOfNotNull(request, explanation).joinToString("\n\n"))
             .setNegativeButton(android.R.string.cancel) { _, _ -> gameLifecycle.cancelNewGame() }
             .setPositiveButton(R.string.generation_retry) { _, _ -> gameLifecycle.retryNewGame() }
             .setOnCancelListener { gameLifecycle.cancelNewGame() }
             .show()
+    }
+
+    private fun generationLabel(): String? {
+        val variant = gameLifecycle.requestedGeneration?.variant ?: return null
+        val difficulty = variant.options.difficultiesSetting.singleOrNull() ?: return null
+        return getString(R.string.puzzle_size_and_difficulty, variant.width, variant.height, getString(difficulty.difficultyLabel()))
     }
 
     override fun onDestroy() {
@@ -201,7 +219,17 @@ class MainActivity : AppCompatActivity() {
 
             val generating = state == GameState.CALCULATING_NEW_GRID
             binding.gridview.visibility = if (generating || state == GameState.NO_GAME) View.INVISIBLE else View.VISIBLE
-            binding.lunarLoadingView.visibility = if (generating) View.VISIBLE else View.INVISIBLE
+            binding.loadingState.visibility = if (generating) View.VISIBLE else View.INVISIBLE
+            binding.loadingLabel.text = generationLabel()?.let { getString(R.string.generating_selected_puzzle, it) }
+                ?: getString(R.string.generating_puzzle)
+            val solved = state == GameState.SOLVED || state == GameState.ALREADY_SOLVED
+            binding.keypadFrame.visibility = when {
+                state == GameState.PLAYING -> View.VISIBLE
+                generating -> View.INVISIBLE
+                else -> View.GONE
+            }
+            binding.fastFinishingModeFrame.visibility = if (state == GameState.PLAYING) View.VISIBLE else View.GONE
+            binding.gameSolvedFrame.visibility = if (solved) View.VISIBLE else View.GONE
 
             when (state) {
                 GameState.NO_GAME, GameState.CALCULATING_NEW_GRID -> Unit
@@ -328,25 +356,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun checkProgress() {
-        if (game.grid.isSolved()) {
-            return
+        if (viewModel.gameStateWithGrid.value.state == GameState.PLAYING) {
+            BalloonHintPopup(binding, resources, game, baseContext, theme, this).show()
         }
-
-        logger.info { "Going to show the hint popup from grid" }
-        logger.info { game.grid.detailedToString() }
-
-        val insets = checkNotNull(ViewCompat.getRootWindowInsets(binding.root))
-
-        val systemInsets =
-            insets.getInsets(
-                WindowInsetsCompat.Type.systemBars()
-                    or WindowInsetsCompat.Type.displayCutout(),
-            )
-
-        BalloonHintPopup(binding, resources, game, baseContext, theme, systemInsets, this).show()
-
-        logger.info { "Showing the hint popup from grid" }
-        logger.info { game.grid.detailedToString() }
     }
 
     fun gameSaved() {

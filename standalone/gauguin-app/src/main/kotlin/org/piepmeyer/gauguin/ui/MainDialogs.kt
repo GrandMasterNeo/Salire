@@ -89,8 +89,12 @@ class MainDialogs(
         }
     }
 
-    fun openAboutDialog(artwork: View) {
+    fun openAboutDialog(artwork: View? = null) {
         val intent = Intent(mainActivity, AboutActivity::class.java)
+        if (artwork == null || !artwork.isAttachedToWindow) {
+            mainActivity.startActivity(intent)
+            return
+        }
         val options =
             ActivityOptions.makeSceneTransitionAnimation(
                 mainActivity,

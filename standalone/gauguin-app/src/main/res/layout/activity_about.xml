@@ -10,8 +10,8 @@
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:clipToPadding="false"
-        android:paddingHorizontal="24dp"
-        android:paddingTop="24dp"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="12dp"
         android:paddingBottom="12dp"
         app:layout_constraintBottom_toTopOf="@id/about_close"
         app:layout_constraintEnd_toEndOf="parent"
@@ -25,8 +25,7 @@
             <ImageView
                 android:id="@+id/about_picture"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:adjustViewBounds="true"
+                android:layout_height="108dp"
                 android:importantForAccessibility="no"
                 android:scaleType="fitCenter"
                 android:transitionName="app_picture_navigation_and_about_dialog"
@@ -63,10 +62,10 @@
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/about_title"
-                style="@style/TextAppearance.Material3.HeadlineLarge"
+                style="@style/TextAppearance.Material3.TitleLarge"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="8dp"
                 android:accessibilityHeading="true"
                 android:text="@string/app_name"
                 android:textAlignment="center"
@@ -90,7 +89,7 @@
                 style="@style/TextAppearance.Material3.BodyLarge"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="12dp"
                 android:text="@string/about_salire_description"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
@@ -115,7 +114,8 @@
                 android:minHeight="48dp"
                 android:text="@string/setting_licenses_title"
                 app:layout_constraintStart_toStartOf="@id/about_description"
-                app:layout_constraintTop_toBottomOf="@id/about_version" />
+                app:layout_constraintTop_toBottomOf="@id/about_version"
+                app:layout_constraintBottom_toBottomOf="parent" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
     </ScrollView>
@@ -124,6 +124,7 @@
         android:id="@+id/about_close"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:minHeight="48dp"
         android:layout_marginEnd="24dp"
         android:layout_marginBottom="12dp"
         android:text="@string/about_button_close"

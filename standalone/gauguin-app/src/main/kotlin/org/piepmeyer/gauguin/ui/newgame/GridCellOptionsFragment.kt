@@ -88,6 +88,14 @@ class GridCellOptionsFragment :
             showOperationsChanged(isChecked)
         }
         binding.showOperationsSwitch.isChecked = applicationPreferences.showOperators()
+        if (resources.getBoolean(R.bool.debuggable)) {
+            binding.newGameNewAlgorithmSwitch.visibility = View.VISIBLE
+            binding.newGameNewAlgorithmSwitch.isChecked = applicationPreferences.mergingCageAlgorithm
+            binding.newGameNewAlgorithmSwitch.setOnCheckedChangeListener { _, isChecked ->
+                applicationPreferences.mergingCageAlgorithm = isChecked
+                viewModel.clearGrids()
+            }
+        }
 
         lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {

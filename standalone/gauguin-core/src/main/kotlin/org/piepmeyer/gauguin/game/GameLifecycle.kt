@@ -5,6 +5,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.InjectedParam
@@ -33,11 +35,19 @@ class GameLifecycle(
     private var playTimeListeners = mutableListOf<PlayTimeListener>()
     private var playTimer: Job? = null
     private var pendingLoad: Job? = null
+    @Volatile
     private var pendingGeneration: GridGenerationRequest? = null
     @Volatile
     private var activeNamedSave: String? = null
+    private val mutableDeliveredPuzzleId = MutableStateFlow<String?>(null)
 
     val gridState get() = game.gridState
+    val requestedGeneration get() = pendingGeneration
+    val deliveredPuzzleId = mutableDeliveredPuzzleId.asStateFlow()
+
+    fun acknowledgeDelivery(id: String) {
+        mutableDeliveredPuzzleId.compareAndSet(id, null)
+    }
 
     init {
         game.addGameVipSolvedHandler {
@@ -149,6 +159,7 @@ class GameLifecycle(
     }
 
     private fun startFromRequest(request: GridGenerationRequest) {
+        mutableDeliveredPuzzleId.value = null
         pendingGeneration = request
         val cached = calculationService.consumeNextGrid(request)
         if (cached != null) {
@@ -161,11 +172,13 @@ class GameLifecycle(
     private fun activateGeneratedGame(grid: Grid, request: GridGenerationRequest) {
         endCurrentGame()
         startNewGame(grid)
+        mutableDeliveredPuzzleId.value = grid.puzzleId
         calculationService.calculateNextGrid(request, scope)
     }
 
     fun cancelNewGame() {
         pendingGeneration = null
+        mutableDeliveredPuzzleId.value = null
         calculationService.stopCalculations()
     }
 
@@ -206,7 +219,7 @@ class GameLifecycle(
         request: GridGenerationRequest,
     ) {
         cancelPendingLoad()
-        if (mayBeCalculatedGrid != null) {
+        if (mayBeCalculatedGrid?.variant == request.variant) {
             activateGeneratedGame(mayBeCalculatedGrid, request)
         } else {
             startFromRequest(request)

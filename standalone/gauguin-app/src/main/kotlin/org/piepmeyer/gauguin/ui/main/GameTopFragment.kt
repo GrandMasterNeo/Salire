@@ -33,7 +33,6 @@ class GameTopFragment :
     private val difficultyService: GameDifficultyRatingService by inject()
 
     private lateinit var binding: FragmentMainGameTopBinding
-    var tinyMode = false
 
     private val showtimer = applicationPreferences.showTimer()
 
@@ -57,7 +56,8 @@ class GameTopFragment :
                 )
             }
 
-        if (tinyMode) {
+        val config = resources.configuration
+        if (config.screenWidthDp < 360 || config.fontScale >= 1.5f) {
             binding.appname.visibility = View.GONE
         }
 
@@ -108,14 +108,15 @@ class GameTopFragment :
     private fun updateDifficulty() {
         val tier = difficultyService.difficultyOfGrid(game.grid)
         val difficulty = binding.difficulty
+        val name = tier?.let { getString(it.difficultyLabel()) } ?: getString(R.string.difficulty_unrated)
+        val label = getString(R.string.puzzle_size_and_difficulty, game.grid.variant.width, game.grid.variant.height, name)
         if (tier == null) {
-            difficulty.text = getString(R.string.difficulty_unrated)
+            difficulty.text = label
             difficulty.contentDescription = null
         } else {
             val count = tier.ordinal + 1
-            val name = getString(tier.difficultyLabel())
-            difficulty.text = getString(R.string.game_setting_difficulty_with_stars, name, "★".repeat(count))
-            difficulty.contentDescription = resources.getQuantityString(R.plurals.game_setting_difficulty_stars, count, name, count)
+            difficulty.text = getString(R.string.game_setting_difficulty_with_stars, label, "★".repeat(count))
+            difficulty.contentDescription = resources.getQuantityString(R.plurals.game_setting_difficulty_stars, count, label, count)
         }
         binding.playtime.text = Utils.displayableGameDuration(game.grid.playTime)
     }

@@ -4,8 +4,7 @@ import android.content.Context
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updateLayoutParams
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import org.koin.android.ext.android.inject
 import org.piepmeyer.gauguin.R
@@ -27,22 +26,14 @@ class AboutActivity : AppCompatActivity() {
 
         activityUtils.configureFullscreen(this)
 
-        ViewCompat.setOnApplyWindowInsetsListener(
-            binding.root,
-        ) { v, insets ->
-            val innerPadding =
-                insets.getInsets(
-                    WindowInsetsCompat.Type.systemBars()
-                        or WindowInsetsCompat.Type.displayCutout(),
-                )
-            v.setPadding(
-                innerPadding.left,
-                innerPadding.top,
-                innerPadding.right,
-                innerPadding.bottom,
-            )
-
-            WindowInsetsCompat.CONSUMED
+        binding.root.fitSystemInsets()
+        binding.root.addOnLayoutChangeListener { view, _, _, _, _, _, _, _, _ ->
+            val density = resources.displayMetrics.density
+            val frameHeight = artworkHeight((view.width / density).toInt(), (view.height / density).toInt(), 136)
+            val height = (frameHeight * density).toInt()
+            if (height > 0 && height != binding.aboutPicture.layoutParams.height) {
+                binding.aboutPicture.updateLayoutParams { this.height = height }
+            }
         }
 
         binding.aboutVersion.text = getString(R.string.about_salire_version, getString(R.string.versionName))

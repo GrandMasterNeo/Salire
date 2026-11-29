@@ -60,15 +60,6 @@ class GridShapeOptionsFragment :
             }
         }
 
-        if (resources.getBoolean(R.bool.debuggable)) {
-            binding.newGameNewAlgorithmSwitch.visibility = View.VISIBLE
-            binding.newGameNewAlgorithmSwitch.isChecked = applicationPreferences.mergingCageAlgorithm
-            binding.newGameNewAlgorithmSwitch.setOnCheckedChangeListener { _, isChecked ->
-                applicationPreferences.mergingCageAlgorithm = isChecked
-                viewModel.clearGrids()
-            }
-        }
-
         binding.widthslider.value = applicationPreferences.gridWidth.coerceIn(3, 11).toFloat()
         binding.heigthslider.value = if (squareOnlyMode) binding.widthslider.value
             else applicationPreferences.gridHeigth.coerceIn(3, 11).toFloat()
