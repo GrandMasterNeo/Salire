@@ -4,6 +4,7 @@ import org.piepmeyer.gauguin.grid.GridCageAction.ACTION_NONE
 import org.piepmeyer.gauguin.math.PublicPuzzle
 import org.piepmeyer.gauguin.math.assignments
 import java.security.MessageDigest
+import java.util.BitSet
 import java.util.Collections
 
 private const val PROOF_VERSION = 1
@@ -11,6 +12,29 @@ private const val MAX_PAIR_PRODUCT = 10_000L
 
 /** Reconstructs every premise from the public puzzle and the already verified prefix. */
 class PositiveProofVerifier {
+    /** Recheck exactly one implication under the same explicit player assumptions. */
+    suspend fun verifyPlayerStep(
+        puzzle: PublicPuzzle,
+        entries: List<Int?>,
+        witness: DeductionWitness,
+        limits: DeductionLimits = DeductionLimits(),
+        canceled: () -> Boolean = { false },
+    ): ProofReplayResult {
+        val budget = ProofBudget.start(limits, canceled)
+        return try {
+            budget.check()
+            val state = ProofSession.forPlayer(puzzle, budget, entries)
+            state.checkConsistency()
+            if (!state.replay(witness)) {
+                return ProofReplayResult(DeductionStatus.InvalidProof, 0, "Player-step witness differs from its derived consequence")
+            }
+            state.checkConsistency()
+            ProofReplayResult(DeductionStatus.VerifiedPrefix, 1)
+        } catch (interrupted: DeductionInterrupted) {
+            ProofReplayResult(interrupted.status, 0, interrupted.message)
+        }
+    }
+
     suspend fun replay(
         puzzle: PublicPuzzle,
         proof: DeductionProof,
@@ -21,7 +45,7 @@ class PositiveProofVerifier {
         val budget = ProofBudget.start(limits, canceled)
         return try {
             budget.check()
-            if (proof.version != PROOF_VERSION || proof.puzzleSha256 != puzzle.fingerprint()) {
+            if (proof.version != PROOF_VERSION || proof.puzzleSha256 != puzzle.proofIdentity()) {
                 return ProofReplayResult(DeductionStatus.InvalidProof, 0, "Proof version or puzzle digest differs")
             }
             val state = ProofSession(puzzle, budget)
@@ -41,10 +65,23 @@ class PositiveProofVerifier {
 }
 
 /** Private request state with a public premise interface for strategy proposers. */
-class ProofSession(
+class ProofSession private constructor(
     val puzzle: PublicPuzzle,
     private val budget: ProofBudget,
+    entries: List<Int?>,
 ) {
+    constructor(puzzle: PublicPuzzle, budget: ProofBudget) : this(puzzle, budget, emptyList())
+
+    companion object {
+        /** Conditional analysis only. Global proof replay always starts without entries. */
+        fun forPlayer(puzzle: PublicPuzzle, budget: ProofBudget, entries: List<Int?>): ProofSession {
+            if (entries.size != puzzle.size || entries.any { it != null && it !in puzzle.digits }) {
+                throw DeductionInterrupted(DeductionStatus.Contradictory, "Player entries do not fit the public domain")
+            }
+            return ProofSession(puzzle, budget, entries)
+        }
+    }
+
     private data class TupleView(val domains: List<Set<Int>>, val rows: List<IntArray>) {
         val evidence by lazy(LazyThreadSafetyMode.NONE) {
             val canonical = rows.joinToString(";") { it.joinToString(",") }
@@ -73,11 +110,23 @@ class ProofSession(
     private val initialTuples: List<List<IntArray>>
     private val initialPositionalAssignments: Int
     private val initialUnorderedAssignments: Int
-    private val fingerprint = puzzle.fingerprint()
+    private val initialProjectedCandidates: Int
+    private val fingerprint = puzzle.proofIdentity()
 
     init {
-        if (puzzle.digits != (1..maxOf(puzzle.width, puzzle.height)).toList() || puzzle.digits.size > 11) {
-            throw DeductionInterrupted(DeductionStatus.Inconclusive, "Outside the positive decimal proof profile")
+        val n = maxOf(puzzle.width, puzzle.height)
+        val expected = when (budget.limits.profile) {
+            DeductionProfile.PositiveDecimal -> 1..n
+            DeductionProfile.LegacyZeroOrigin -> 0 until n
+        }
+        if (n > 11 || puzzle.digits != expected.toList()) {
+            throw DeductionInterrupted(DeductionStatus.Inconclusive, "Puzzle digits are outside the selected proof profile")
+        }
+        entries.forEachIndexed { cell, entry ->
+            if (entry != null) {
+                domains[cell] = setOf(entry)
+                placements[cell] = entry
+            }
         }
         var tuples = 0
         initialTuples = puzzle.cages.map { cage ->
@@ -91,6 +140,14 @@ class ProofSession(
             rows
         }
         initialPositionalAssignments = tuples
+        initialProjectedCandidates = initialTuples.withIndex().sumOf { (index, rows) ->
+            val byPosition = Array(puzzle.cages[index].cells.size) { mutableSetOf<Int>() }
+            for (row in rows) {
+                budget.check()
+                row.forEachIndexed { i, digit -> byPosition[i] += digit }
+            }
+            byPosition.sumOf { it.size }
+        }
         initialUnorderedAssignments = initialTuples.sumOf { rows ->
             rows.map { budget.check(); it.sorted() }.toSet().size
         }
@@ -115,6 +172,18 @@ class ProofSession(
             }
             reductions.merge(witness.strategyId, eliminated, Int::plus)
         }
+        val downstream = Array(witnesses.size) { BitSet(puzzle.size) }
+        var maximumLeverage = 0
+        var crossRuleEdges = 0
+        for (index in witnesses.indices.reversed()) {
+            val step = witnesses[index]
+            maximumLeverage = maxOf(maximumLeverage, downstream[index].cardinality())
+            step.placement?.let { if (it.cell !in givens) downstream[index].set(it.cell) }
+            for (dependency in step.dependencies) {
+                downstream[dependency].or(downstream[index])
+                if (witnesses[dependency].strategyId != step.strategyId) crossRuleEdges++
+            }
+        }
         return DeductionMetrics(
             puzzle.size * digits.size,
             domains.sumOf { it.size },
@@ -127,6 +196,9 @@ class ProofSession(
             reductions,
             budget.checkpoints,
             budget.elapsedMillis,
+            initialProjectedCandidates,
+            maximumLeverage,
+            crossRuleEdges,
         )
     }
 
@@ -152,8 +224,11 @@ class ProofSession(
         }
     }
 
-    fun advance(premise: DeductionPremise): Boolean {
+    fun advance(premise: DeductionPremise): Boolean = advance(premise) { true }
+
+    fun advance(premise: DeductionPremise, accept: (DeductionWitness) -> Boolean): Boolean {
         val witness = derive(premise) ?: return false
+        if (!accept(witness)) return false
         commit(witness)
         return true
     }
@@ -209,7 +284,16 @@ class ProofSession(
             is DeductionPremise.LineForcesCageDigit -> lineForcesCageDigit(premise)
             is DeductionPremise.CrossCageSupport -> crossCageSupport(premise)
             is DeductionPremise.Fish -> fish(premise)
+            is DeductionPremise.AllDifferent, is DeductionPremise.CageJoin, is DeductionPremise.LineTotal,
+            is DeductionPremise.Wing, is DeductionPremise.CageComplement, is DeductionPremise.CellCagePair -> {
+                val effect = expanded.derive(premise) ?: return null
+                witness(effect.premise, effect.scope, effect.cages, effect.allowed)
+            }
         }
+    }
+
+    private val expanded by lazy(LazyThreadSafetyMode.NONE) {
+        ExpandedProofRules(puzzle, budget, ::cellsIn, ::domain, { tuples(it).rows })
     }
 
     private fun nakedSubset(premise: DeductionPremise.NakedSubset): DeductionWitness? {
@@ -356,7 +440,7 @@ class ProofSession(
     private fun contradiction(reason: String): Nothing = throw DeductionInterrupted(DeductionStatus.Contradictory, reason)
 }
 
-private fun PublicPuzzle.fingerprint(): String = buildString {
+fun PublicPuzzle.proofIdentity(): String = buildString {
     append(width).append('x').append(height).append(':').append(digits.joinToString(","))
     for (cage in cages) {
         append(';').append(cage.cells.joinToString(",")).append(':').append(cage.target)

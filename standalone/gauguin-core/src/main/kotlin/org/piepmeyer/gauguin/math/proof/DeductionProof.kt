@@ -72,7 +72,52 @@ sealed interface DeductionPremise {
     data class Fish(val axis: LineAxis, val baseLines: List<Int>, val digit: Int) : DeductionPremise {
         override val rule get() = "PositionalFish${baseLines.size}"
     }
+
+    @Serializable
+    @SerialName("all-different")
+    data class AllDifferent(val line: ProofLine) : DeductionPremise {
+        override val rule get() = "AllDifferentMatching"
+    }
+
+    @Serializable
+    @SerialName("cage-join")
+    data class CageJoin(val cages: List<Int>) : DeductionPremise {
+        override val rule get() = "MultiCageConstraintPropagation"
+    }
+
+    @Serializable
+    @SerialName("line-total")
+    data class LineTotal(
+        val lines: List<ProofLine>,
+        val cage: Int,
+        val relation: TotalRelation,
+        val countedDigits: Set<Int> = emptySet(),
+    ) : DeductionPremise {
+        override val rule get() = "LineTotalSupport"
+    }
+
+    @Serializable
+    @SerialName("wing")
+    data class Wing(val pivot: Int, val wings: List<Int>) : DeductionPremise {
+        override val rule get() = "YWing"
+    }
+
+    @Serializable
+    @SerialName("cage-complement")
+    data class CageComplement(val cage: Int, val cells: List<Int>) : DeductionPremise {
+        override val rule get() = "CageComplementaryPair"
+    }
+
+    @Serializable
+    @SerialName("cell-cage-pair")
+    data class CellCagePair(val line: ProofLine, val cell: Int, val cage: Int) : DeductionPremise {
+        override val rule get() = "CageAssistedHiddenPair"
+    }
+
 }
+
+@Serializable
+enum class TotalRelation { Exact, Parity, Interval }
 
 /** Complete feasible local tuple relation reconstructed from public rules and the premise domains. */
 @Serializable
@@ -115,6 +160,9 @@ data class DeductionMetrics(
     val eliminationsByRule: Map<String, Int>,
     val workCheckpoints: Long,
     val elapsedMillis: Long,
+    val initialProjectedCandidates: Int,
+    val maximumDownstreamPlacements: Int,
+    val crossRuleDependencies: Int,
 ) {
     val eliminatedCandidates get() = initialCandidates - finalCandidates
     val candidateReductionsPerStep get() = eliminatedCandidates.toDouble() / stepsByRule.values.sum().coerceAtLeast(1)

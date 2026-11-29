@@ -3,11 +3,14 @@ package org.piepmeyer.gauguin.math.proof
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.isActive
 
+enum class DeductionProfile { PositiveDecimal, LegacyZeroOrigin }
+
 data class DeductionLimits(
     val timeoutMillis: Long = 8_000,
     val maxWork: Long = 6_000_000,
     val maxAssignments: Int = 40_000,
     val maxSteps: Int = 4_000,
+    val profile: DeductionProfile = DeductionProfile.PositiveDecimal,
 ) {
     init {
         require(timeoutMillis in 0..300_000 && maxWork >= 0 && maxAssignments > 0 && maxSteps >= 0)
