@@ -31,4 +31,4 @@ Salīre modifies Gauguin. The recovered editable ancestor is [architecture-audit
 
 The original [GNU GPL v3 text](../../standalone/LICENSE), [Gauguin acknowledgments and artwork notices](../../standalone/README.md), [Inter font license](../../standalone/legal/OFL.txt) and [Salīre attribution](../../NOTICE.md) apply as documented. Dependency and asset inventory for release remains open.
 
-The subsequent [UI and assistance checkpoint](UI-AND-ASSISTANCE-CHECKPOINT.md) records the current implementation and the owner’s physical-device checks. The table above describes the earlier source consolidation.
+The [UI and assistance checkpoint](UI-AND-ASSISTANCE-CHECKPOINT.md) records the interface implementation and pending physical-device checks. The [geometry independence checkpoint](GEOMETRY-INDEPENDENCE-CHECKPOINT.md) records later generator changes and controlled verification. The table above describes the earlier source consolidation.
