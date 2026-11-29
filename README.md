@@ -46,6 +46,12 @@ The predecessor commit history records:
 
 Project-reported changes pending source verification: Salīre branding and icon, Extreme-to-Very-Hard naming, arithmetic overflow repairs and replacement of the Ferris wheel loading animation. Missing cage geometries remain an audit item.
 
+## Current development status — November 29, 2026
+
+**Known Android defect:** owner reports that 6×6 through 11×11 puzzles fail to load. Root cause and correction are pending verification. Smaller-grid behavior does not establish larger-grid success.
+
+The [current development requirements](DEVELOPMENT-REQUIREMENTS.md) consolidate the corrective checkpoint, bounded adaptive UI, approved branding, offline About and ethical principles, progressive assistance, lunar timing, verification and recovery policy. Development specifications are not claims of implementation. This public repository is the intended primary development home; migration of the verified application source is pending.
+
 ## Development goals
 
 3×3–11×11 puzzles, exactly one solution, human deduction without guessing, correct arithmetic and connected cages, calibrated difficulty, reproducible seeds and preserved pencil marks. These are requirements, not certified results.
