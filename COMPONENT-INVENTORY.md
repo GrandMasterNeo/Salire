@@ -20,6 +20,8 @@ The runnable reference for this inventory is the `standalone/` source at `659131
 
 ## Modular cycler research
 
+> The owner supplied the governing A–K progression on November 30, 2026. See the [reconciled research specification](docs/research/modular-cycler/README.md). The draft below is retained as the historical mapping reviewed at 61de0f5.
+
 **Preserved sources:** archived `Salire-Gemini-Specifications.zip` and checked-in [orchestration contract](standalone/docs/Salire-Cycler-Spec/ORCHESTRATOR.md), twelve [policy modules](standalone/docs/Salire-Cycler-Spec/constraints/), a Python policy compiler, compiled JSON and its tests. Both original APKs contain `PositiveIntegerCycler` and related class listings. No evidence ties those classes to the runtime path or to a current complete A–K spec. The tested compiler does not establish a running Kotlin cycler.
 
 The latest owner instruction identifies an **A–K architecture**, **two hierarchical feedback loops**, **discrepancy-directed refinement**, and **counterexample-directed arithmetic correction** as the research objective. The letter-to-stage mapping below is a review draft derived from the preserved orchestrator. No recovered source assigned these letters or fully specified the new loops.
