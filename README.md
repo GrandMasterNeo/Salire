@@ -25,6 +25,10 @@ Salīre incorporates an optional, progressive assistance system designed to faci
 
 ---
 
+## Declaration of intent and transparency
+
+Read [Salīre’s Declaration of Intent and Transparency](DECLARATION-OF-INTENT.md) for the project's philosophical foundation, temporary confidentiality policy, and commitment to disclosure upon completion and verification.
+
 ## Ethical commitment
 
 Read [Salīre’s Ethical Principles](ETHICAL-PRINCIPLES.md) for our approved condensed statement of ethical design and mathematical integrity. The original [Ethical Charter — Draft 1](ETHICAL-CHARTER.md) remains available as a foundational document.
