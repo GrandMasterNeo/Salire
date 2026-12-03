@@ -25,14 +25,6 @@ Salīre incorporates an optional, progressive assistance system designed to faci
 
 ---
 
-## Declaration of intent and transparency
-
-Read [Salīre’s Declaration of Intent and Transparency](DECLARATION-OF-INTENT.md) for the project's philosophical foundation, temporary confidentiality policy, and commitment to disclosure upon completion and verification.
-
-## Ethical commitment
-
-Read [Salīre’s Ethical Principles](ETHICAL-PRINCIPLES.md) for our approved condensed statement of ethical design and mathematical integrity. The original [Ethical Charter — Draft 1](ETHICAL-CHARTER.md) remains available as a foundational document.
-
 ## Project background
 
 Salīre is derived from the open-source Gauguin game. Original authors and contributors retain credit and rights to their inherited work. This is an independent repository, not necessarily a GitHub-linked fork.
@@ -61,3 +53,13 @@ The [current development requirements](DEVELOPMENT-REQUIREMENTS.md) consolidate 
 3×3–11×11 puzzles, exactly one solution, human deduction without guessing, correct arithmetic and connected cages, calibrated difficulty, reproducible seeds and preserved pencil marks. These are requirements, not certified results.
 
 Release compliance, dependency inventory, privacy checks and device regression verification remain open. See [release compliance](RELEASE-COMPLIANCE.md) and [attribution](NOTICE.md).
+
+---
+
+## Ethical commitment
+
+Read [Salīre’s Ethical Principles](ETHICAL-PRINCIPLES.md) for our approved condensed statement of ethical design and mathematical integrity. The original [Ethical Charter — Draft 1](ETHICAL-CHARTER.md) remains available as a foundational document.
+
+## Declaration of intent and transparency
+
+Read [Salīre’s Declaration of Intent and Transparency](DECLARATION-OF-INTENT.md) for the project's philosophical foundation, temporary confidentiality policy, and commitment to disclosure upon completion and verification.
