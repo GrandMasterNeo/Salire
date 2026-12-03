@@ -63,3 +63,7 @@ Read [Salīre’s Ethical Principles](ETHICAL-PRINCIPLES.md) for our approved co
 ## Declaration of intent and transparency
 
 Read [Salīre’s Declaration of Intent and Transparency](DECLARATION-OF-INTENT.md) for the project's philosophical foundation, temporary confidentiality policy, and commitment to disclosure upon completion and verification.
+
+**Temporary Confidentiality, Not Permanent Secrecy**
+
+The protection of ongoing research is a temporary measure intended to preserve intellectual integrity, originality, and proper attribution until completion and verification.
