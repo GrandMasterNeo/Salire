@@ -41,7 +41,7 @@ Salīre will establish its own graphical identity while preserving effective gam
 
 ## Development History
 
-The development of Salīre has evolved from the examination of established arithmetic-based puzzle mechanics toward the exploration and development of an original, interdisciplinary mathematical generation framework.
+Salīre's development progresses through the continual examination, refinement, and incorporation of established mathematical and computational methodologies.
 
 Throughout this progression, previously established methodologies have been evaluated, questioned, refined, or replaced where mathematical evidence and independent reasoning have justified an alternative approach.
 
@@ -49,7 +49,7 @@ The current developmental phase prioritizes algorithmic understandability, mathe
 
 Development is guided by an iterative process of exploration, experimentation, independent verification, and refinement. Established knowledge serves as a foundation for further discovery rather than a limitation upon intellectual advancement.
 
-Historical development records are preserved to maintain transparency, safeguard intellectual integrity against intellectual vulnerability, and ensure proper attribution. The methodologies and discoveries arising from ongoing research will be disclosed upon completion and verification, with appropriate recognition of those whose epistemological contributions have underpinned their knowledge and those who have contributed to their verification, consistent with Salīre's Declaration of Intent and Transparency in Pursuit of Ethical Soundness and Integrity, and the Preservation of Intellectual Autonomy.
+Historical development records are preserved to maintain transparency, safeguard intellectual integrity against intellectual vulnerability, and ensure proper attribution. The methodologies and discoveries arising from ongoing research will be disclosed upon completion and verification, with appropriate recognition of those whose epistemological contributions have underpinned their knowledge and those who have contributed to their verification, consistent with Salīre's Declaration of Intent and Transparency.
 
 <details>
 <summary>Historical development records</summary>
@@ -81,7 +81,7 @@ Our [Ethical Principles](ETHICAL-PRINCIPLES.md) and [Ethical Charter](ETHICAL-CH
 
 ## Declaration of Intent and Transparency
 
-Read [Salīre’s Declaration of Intent and Transparency in Pursuit of Ethical Soundness and Integrity, and the Preservation of Intellectual Autonomy](DECLARATION-OF-INTENT.md) for the project's philosophical foundation, temporary confidentiality policy, and commitment to disclosure upon completion and verification.
+Our [Declaration of Intent and Transparency](DECLARATION-OF-INTENT.md) establishes the principles governing research confidentiality, intellectual attribution, and eventual disclosure.
 
 **Temporary Confidentiality, Not Permanent Secrecy**
 
