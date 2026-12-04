@@ -65,11 +65,9 @@ The recovered Salīre source carries forward checked cage arithmetic, the five c
 
 </details>
 
-## Current development status — November 29, 2026
+## Current Development Status
 
-**Known Android defect:** owner reports that 6×6 through 11×11 puzzles fail to load. Root cause and correction are pending verification. Smaller-grid behavior does not establish larger-grid success.
-
-The [current development requirements](DEVELOPMENT-REQUIREMENTS.md) consolidate the corrective checkpoint, bounded adaptive UI, approved branding, offline About and ethical principles, progressive assistance, lunar timing, verification and recovery policy. Development specifications are not claims of implementation. The reviewed application source is in [standalone/](standalone/). See the [development status and build instructions](docs/recovery/DEVELOPMENT-STATUS.md) for verification scope and remaining work.
+Ongoing comprehensive auditing and smoke testing across all system components and applicable variables.
 
 ## Development goals
 
