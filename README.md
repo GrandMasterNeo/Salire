@@ -69,11 +69,9 @@ The recovered Salīre source carries forward checked cage arithmetic, the five c
 
 Ongoing comprehensive auditing and smoke testing across all system components and applicable variables.
 
-## Development goals
+## Development Objectives
 
-3×3–11×11 puzzles, exactly one solution, human deduction without guessing, correct arithmetic and connected cages, calibrated difficulty, reproducible seeds and preserved pencil marks. These are requirements, not certified results.
-
-Release compliance, dependency inventory, privacy checks and device regression verification remain open. See [release compliance](RELEASE-COMPLIANCE.md) and [attribution](NOTICE.md).
+To advance mathematical understanding through the integration of interdisciplinary knowledge, computational reasoning, and independent discovery, cultivating adaptable methodologies whose applicability may transcend their original domain.
 
 ---
 
