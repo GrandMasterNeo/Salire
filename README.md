@@ -5,7 +5,7 @@
 # Salīre — The Art of Self Mastery Through Logic
 
 <p align="center">
-  <img src="assets/salire-promotional.webp" width="760" alt="A figure leaps between mountain cliffs beneath a sky filled with mathematical patterns">
+  <img src="assets/salire-promotional-3x2.svg" width="760" alt="A figure leaps between mountain cliffs beneath a sky filled with mathematical patterns">
 </p>
 
 
