@@ -86,3 +86,59 @@ Our [Declaration of Intent and Transparency](DECLARATION-OF-INTENT.md) establish
 **Temporary Confidentiality, Not Permanent Secrecy**
 
 The protection of ongoing research is a temporary measure intended to preserve intellectual integrity, originality, and proper attribution until completion and verification.
+
+---
+
+## References
+
+### Mathematics and Computational Logic
+
+- A. D. Keedwell and József Dénes — [*Latin Squares and Their Applications*](https://www.sciencedirect.com/book/monograph/9780444635556/latin-squares-and-their-applications).
+- William Brady — [*KenKen for Teachers*](https://bpb-us-w2.wpmucdn.com/sites.wustl.edu/dist/b/4012/files/2023/02/2010-01-31-brady-kenken.pdf).
+- Dan Katz — [*Minimally Clued Latin Square Puzzles*](https://www.math.brown.edu/dkatz/katz-sums-2022.pdf) (2022).
+- Peter Norvig — [*Solving Every Sudoku Puzzle*](https://www.norvig.com/sudoku.html).
+- David Levy — [*KenKen Tips*](https://www3.kenkenpuzzle.com/howto_tips).
+- HoDoKu — Sudoku solving techniques catalogue.
+- Rina Dechter — *Constraint Processing*.
+- Jean-Charles Régin — *A Filtering Algorithm for Constraints of Difference in CSPs* (1994).
+- Donald E. Knuth — *The Art of Computer Programming*.
+- Donald E. Knuth — *Dancing Links*.
+- Jeff Erickson — [*Algorithms*](https://jeffe.cs.illinois.edu/teaching/algorithms/).
+- Thomas H. Cormen, Charles E. Leiserson, Ronald L. Rivest and Clifford Stein — *Introduction to Algorithms*.
+- Mark T. Jacobson and Peter Matthews — *Generating Uniformly Distributed Random Latin Squares*.
+- Robert Sedgewick and Kevin Wayne — *Algorithms*.
+
+### Systems Theory and Engineering
+
+- Derek K. Hitchins — *Advanced Systems Thinking, Engineering, and Management* (2003).
+- Herbert A. Simon — *The Sciences of the Artificial* (1996 edition).
+- Nancy G. Leveson — *Engineering a Safer World* (2012).
+- Donella H. Meadows — *Thinking in Systems: A Primer* (2008).
+
+### Psychology, Learning, and Intellectual Autonomy
+
+- Albert Bandura — *Self-Efficacy: The Exercise of Control*.
+- Richard M. Ryan and Edward L. Deci — *Self-Determination Theory: Basic Psychological Needs in Motivation, Development, and Wellness*.
+- Martin E. P. Seligman — *Helplessness: On Depression, Development, and Death*.
+- John Sweller, Paul Ayres and Slava Kalyuga — *Cognitive Load Theory*.
+- Mihaly Csikszentmihalyi — *Flow: The Psychology of Optimal Experience*.
+- Benjamin S. Bloom — *Learning for Mastery*.
+- John Hattie and Helen Timperley — [*The Power of Feedback*](https://doi.org/10.3102/003465430298487) (2007).
+- Valerie J. Shute — [*Focus on Formative Feedback*](https://doi.org/10.3102/0034654307313795) (2008).
+
+### Supplementary Psychological and Game Design Research
+
+- Jamie Madigan — *Getting Gamers: The Psychology of Video Games and Their Impact on the People Who Play Them*.
+- [Competence-Impeding Electronic Games and Players' Aggressive Feelings, Thoughts, and Behaviors](https://pubmed.ncbi.nlm.nih.gov/24377357/).
+- [Learned Helplessness at Fifty: Insights from Neuroscience](https://pubmed.ncbi.nlm.nih.gov/27337390/).
+- [Self-Efficacy: Toward a Unifying Theory of Behavioral Change](https://pubmed.ncbi.nlm.nih.gov/847061/).
+- [Self-Determination Theory and the Facilitation of Intrinsic Motivation, Social Development, and Well-Being](https://pubmed.ncbi.nlm.nih.gov/11392867/).
+- [The Support of Autonomy and the Control of Behavior](https://pubmed.ncbi.nlm.nih.gov/3320334/).
+- [Having to Versus Wanting to Play: Background and Consequences of Harmonious Versus Obsessive Engagement in Video Games](https://pubmed.ncbi.nlm.nih.gov/19772442/).
+- [A Meta-Analytic Review of Experiments Examining the Effects of Extrinsic Rewards on Intrinsic Motivation](https://pubmed.ncbi.nlm.nih.gov/10589297/).
+- José Pablo Zagal, Staffan Björk and Chris Lewis — [*Dark Patterns in the Design of Games*](https://research.chalmers.se/en/publication/177148) (2013).
+- [An Overview of Structural Characteristics in Problematic Video Game Playing](https://pubmed.ncbi.nlm.nih.gov/28845381/).
+- [The Structural Characteristics of Video Games: A Psycho-Structural Analysis](https://pubmed.ncbi.nlm.nih.gov/15006163/).
+- [Maladaptive Player-Game Relationships in Problematic Gaming and Gaming Disorder: A Systematic Review](https://pubmed.ncbi.nlm.nih.gov/31707185/).
+- [Investigating Gaming Structural Features Associated with Gaming Disorder and Proposing a Revised Taxonomical Model: A Scoping Review](https://pubmed.ncbi.nlm.nih.gov/37256740/).
+- [Predatory Monetization Schemes in Video Games (e.g. 'Loot Boxes') and Internet Gaming Disorder](https://pubmed.ncbi.nlm.nih.gov/29952052/).
