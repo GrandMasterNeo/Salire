@@ -16,4 +16,4 @@ Puzzle performance is not a measure of intelligence, personal worth or intellect
 
 The educational and psychological benefits described are design objectives, not guarantees of individual outcomes.
 
-**The integrity of the player's intellectual experience shall take precedence over engagement, retention, completion rates and commercial interests.**
+The integrity of the player's intellectual experience shall take precedence over engagement, retention, completion rates and commercial interests.
