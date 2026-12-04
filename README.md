@@ -25,11 +25,19 @@ Salīre incorporates an optional, progressive assistance system designed to faci
 
 ---
 
-## Project background
+## Project Background
 
-Salīre is derived from the open-source Gauguin game. Original authors and contributors retain credit and rights to their inherited work. This is an independent repository, not necessarily a GitHub-linked fork.
+Salīre originated through the exploration and evaluation of existing arithmetic-based logic games, including Gauguin, whose gameplay experience contributed to the evolution of our philosophy surrounding game mechanics, intellectual autonomy, and ethical game design.
 
-Development predecessor: [Gauguin-Logic-Tests](https://github.com/GrandMasterNeo/Gauguin-Logic-Tests).
+Salīre is transitioning toward an independently developed mathematical engine and application architecture grounded in combinatorial mathematics, deductive reasoning, mathematical soundness, and independent verification. Its development embraces intellectual autonomy, recognizing that understanding can emerge through diverse methods of reasoning rather than through adherence to a singular prescribed methodology.
+
+At the foundation of this endeavor is the development of an original mathematical generation framework incorporating combinatorics, Latin square theory, constraint satisfaction, integrated systems theory, and computational logic. The framework is intended to facilitate interoperability across programming languages, platforms, and computational environments while preserving mathematical equivalence, informational integrity, and algorithmic functionality throughout these transitions.
+
+Although initially developed within the context of arithmetic logic puzzles, the broader aspiration is to establish a mathematically sound, adaptable framework whose underlying principles may eventually find meaningful applications across other disciplines.
+
+Salīre will establish its own graphical identity while preserving effective gameplay conventions and respecting the intellectual and creative contributions of those whose work preceded it.
+
+**Preserve what is sound. Question what is established. Discover what is possible. Advance through understanding.**
 
 ## Development history
 
