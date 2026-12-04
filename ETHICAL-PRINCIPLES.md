@@ -8,4 +8,4 @@ The spectrum of difficulty levels and diversity of arithmetic constraints were d
 
 Puzzle performance does not define intelligence, personal worth, or intellectual potential, as the pursuit of cognitive development is a personal choice shaped not only by individual aspirations but also by one's experiences and independent discoveries.
 
-**The integrity of the player's intellectual experience shall guide all design decisions, preserving intellectual autonomy and independent discovery above all other objectives.**
+The integrity of the player's intellectual experience shall guide all design decisions, preserving intellectual autonomy and independent discovery above all other objectives.
