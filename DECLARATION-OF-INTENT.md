@@ -1,6 +1,6 @@
 # Salīre™ — The Art of Self-Mastery Through Logic
 
-## Declaration of Intent and Transparency
+## Declaration of Intent and Transparency in Pursuit of Ethical Soundness and Integrity, and the Preservation of Intellectual Autonomy
 
 Salīre is founded upon the pursuit of self-progress through intellectual reasoning, independent discipline, and the continuous refinement of understanding.
 
