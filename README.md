@@ -79,7 +79,7 @@ To advance mathematical understanding through the integration of interdisciplina
 
 Our [Ethical Principles](ETHICAL-PRINCIPLES.md) and [Ethical Charter](ETHICAL-CHARTER.md) establish Salīre’s commitment to ethical design, mathematical integrity, and intellectual autonomy.
 
-## Declaration of Intent and Transparency in Pursuit of Ethical Soundness and Integrity, and the Preservation of Intellectual Autonomy
+## Declaration of Intent and Transparency
 
 Read [Salīre’s Declaration of Intent and Transparency in Pursuit of Ethical Soundness and Integrity, and the Preservation of Intellectual Autonomy](DECLARATION-OF-INTENT.md) for the project's philosophical foundation, temporary confidentiality policy, and commitment to disclosure upon completion and verification.
 
